@@ -116,9 +116,8 @@ dependencies {
     testImplementation(libs.truth)
     testImplementation(libs.mockk)
     testImplementation(libs.androidx.test.compose.ui)
+    testImplementation(libs.androidx.test.compose.ui.manifest)
     testImplementation(libs.androidx.activity.compose)
-    testImplementation(libs.androidx.test.core)
-    testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.maps.testing.robolectric)
 
     androidTestImplementation(platform(libs.androidx.compose.bom))

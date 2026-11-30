@@ -114,6 +114,7 @@ internal class ScaleBarTest {
         }
 
         composeTestRule.waitForIdle()
+        // cameraState is not bound to a GoogleMap, so projection is null and ScaleBar renders the 0 fallback labels.
         composeTestRule.onNodeWithText("0 ft").assertIsDisplayed()
         composeTestRule.onNodeWithText("0 m").assertIsDisplayed()
     }
