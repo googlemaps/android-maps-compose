@@ -110,10 +110,33 @@ public class ClusterInfoWindowContentTest {
     }
 
     @Test
-    public fun testRendererThatCannotMapMarkersBackToClustersGivesNoContent() {
+    public fun testRendererThatCannotMapMarkersBackToClustersGivesNoContentAndIsReported() {
         val otherRenderer = mockk<ClusterRenderer<TestItem>>()
+        val reportedRenderers = mutableListOf<ClusterRenderer<TestItem>>()
 
-        assertNull(otherRenderer.infoWindowContent(clusterMarker, clusterContent, clusterItemContent))
+        val content = otherRenderer.infoWindowContent(
+            marker = clusterMarker,
+            clusterContent = clusterContent,
+            clusterItemContent = clusterItemContent,
+            onUnsupportedRenderer = { reportedRenderers += it },
+        )
+
+        assertNull(content)
+        assertEquals(listOf(otherRenderer), reportedRenderers)
+    }
+
+    @Test
+    public fun testDefaultClusterRendererIsNotReportedWhenItGivesNoContent() {
+        val reportedRenderers = mutableListOf<ClusterRenderer<TestItem>>()
+
+        renderer.infoWindowContent(
+            marker = foreignMarker,
+            clusterContent = clusterContent,
+            clusterItemContent = clusterItemContent,
+            onUnsupportedRenderer = { reportedRenderers += it },
+        )
+
+        assertEquals(emptyList<ClusterRenderer<TestItem>>(), reportedRenderers)
     }
 
     @Test
@@ -170,6 +193,42 @@ public class ClusterInfoWindowContentTest {
 
         assertNotNull(lookups.infoWindow(clusterMarker))
         assertNotNull(lookups.infoContent(clusterMarker))
+    }
+
+    @Test
+    public fun testLookupsReportClusterManagersUnsupportedRenderer() {
+        val otherRenderer = mockk<ClusterRenderer<TestItem>>()
+        every { clusterManager.renderer } returns otherRenderer
+        val reportedRenderers = mutableListOf<ClusterRenderer<TestItem>>()
+        val lookups = checkNotNull(
+            clusterManager.infoWindowLookups(
+                clusterInfoWindow = clusterInfoWindow,
+                clusterInfoWindowContent = clusterInfoWindowContent,
+                clusterItemInfoWindow = clusterItemInfoWindow,
+                clusterItemInfoWindowContent = clusterItemInfoWindowContent,
+                onUnsupportedRenderer = { reportedRenderers += it },
+            ),
+        )
+
+        assertNull(lookups.infoWindow(clusterMarker))
+        assertNull(lookups.infoContent(clusterMarker))
+        assertEquals(listOf(otherRenderer, otherRenderer), reportedRenderers)
+    }
+
+    @Test
+    public fun testOncePerRendererSkipsRepeatsOfThePreviousRenderer() {
+        val firstRenderer = mockk<ClusterRenderer<TestItem>>()
+        val secondRenderer = mockk<ClusterRenderer<TestItem>>()
+        val reportedRenderers = mutableListOf<ClusterRenderer<TestItem>>()
+        val report = oncePerRenderer<TestItem> { reportedRenderers += it }
+
+        report(firstRenderer)
+        report(firstRenderer)
+        report(secondRenderer)
+        report(secondRenderer)
+        report(firstRenderer)
+
+        assertEquals(listOf(firstRenderer, secondRenderer, firstRenderer), reportedRenderers)
     }
 
     private fun allInfoWindowLookups() = clusterManager.infoWindowLookups(
