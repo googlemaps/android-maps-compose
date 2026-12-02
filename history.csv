@@ -536,3 +536,7 @@ timestamp,commit,pr,subject,suite,module,lines_covered,lines_total,line_pct,bran
 2026-11-27T05:21:34Z,5a05472,1099,chore(deps): bump the gradle-minor-and-patch group with 8 updates,instrumentation,maps-compose-utils,259,866,29.91,104,514,20.23,2113,6536,32.33
 2026-11-27T05:21:34Z,5a05472,1099,chore(deps): bump the gradle-minor-and-patch group with 8 updates,instrumentation,maps-compose-widgets,123,198,62.12,21,92,22.83,743,1212,61.3
 2026-11-27T05:21:34Z,5a05472,1099,chore(deps): bump the gradle-minor-and-patch group with 8 updates,instrumentation,TOTAL,1777,5797,30.65,567,2510,22.59,12937,45925,28.17
+2026-12-02T17:02:54Z,92ce5fe,1001,test(widgets): add ScaleBar Robolectric tests and migrate GoogleMapTest to KTX helpers,unit,maps-compose,950,2072,45.85,295,1930,15.28,9569,26372,36.28
+2026-12-02T17:02:54Z,92ce5fe,1001,test(widgets): add ScaleBar Robolectric tests and migrate GoogleMapTest to KTX helpers,unit,maps-compose-utils,184,700,26.29,63,496,12.7,1192,7850,15.18
+2026-12-02T17:02:54Z,92ce5fe,1001,test(widgets): add ScaleBar Robolectric tests and migrate GoogleMapTest to KTX helpers,unit,maps-compose-widgets,112,155,72.26,34,84,40.48,1346,1651,81.53
+2026-12-02T17:02:54Z,92ce5fe,1001,test(widgets): add ScaleBar Robolectric tests and migrate GoogleMapTest to KTX helpers,unit,TOTAL,1246,2927,42.57,392,2510,15.62,12107,35873,33.75

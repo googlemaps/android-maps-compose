@@ -25,14 +25,14 @@ require combining the raw execution data rather than the XML reports.
 
 JVM tests run by `./gradlew koverXmlReportDebug`, covering the three published library modules.
 
-Measured at `5a05472` (#1099), recorded 2026-11-27T05:21:30Z.
+Measured at `92ce5fe` (#1001), recorded 2026-12-02T17:02:54Z.
 
 | Module | Lines | Line % | | Branches | Branch % |
 | --- | ---: | ---: | --- | ---: | ---: |
 | `maps-compose` | 950/2,072 | 45.85% | `█████████░░░░░░░░░░░` | 295/1,930 | 15.28% |
 | `maps-compose-utils` | 184/700 | 26.29% | `█████░░░░░░░░░░░░░░░` | 63/496 | 12.70% |
-| `maps-compose-widgets` | 6/155 | 3.87% | `█░░░░░░░░░░░░░░░░░░░` | 0/84 | 0.00% |
-| **TOTAL** | 1,140/2,927 | 38.95% | `████████░░░░░░░░░░░░` | 358/2,510 | 14.26% |
+| `maps-compose-widgets` | 112/155 | 72.26% | `██████████████░░░░░░` | 34/84 | 40.48% |
+| **TOTAL** | 1,246/2,927 | 42.57% | `█████████░░░░░░░░░░░` | 392/2,510 | 15.62% |
 
 ### Instrumentation tests
 
@@ -54,6 +54,7 @@ Total line coverage per suite, newest first.
 
 | Date | Commit | PR | Unit % | Change | Instr. % | Change | Subject |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| 2026-12-02 | `92ce5fe` | #1001 | 42.57% | +3.62 | n/a | n/a | test(widgets): add ScaleBar Robolectric tests and migrate GoogleMapTest to KTX helpers |
 | 2026-11-27 | `5a05472` | #1099 | 38.95% | 0.00 | 30.65% | 0.00 | chore(deps): bump the gradle-minor-and-patch group with 8 updates |
 | 2026-11-25 | `d657239` | #1027 | 38.95% | +0.02 | 30.65% | n/a | fix(maps-compose): apply initial camera during map creation |
 | 2026-11-24 | `14f18d0` | #991 | 38.93% | 0.00 | n/a | n/a | fix(ci): harden update-skill workflow and script against prompt injection |
@@ -83,4 +84,3 @@ Total line coverage per suite, newest first.
 | 2026-11-04 | `d8d77e9` | #1076 | 12.99% | 0.00 | 31.05% | -16.21 | chore(deps): bump the github-actions-minor-and-patch group across 1 directory with 3 updates |
 | 2026-11-04 | `c5b827d` | #983 | 12.99% | +0.01 | 47.26% | +0.06 | perf(clustering): use a Set for cluster view key diffing and suppress rememberSaveable key deprecation |
 | 2026-11-04 | `5c44583` | #1073 | 12.98% | -0.01 | 47.20% | -0.08 | feat!: raise minSdk to 24 and update android-maps-utils to 7.0.0 |
-| 2026-11-03 | `53c9725` | #1067 | 12.99% | 0.00 | 47.28% | n/a | build: check the public API of the library modules |
