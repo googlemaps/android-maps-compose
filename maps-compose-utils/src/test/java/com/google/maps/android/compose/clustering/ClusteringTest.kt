@@ -27,15 +27,20 @@ import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.test.ext.junit.rules.ActivityScenarioRule
 import com.google.android.gms.maps.GoogleMap
+import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
 import com.google.common.truth.Truth.assertThat
+import com.google.maps.android.clustering.Cluster
 import com.google.maps.android.clustering.ClusterItem
 import com.google.maps.android.clustering.ClusterManager
 import com.google.maps.android.clustering.view.ClusterRenderer
 import com.google.maps.android.compose.GoogleMap
 import com.google.maps.android.compose.MapEffect
 import com.google.maps.android.compose.MapsComposeExperimentalApi
+import com.google.maps.android.compose.rememberCameraPositionState
 import com.google.maps.android.robolectric.annotation.EnableMapsShadows
+import com.google.maps.android.robolectric.ktx.markers
+import com.google.maps.android.robolectric.truth.GoogleMapSubject.Companion.assertThat
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -88,14 +93,22 @@ internal class ClusteringTest {
     internal fun testClustering_defaultRenderer_rendersItemsAndClusters() {
         var underlyingMap: GoogleMap? = null
         var managerFromCallback: ClusterManager<SampleClusterItem>? = null
-        val items = listOf(
+        val sfClusterItems = listOf(
             SampleClusterItem(LatLng(37.7749, -122.4194), "SF 1"),
             SampleClusterItem(LatLng(37.7750, -122.4195), "SF 2"),
-            SampleClusterItem(LatLng(40.7128, -74.0060), "NYC"),
+            SampleClusterItem(LatLng(37.7751, -122.4196), "SF 3"),
+            SampleClusterItem(LatLng(37.7752, -122.4197), "SF 4"),
         )
+        val nycItem = SampleClusterItem(LatLng(40.7128, -74.0060), "NYC")
+        val items = sfClusterItems + nycItem
 
         composeTestRule.setContent {
-            GoogleMap {
+            val cameraState = rememberCameraPositionState {
+                position = CameraPosition.fromLatLngZoom(LatLng(39.0, -98.0), 4f)
+            }
+            GoogleMap(
+                cameraPositionState = cameraState,
+            ) {
                 MapEffect(Unit) { map ->
                     underlyingMap = map
                 }
@@ -110,33 +123,60 @@ internal class ClusteringTest {
 
         composeTestRule.waitForIdle()
 
-        assertThat(underlyingMap).isNotNull()
+        // ClusterManager clusters on a background dispatcher and DefaultClusterRenderer delivers
+        // markers onto GoogleMap via the main looper. Idle the looper until both the 4-item SF
+        // cluster marker and the unclustered NYC marker are rendered on the map.
         composeTestRule.waitUntil(timeoutMillis = 5000) {
-            managerFromCallback?.algorithm?.items?.size == items.size
+            shadowOf(Looper.getMainLooper()).idle()
+            managerFromCallback?.algorithm?.items?.size == items.size &&
+                (underlyingMap?.markers?.size ?: 0) >= 2
         }
+
+        val map = checkNotNull(underlyingMap)
         val manager = checkNotNull(managerFromCallback)
         assertThat(manager.algorithm.items).containsExactlyElementsIn(items)
+        // 4 nearby SF items collapse into 1 cluster marker + 1 unclustered NYC item marker.
+        assertThat(map).hasMarkerCount(2)
+        assertThat(map).hasMarkerWithTitle("NYC")
     }
 
     @Test
     internal fun testClustering_withCustomComposeContent() {
-        var decoratedItem: SampleClusterItem? = null
-        val items = listOf(
-            SampleClusterItem(LatLng(37.7749, -122.4194), "SF Point"),
+        var underlyingMap: GoogleMap? = null
+        val renderedClusters = mutableListOf<Cluster<SampleClusterItem>>()
+        val renderedItems = mutableListOf<SampleClusterItem>()
+        val decoratedItems = mutableListOf<SampleClusterItem>()
+        val sfClusterItems = listOf(
+            SampleClusterItem(LatLng(37.7749, -122.4194), "SF 1"),
+            SampleClusterItem(LatLng(37.7750, -122.4195), "SF 2"),
+            SampleClusterItem(LatLng(37.7751, -122.4196), "SF 3"),
+            SampleClusterItem(LatLng(37.7752, -122.4197), "SF 4"),
         )
+        val nycItem = SampleClusterItem(LatLng(40.7128, -74.0060), "NYC")
+        val items = sfClusterItems + nycItem
 
         composeTestRule.setContent {
-            GoogleMap {
+            val cameraState = rememberCameraPositionState {
+                position = CameraPosition.fromLatLngZoom(LatLng(39.0, -98.0), 4f)
+            }
+            GoogleMap(
+                cameraPositionState = cameraState,
+            ) {
+                MapEffect(Unit) { map ->
+                    underlyingMap = map
+                }
                 Clustering(
                     items = items,
                     clusterContent = { cluster ->
+                        renderedClusters.add(cluster)
                         ClusteringMarkerProperties(rotation = 10f)
                     },
                     clusterItemContent = { item ->
+                        renderedItems.add(item)
                         ClusteringMarkerProperties(rotation = 20f)
                     },
                     clusterItemDecoration = { item ->
-                        decoratedItem = item
+                        decoratedItems.add(item)
                     },
                 )
             }
@@ -148,9 +188,18 @@ internal class ClusteringTest {
         // runs when the main looper is idled, which waitUntil does not do on its own.
         composeTestRule.waitUntil(timeoutMillis = 5000) {
             shadowOf(Looper.getMainLooper()).idle()
-            decoratedItem != null
+            renderedClusters.isNotEmpty() &&
+                renderedItems.isNotEmpty() &&
+                decoratedItems.isNotEmpty() &&
+                (underlyingMap?.markers?.size ?: 0) >= 2
         }
-        assertThat(decoratedItem).isEqualTo(items.first())
+
+        val map = checkNotNull(underlyingMap)
+        assertThat(renderedClusters.map { it.size }).contains(4)
+        assertThat(renderedItems).contains(nycItem)
+        assertThat(decoratedItems).contains(nycItem)
+        assertThat(map).hasMarkerCount(2)
+        assertThat(map.markers.map { it.rotation }).containsExactly(10f, 20f)
     }
 
     @Test
