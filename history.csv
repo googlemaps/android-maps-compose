@@ -540,3 +540,8 @@ timestamp,commit,pr,subject,suite,module,lines_covered,lines_total,line_pct,bran
 2026-12-02T17:02:54Z,92ce5fe,1001,test(widgets): add ScaleBar Robolectric tests and migrate GoogleMapTest to KTX helpers,unit,maps-compose-utils,184,700,26.29,63,496,12.7,1192,7850,15.18
 2026-12-02T17:02:54Z,92ce5fe,1001,test(widgets): add ScaleBar Robolectric tests and migrate GoogleMapTest to KTX helpers,unit,maps-compose-widgets,112,155,72.26,34,84,40.48,1346,1651,81.53
 2026-12-02T17:02:54Z,92ce5fe,1001,test(widgets): add ScaleBar Robolectric tests and migrate GoogleMapTest to KTX helpers,unit,TOTAL,1246,2927,42.57,392,2510,15.62,12107,35873,33.75
+2026-12-02T17:02:58Z,92ce5fe,1001,test(widgets): add ScaleBar Robolectric tests and migrate GoogleMapTest to KTX helpers,instrumentation,maps-app,657,2487,26.42,97,452,21.46,6053,21218,28.53
+2026-12-02T17:02:58Z,92ce5fe,1001,test(widgets): add ScaleBar Robolectric tests and migrate GoogleMapTest to KTX helpers,instrumentation,maps-compose,1622,2246,72.22,599,1452,41.25,10971,16959,64.69
+2026-12-02T17:02:58Z,92ce5fe,1001,test(widgets): add ScaleBar Robolectric tests and migrate GoogleMapTest to KTX helpers,instrumentation,maps-compose-utils,428,866,49.42,164,514,31.91,3213,6536,49.16
+2026-12-02T17:02:58Z,92ce5fe,1001,test(widgets): add ScaleBar Robolectric tests and migrate GoogleMapTest to KTX helpers,instrumentation,maps-compose-widgets,156,198,78.79,46,92,50.0,973,1212,80.28
+2026-12-02T17:02:58Z,92ce5fe,1001,test(widgets): add ScaleBar Robolectric tests and migrate GoogleMapTest to KTX helpers,instrumentation,TOTAL,2863,5797,49.39,906,2510,36.1,21210,45925,46.18
