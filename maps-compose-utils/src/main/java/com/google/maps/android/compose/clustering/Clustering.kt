@@ -344,7 +344,9 @@ public fun <T : ClusterItem> Clustering(
  * content of a non-clustered item's info window. The map shows this content inside the default
  * info window frame.
  * @param onClusterManager an optional lambda invoked with the clusterManager as a param when both
- * the clusterManager and renderer are set up, allowing callers a customization hook.
+ * the clusterManager and renderer are set up, allowing callers a customization hook. Info windows
+ * need a renderer that extends [DefaultClusterRenderer]. If this lambda sets another renderer,
+ * Clustering shows no info windows and logs a warning.
  */
 @Composable
 @GoogleMapComposable
@@ -697,11 +699,21 @@ internal fun <T : ClusterItem> Clustering(
         onMarkerDragEnd = clusterManager.markerManager::onMarkerDragEnd,
         onMarkerDragStart = clusterManager.markerManager::onMarkerDragStart,
     )
+    val warnAboutUnsupportedRenderer = remember(clusterManager) {
+        oncePerRenderer<T> { renderer ->
+            Log.w(
+                "Clustering",
+                "Clustering shows no info windows for markers drawn by ${renderer.javaClass.name}, " +
+                    "because it does not extend DefaultClusterRenderer.",
+            )
+        }
+    }
     clusterManager.infoWindowLookups(
         clusterInfoWindow = clusterInfoWindow,
         clusterInfoWindowContent = clusterInfoWindowContent,
         clusterItemInfoWindow = clusterItemInfoWindow,
         clusterItemInfoWindowContent = clusterItemInfoWindowContent,
+        onUnsupportedRenderer = warnAboutUnsupportedRenderer,
     )?.let { lookups ->
         InfoWindowHandler(infoWindow = lookups.infoWindow, infoContent = lookups.infoContent)
     }
@@ -777,13 +789,15 @@ internal class InfoWindowLookups(
  * Returns lookups that give the markers of this cluster manager the given info windows. Returns
  * null if all four content parameters are null. [InfoWindowLookups.infoWindow] uses the
  * whole-window content, and [InfoWindowLookups.infoContent] uses the in-frame content. Each lookup
- * uses the renderer that the cluster manager has at the time of the lookup.
+ * uses the renderer that the cluster manager has at the time of the lookup, and passes
+ * [onUnsupportedRenderer] on to [infoWindowContent].
  */
 internal fun <T : ClusterItem> ClusterManager<T>.infoWindowLookups(
     clusterInfoWindow: (@Composable (Cluster<T>) -> Unit)?,
     clusterInfoWindowContent: (@Composable (Cluster<T>) -> Unit)?,
     clusterItemInfoWindow: (@Composable (T) -> Unit)?,
     clusterItemInfoWindowContent: (@Composable (T) -> Unit)?,
+    onUnsupportedRenderer: (ClusterRenderer<T>) -> Unit = {},
 ): InfoWindowLookups? {
     if (
         clusterInfoWindow == null &&
@@ -799,6 +813,7 @@ internal fun <T : ClusterItem> ClusterManager<T>.infoWindowLookups(
                 marker = marker,
                 clusterContent = clusterInfoWindow,
                 clusterItemContent = clusterItemInfoWindow,
+                onUnsupportedRenderer = onUnsupportedRenderer,
             )
         },
         infoContent = { marker ->
@@ -806,6 +821,7 @@ internal fun <T : ClusterItem> ClusterManager<T>.infoWindowLookups(
                 marker = marker,
                 clusterContent = clusterInfoWindowContent,
                 clusterItemContent = clusterItemInfoWindowContent,
+                onUnsupportedRenderer = onUnsupportedRenderer,
             )
         },
     )
@@ -815,20 +831,40 @@ internal fun <T : ClusterItem> ClusterManager<T>.infoWindowLookups(
  * Returns the info window content for [marker], bound to the cluster or item that this renderer
  * drew the marker for. A cluster's marker gets [clusterContent], and an item's marker gets
  * [clusterItemContent]. Returns null if this renderer did not draw [marker], if there is no content
- * for that kind of marker, or if this renderer is not a [DefaultClusterRenderer].
+ * for that kind of marker, or if this renderer is not a [DefaultClusterRenderer]. In the last case,
+ * it also calls [onUnsupportedRenderer] with this renderer.
  */
 internal fun <T : ClusterItem> ClusterRenderer<T>.infoWindowContent(
     marker: Marker,
     clusterContent: (@Composable (Cluster<T>) -> Unit)?,
     clusterItemContent: (@Composable (T) -> Unit)?,
+    onUnsupportedRenderer: (ClusterRenderer<T>) -> Unit = {},
 ): (@Composable () -> Unit)? {
-    val renderer = this as? DefaultClusterRenderer<T> ?: return null
+    val renderer = this as? DefaultClusterRenderer<T>
+    if (renderer == null) {
+        onUnsupportedRenderer(this)
+        return null
+    }
     val cluster = renderer.getCluster(marker)
     if (cluster != null) {
         return clusterContent?.let { content -> { content(cluster) } }
     }
     val item = renderer.getClusterItem(marker) ?: return null
     return clusterItemContent?.let { content -> { content(item) } }
+}
+
+/**
+ * Returns a callback that calls [action] with a renderer, unless the previous call got the same
+ * renderer. So repeated calls with one renderer call [action] only once.
+ */
+internal fun <T : ClusterItem> oncePerRenderer(action: (ClusterRenderer<T>) -> Unit): (ClusterRenderer<T>) -> Unit {
+    var previousRenderer: ClusterRenderer<T>? = null
+    return { renderer ->
+        if (renderer !== previousRenderer) {
+            previousRenderer = renderer
+            action(renderer)
+        }
+    }
 }
 
 /**
