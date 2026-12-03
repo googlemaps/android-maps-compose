@@ -71,6 +71,7 @@ if (providers.gradleProperty("useLocalMapsUtils").orNull == "true") {
 }
 
 include(":maps-app")
+include(":navigation-app")
 include(":maps-compose")
 include(":maps-compose-widgets")
 include(":maps-compose-utils")
