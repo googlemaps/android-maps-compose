@@ -38,15 +38,15 @@ Measured at `bbfb6a5` (#1105), recorded 2026-12-03T15:27:44Z.
 
 Emulator tests run by `./gradlew createDebugCoverageReport`. `maps-app` is the demo app rather than a published library, but it is where most of the test suite lives. The library rows come from `:maps-app:createLibraryCoverageReports`, which reports each library module from the coverage data of every emulator test run, so they include the library code exercised through `maps-app`.
 
-Measured at `92ce5fe` (#1001), recorded 2026-12-02T17:02:58Z.
+Measured at `bbfb6a5` (#1105), recorded 2026-12-03T15:27:48Z.
 
 | Module | Lines | Line % | | Branches | Branch % |
 | --- | ---: | ---: | --- | ---: | ---: |
-| `maps-app` | 657/2,487 | 26.42% | `█████░░░░░░░░░░░░░░░` | 97/452 | 21.46% |
-| `maps-compose` | 1,622/2,246 | 72.22% | `██████████████░░░░░░` | 599/1,452 | 41.25% |
-| `maps-compose-utils` | 428/866 | 49.42% | `██████████░░░░░░░░░░` | 164/514 | 31.91% |
-| `maps-compose-widgets` | 156/198 | 78.79% | `████████████████░░░░` | 46/92 | 50.00% |
-| **TOTAL** | 2,863/5,797 | 49.39% | `██████████░░░░░░░░░░` | 906/2,510 | 36.10% |
+| `maps-app` | 218/2,487 | 8.77% | `██░░░░░░░░░░░░░░░░░░` | 21/452 | 4.65% |
+| `maps-compose` | 1,177/2,246 | 52.40% | `██████████░░░░░░░░░░` | 421/1,452 | 28.99% |
+| `maps-compose-utils` | 259/866 | 29.91% | `██████░░░░░░░░░░░░░░` | 104/514 | 20.23% |
+| `maps-compose-widgets` | 123/198 | 62.12% | `████████████░░░░░░░░` | 21/92 | 22.83% |
+| **TOTAL** | 1,777/5,797 | 30.65% | `██████░░░░░░░░░░░░░░` | 567/2,510 | 22.59% |
 
 ## Trend (last 30 commits)
 
@@ -54,7 +54,7 @@ Total line coverage per suite, newest first.
 
 | Date | Commit | PR | Unit % | Change | Instr. % | Change | Subject |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
-| 2026-12-03 | `bbfb6a5` | #1105 | 42.57% | 0.00 | n/a | n/a | chore(deps): bump the gradle-minor-and-patch group with 3 updates |
+| 2026-12-03 | `bbfb6a5` | #1105 | 42.57% | 0.00 | 30.65% | -18.74 | chore(deps): bump the gradle-minor-and-patch group with 3 updates |
 | 2026-12-02 | `92ce5fe` | #1001 | 42.57% | +3.62 | 49.39% | +18.74 | test(widgets): add ScaleBar Robolectric tests and migrate GoogleMapTest to KTX helpers |
 | 2026-11-27 | `5a05472` | #1099 | 38.95% | 0.00 | 30.65% | 0.00 | chore(deps): bump the gradle-minor-and-patch group with 8 updates |
 | 2026-11-25 | `d657239` | #1027 | 38.95% | +0.02 | 30.65% | n/a | fix(maps-compose): apply initial camera during map creation |
