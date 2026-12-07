@@ -25,14 +25,14 @@ require combining the raw execution data rather than the XML reports.
 
 JVM tests run by `./gradlew koverXmlReportDebug`, covering the three published library modules.
 
-Measured at `6b96db4` (#1104), recorded 2026-12-03T15:47:22Z.
+Measured at `f73a97d` (#1107), recorded 2026-12-07T18:52:16Z.
 
 | Module | Lines | Line % | | Branches | Branch % |
 | --- | ---: | ---: | --- | ---: | ---: |
-| `maps-compose` | 950/2,072 | 45.85% | `█████████░░░░░░░░░░░` | 295/1,930 | 15.28% |
-| `maps-compose-utils` | 184/700 | 26.29% | `█████░░░░░░░░░░░░░░░` | 63/496 | 12.70% |
+| `maps-compose` | 948/2,073 | 45.73% | `█████████░░░░░░░░░░░` | 296/1,932 | 15.32% |
+| `maps-compose-utils` | 184/700 | 26.29% | `█████░░░░░░░░░░░░░░░` | 64/508 | 12.60% |
 | `maps-compose-widgets` | 112/155 | 72.26% | `██████████████░░░░░░` | 34/84 | 40.48% |
-| **TOTAL** | 1,246/2,927 | 42.57% | `█████████░░░░░░░░░░░` | 392/2,510 | 15.62% |
+| **TOTAL** | 1,244/2,928 | 42.49% | `████████░░░░░░░░░░░░` | 394/2,524 | 15.61% |
 
 ### Instrumentation tests
 
@@ -54,6 +54,7 @@ Total line coverage per suite, newest first.
 
 | Date | Commit | PR | Unit % | Change | Instr. % | Change | Subject |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| 2026-12-07 | `f73a97d` | #1107 | 42.49% | -0.08 | n/a | n/a | chore(deps): bump Kotlin to 2.5.0 |
 | 2026-12-03 | `6b96db4` | #1104 | 42.57% | 0.00 | 49.46% | +18.81 | chore(deps): bump github/codeql-action/upload-sarif |
 | 2026-12-03 | `bbfb6a5` | #1105 | 42.57% | 0.00 | 30.65% | -18.74 | chore(deps): bump the gradle-minor-and-patch group with 3 updates |
 | 2026-12-02 | `92ce5fe` | #1001 | 42.57% | +3.62 | 49.39% | +18.74 | test(widgets): add ScaleBar Robolectric tests and migrate GoogleMapTest to KTX helpers |
@@ -83,4 +84,3 @@ Total line coverage per suite, newest first.
 | 2026-11-09 | `6f77a5f` | #1064 | 12.99% | 0.00 | 47.26% | 0.00 | ci: regenerate Baseline Profiles before each release |
 | 2026-11-05 | `568822e` | #1063 | 12.99% | 0.00 | 47.26% | +0.11 | perf: ship Baseline Profiles in maps-compose, maps-compose-utils and maps-compose-widgets |
 | 2026-11-05 | `804447d` | #1066 | 12.99% | 0.00 | 47.15% | +16.10 | refactor(demo): move maps-app to its own namespace |
-| 2026-11-04 | `d8d77e9` | #1076 | 12.99% | 0.00 | 31.05% | -16.21 | chore(deps): bump the github-actions-minor-and-patch group across 1 directory with 3 updates |

@@ -563,3 +563,7 @@ timestamp,commit,pr,subject,suite,module,lines_covered,lines_total,line_pct,bran
 2026-12-03T15:47:26Z,6b96db4,1104,chore(deps): bump github/codeql-action/upload-sarif,instrumentation,maps-compose-utils,432,866,49.88,167,514,32.49,3227,6536,49.37
 2026-12-03T15:47:26Z,6b96db4,1104,chore(deps): bump github/codeql-action/upload-sarif,instrumentation,maps-compose-widgets,156,198,78.79,46,92,50.0,973,1212,80.28
 2026-12-03T15:47:26Z,6b96db4,1104,chore(deps): bump github/codeql-action/upload-sarif,instrumentation,TOTAL,2867,5797,49.46,909,2510,36.22,21224,45925,46.21
+2026-12-07T18:52:16Z,f73a97d,1107,chore(deps): bump Kotlin to 2.5.0,unit,maps-compose,948,2073,45.73,296,1932,15.32,9563,26391,36.24
+2026-12-07T18:52:16Z,f73a97d,1107,chore(deps): bump Kotlin to 2.5.0,unit,maps-compose-utils,184,700,26.29,64,508,12.6,1226,7934,15.45
+2026-12-07T18:52:16Z,f73a97d,1107,chore(deps): bump Kotlin to 2.5.0,unit,maps-compose-widgets,112,155,72.26,34,84,40.48,1346,1651,81.53
+2026-12-07T18:52:16Z,f73a97d,1107,chore(deps): bump Kotlin to 2.5.0,unit,TOTAL,1244,2928,42.49,394,2524,15.61,12135,35976,33.73
