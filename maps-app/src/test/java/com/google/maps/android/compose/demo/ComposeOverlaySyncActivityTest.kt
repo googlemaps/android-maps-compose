@@ -85,4 +85,76 @@ class ComposeOverlaySyncActivityTest {
 
         assertThat(meter.record(100_000_000L)).isEqualTo(0f)
     }
+
+    @Test
+    fun gapTrackerFirstSampleHasZeroGap() {
+        val tracker = CallbackGapTracker(freezeThresholdMs = 100f)
+
+        assertThat(tracker.record(1_000_000_000L)).isEqualTo(0f)
+        assertThat(tracker.callbackCount).isEqualTo(1)
+        assertThat(tracker.freezeCount).isEqualTo(0)
+    }
+
+    @Test
+    fun gapTrackerTracksMaxGapAndFreezeCount() {
+        val tracker = CallbackGapTracker(freezeThresholdMs = 100f)
+
+        tracker.record(0L)
+        tracker.record(16_000_000L) // 16 ms
+        tracker.record(33_000_000L) // 17 ms
+        tracker.record(283_000_000L) // 250 ms freeze
+        tracker.record(300_000_000L) // 17 ms
+        tracker.record(650_000_000L) // 350 ms freeze
+
+        assertThat(tracker.maxGapMs).isWithin(0.1f).of(350f)
+        assertThat(tracker.lastGapMs).isWithin(0.1f).of(350f)
+        assertThat(tracker.callbackCount).isEqualTo(6)
+        assertThat(tracker.freezeCount).isEqualTo(2)
+    }
+
+    @Test
+    fun gapTrackerEndSessionPreventsIdleIntervalInflation() {
+        val tracker = CallbackGapTracker(freezeThresholdMs = 100f)
+
+        tracker.record(0L)
+        tracker.record(20_000_000L) // 20 ms
+        tracker.endSession()
+
+        // 5 seconds of idle time before the next gesture callback should not inflate maxGapMs.
+        tracker.record(5_020_000_000L)
+        tracker.record(5_036_000_000L) // 16 ms
+
+        assertThat(tracker.maxGapMs).isWithin(0.1f).of(20f)
+        assertThat(tracker.freezeCount).isEqualTo(0)
+    }
+
+    @Test
+    fun gapTrackerResetClearsAllMetrics() {
+        val tracker = CallbackGapTracker(freezeThresholdMs = 100f)
+        tracker.record(0L)
+        tracker.record(300_000_000L)
+
+        tracker.reset()
+
+        assertThat(tracker.maxGapMs).isEqualTo(0f)
+        assertThat(tracker.lastGapMs).isEqualTo(0f)
+        assertThat(tracker.callbackCount).isEqualTo(0)
+        assertThat(tracker.freezeCount).isEqualTo(0)
+    }
+
+    @Test
+    fun parsePositioningModeHandlesNamesLabelsAndDefaults() {
+        assertThat(parsePositioningMode("composition"))
+            .isEqualTo(OverlayPositioningMode.COMPOSITION)
+        assertThat(parsePositioningMode("Placement"))
+            .isEqualTo(OverlayPositioningMode.PLACEMENT)
+        assertThat(parsePositioningMode("GRAPHICS_LAYER"))
+            .isEqualTo(OverlayPositioningMode.GRAPHICS_LAYER)
+        assertThat(parsePositioningMode("GraphicsLayer"))
+            .isEqualTo(OverlayPositioningMode.GRAPHICS_LAYER)
+        assertThat(parsePositioningMode(null))
+            .isEqualTo(OverlayPositioningMode.COMPOSITION)
+        assertThat(parsePositioningMode("unknown"))
+            .isEqualTo(OverlayPositioningMode.COMPOSITION)
+    }
 }

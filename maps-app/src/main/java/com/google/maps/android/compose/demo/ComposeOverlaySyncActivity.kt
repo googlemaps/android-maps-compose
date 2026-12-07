@@ -17,6 +17,7 @@
 package com.google.maps.android.compose.demo
 
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -42,8 +43,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -53,6 +56,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
@@ -73,6 +77,7 @@ import com.google.maps.android.compose.demo.theme.MapsComposeSampleTheme
 import com.google.maps.android.compose.rememberCameraPositionState
 import com.google.maps.android.compose.rememberUpdatedMarkerState
 import kotlinx.coroutines.flow.drop
+import java.util.Locale
 import kotlin.math.roundToInt
 
 /**
@@ -135,13 +140,29 @@ class ComposeOverlaySyncActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        val initialPositioningMode = parsePositioningMode(
+            intent.getStringExtra(EXTRA_POSITIONING_MODE),
+        )
+        val initialHudExpanded = !intent.getBooleanExtra(EXTRA_HIDE_HUD, false)
         setContent {
             MapsComposeSampleTheme {
-                ComposeOverlaySyncScreen()
+                ComposeOverlaySyncScreen(
+                    initialPositioningMode = initialPositioningMode,
+                    initialHudExpanded = initialHudExpanded,
+                )
             }
         }
     }
+
+    companion object {
+        const val EXTRA_POSITIONING_MODE = "positioning_mode"
+        const val EXTRA_HIDE_HUD = "hide_hud"
+    }
 }
+
+private const val LOG_TAG = "ComposeOverlaySync"
+private const val FREEZE_THRESHOLD_MS = 100f
+private val OffscreenIntOffset = IntOffset(-10_000, -10_000)
 
 /**
  * Display modes for [ComposeOverlaySyncActivity].
@@ -150,6 +171,26 @@ internal enum class OverlaySyncMode(val label: String) {
     COMPOSE_OVERLAY("Compose Overlay"),
     BITMAP_MARKER("MarkerComposable"),
     CLEAN_MAP("Clean Map"),
+}
+
+/**
+ * Compose phase in which projected screen coordinates are read and applied in
+ * [OverlaySyncMode.COMPOSE_OVERLAY].
+ *
+ * Comparing all three modes isolates whether deferring projection reads out of composition and
+ * layout changes `OnCameraMove` callback delivery or eliminates multi-hundred-millisecond pauses.
+ */
+internal enum class OverlayPositioningMode(val label: String) {
+    COMPOSITION("Composition"),
+    PLACEMENT("Placement"),
+    GRAPHICS_LAYER("GraphicsLayer"),
+}
+
+internal fun parsePositioningMode(raw: String?): OverlayPositioningMode {
+    val normalized = raw?.trim()?.uppercase(Locale.US) ?: return OverlayPositioningMode.COMPOSITION
+    return OverlayPositioningMode.entries.firstOrNull {
+        it.name == normalized || it.label.uppercase(Locale.US) == normalized
+    } ?: OverlayPositioningMode.COMPOSITION
 }
 
 /**
@@ -217,43 +258,172 @@ internal class RollingRateMeter(
     }
 }
 
+/**
+ * Tracks consecutive inter-callback gaps (in milliseconds) for `OnCameraMove` during an active pan.
+ *
+ * Used to detect multi-hundred-millisecond callback stalls ("freezes") where the map continues
+ * moving on its render thread while Compose receives no camera position updates.
+ */
+internal class CallbackGapTracker(
+    private val freezeThresholdMs: Float = FREEZE_THRESHOLD_MS,
+) {
+    private var lastTimestampNanos: Long? = null
+
+    /** Maximum gap observed between consecutive callbacks since the last [reset]. */
+    var maxGapMs: Float = 0f
+        private set
+
+    /** Most recent inter-callback gap in milliseconds, or `0f` before the second callback. */
+    var lastGapMs: Float = 0f
+        private set
+
+    /** Total number of callbacks recorded since the last [reset]. */
+    var callbackCount: Int = 0
+        private set
+
+    /** Number of inter-callback gaps that met or exceeded [freezeThresholdMs]. */
+    var freezeCount: Int = 0
+        private set
+
+    /**
+     * Records a callback at [timestampNanos] and returns the updated [maxGapMs].
+     */
+    fun record(timestampNanos: Long): Float {
+        callbackCount++
+        val previous = lastTimestampNanos
+        lastTimestampNanos = timestampNanos
+        if (previous == null) return maxGapMs
+
+        val gapMs = ((timestampNanos - previous).coerceAtLeast(0L) / 1_000_000.0).toFloat()
+        lastGapMs = gapMs
+        if (gapMs > maxGapMs) {
+            maxGapMs = gapMs
+        }
+        if (gapMs >= freezeThresholdMs) {
+            freezeCount++
+        }
+        return maxGapMs
+    }
+
+    /**
+     * Ends the current active pan without clearing [maxGapMs], [callbackCount], or [freezeCount],
+     * so the final summary stays visible after the gesture stops and the next gesture will not
+     * measure the idle interval between gestures.
+     */
+    fun endSession() {
+        lastTimestampNanos = null
+    }
+
+    /** Clears all recorded gaps and counters for a fresh gesture or manual reset. */
+    fun reset() {
+        lastTimestampNanos = null
+        maxGapMs = 0f
+        lastGapMs = 0f
+        callbackCount = 0
+        freezeCount = 0
+    }
+}
+
+/**
+ * Isolated observable telemetry state for [TelemetryHudCard] so high-frequency metric updates
+ * only recompose the HUD card and never force [ComposeOverlaySyncScreen] or
+ * [ProjectedComposeOverlays] to recompose.
+ */
+@Stable
+private class OverlaySyncTelemetryState {
+    var cameraCallbackHz by mutableFloatStateOf(0f)
+    var composeFrameHz by mutableFloatStateOf(0f)
+    var maxCameraGapMs by mutableFloatStateOf(0f)
+    var cameraFreezeCount by mutableIntStateOf(0)
+    var cameraCallbackCount by mutableIntStateOf(0)
+
+    fun resetGapMetrics() {
+        maxCameraGapMs = 0f
+        cameraFreezeCount = 0
+        cameraCallbackCount = 0
+    }
+}
+
 @Composable
 internal fun ComposeOverlaySyncScreen(
     modifier: Modifier = Modifier,
+    initialPositioningMode: OverlayPositioningMode = OverlayPositioningMode.COMPOSITION,
+    initialHudExpanded: Boolean = true,
 ) {
     val cameraPositionState = rememberCameraPositionState {
         position = initialOverlaySyncCameraPosition
     }
     var mode by remember { mutableStateOf(OverlaySyncMode.COMPOSE_OVERLAY) }
+    var positioningMode by remember { mutableStateOf(initialPositioningMode) }
     var selectedPinId by remember { mutableStateOf<String?>(null) }
-    var hudExpanded by remember { mutableStateOf(true) }
+    var hudExpanded by remember { mutableStateOf(initialHudExpanded) }
     var mapSize by remember { mutableStateOf(IntSize.Zero) }
 
     // Live telemetry meters updated only while panning so the activity remains completely idle
     // when stationary (avoiding unnecessary recomposition and keeping UI tests deterministic).
     val cameraMeter = remember { RollingRateMeter() }
     val frameMeter = remember { RollingRateMeter() }
-    var cameraCallbackHz by remember { mutableFloatStateOf(0f) }
-    var composeFrameHz by remember { mutableFloatStateOf(0f) }
+    val gapTracker = remember { CallbackGapTracker() }
+    val telemetry = remember { OverlaySyncTelemetryState() }
 
     LaunchedEffect(cameraPositionState) {
         snapshotFlow { cameraPositionState.position }
             .drop(1)
             .collect {
-                cameraCallbackHz = cameraMeter.record(System.nanoTime())
+                if (!cameraPositionState.isMoving) return@collect
+                val nowNanos = System.nanoTime()
+                val callbackHz = cameraMeter.record(nowNanos)
+                val maxGapMs = gapTracker.record(nowNanos)
+                if (gapTracker.lastGapMs >= FREEZE_THRESHOLD_MS) {
+                    Log.i(
+                        LOG_TAG,
+                        "Callback stall | mode=$mode pos=$positioningMode hud=$hudExpanded " +
+                            "gapMs=${"%.1f".format(Locale.US, gapTracker.lastGapMs)} " +
+                            "maxGapMs=${"%.1f".format(Locale.US, maxGapMs)}",
+                    )
+                }
+                if (hudExpanded) {
+                    telemetry.cameraCallbackHz = callbackHz
+                    telemetry.maxCameraGapMs = maxGapMs
+                    telemetry.cameraFreezeCount = gapTracker.freezeCount
+                    telemetry.cameraCallbackCount = gapTracker.callbackCount
+                }
             }
     }
 
     LaunchedEffect(cameraPositionState.isMoving) {
         if (cameraPositionState.isMoving) {
+            gapTracker.reset()
+            if (hudExpanded) {
+                telemetry.resetGapMetrics()
+            }
+        } else {
+            if (gapTracker.callbackCount > 0) {
+                telemetry.maxCameraGapMs = gapTracker.maxGapMs
+                telemetry.cameraFreezeCount = gapTracker.freezeCount
+                telemetry.cameraCallbackCount = gapTracker.callbackCount
+                Log.i(
+                    LOG_TAG,
+                    "Pan summary | mode=$mode pos=$positioningMode hud=$hudExpanded " +
+                        "callbacks=${gapTracker.callbackCount} " +
+                        "maxGapMs=${"%.1f".format(Locale.US, gapTracker.maxGapMs)} " +
+                        "stalls>=100ms=${gapTracker.freezeCount}",
+                )
+            }
+            gapTracker.endSession()
+            cameraMeter.reset()
+        }
+    }
+
+    LaunchedEffect(cameraPositionState.isMoving, hudExpanded) {
+        if (cameraPositionState.isMoving && hudExpanded) {
             frameMeter.reset()
             while (true) {
                 withFrameNanos { frameTimeNanos ->
-                    composeFrameHz = frameMeter.record(frameTimeNanos)
+                    telemetry.composeFrameHz = frameMeter.record(frameTimeNanos)
                 }
             }
         } else {
-            cameraMeter.reset()
             frameMeter.reset()
         }
     }
@@ -324,6 +494,7 @@ internal fun ComposeOverlaySyncScreen(
         if (mode == OverlaySyncMode.COMPOSE_OVERLAY) {
             ProjectedComposeOverlays(
                 cameraPositionState = cameraPositionState,
+                positioningMode = positioningMode,
                 pins = demoPins,
                 selectedPinId = selectedPinId,
                 onPinClick = { pinId ->
@@ -343,12 +514,21 @@ internal fun ComposeOverlaySyncScreen(
                 TelemetryHudCard(
                     mode = mode,
                     onModeSelected = { mode = it },
+                    positioningMode = positioningMode,
+                    onPositioningModeSelected = {
+                        positioningMode = it
+                        gapTracker.reset()
+                        telemetry.resetGapMetrics()
+                    },
                     displayRefreshHz = displayRefreshHz,
-                    composeFrameHz = composeFrameHz,
-                    cameraCallbackHz = cameraCallbackHz,
+                    telemetry = telemetry,
                     isMoving = cameraPositionState.isMoving,
                     mapSize = mapSize,
                     densityDpi = configuration.densityDpi,
+                    onResetMaxGap = {
+                        gapTracker.reset()
+                        telemetry.resetGapMetrics()
+                    },
                     onHideHud = { hudExpanded = false },
                 )
             } else {
@@ -369,39 +549,161 @@ internal fun ComposeOverlaySyncScreen(
 
 /**
  * Projects each [OverlayDemoPin] from geographic coordinates into screen pixels using
- * [CameraPositionState.projection] whenever [CameraPositionState.position] changes.
+ * [CameraPositionState.projection] in the phase selected by [positioningMode].
  *
- * Because `CameraPositionState.position` is updated asynchronously via `OnCameraMove` on the
- * Android UI thread, these Compose pills visibly lag and double-step behind the green native
- * map circles whenever the user pans on a high-refresh-rate display.
+ * - [OverlayPositioningMode.COMPOSITION]: Reads `position` and projects during composition,
+ *   applying `Modifier.offset(x.dp, y.dp)`.
+ * - [OverlayPositioningMode.PLACEMENT]: Defers `position` and projection reads into
+ *   `Modifier.offset { IntOffset(x, y) }` (skips recomposition).
+ * - [OverlayPositioningMode.GRAPHICS_LAYER]: Defers `position` and projection reads into
+ *   `Modifier.graphicsLayer { translationX = x; translationY = y }` (skips composition and layout).
  */
 @Composable
 private fun ProjectedComposeOverlays(
     cameraPositionState: CameraPositionState,
+    positioningMode: OverlayPositioningMode,
     pins: List<OverlayDemoPin>,
     selectedPinId: String?,
     onPinClick: (String) -> Unit,
 ) {
-    // Reading cameraPositionState.position subscribes this composable to OnCameraMove updates.
-    @Suppress("UNUSED_VARIABLE")
-    val currentCameraPosition = cameraPositionState.position
-    val projection = cameraPositionState.projection ?: return
-
     val density = LocalDensity.current
     val halfPillWidthPx = with(density) { 34.dp.roundToPx() }
     val pillHeightPx = with(density) { 32.dp.roundToPx() }
 
+    when (positioningMode) {
+        OverlayPositioningMode.COMPOSITION -> CompositionPositionedOverlays(
+            cameraPositionState = cameraPositionState,
+            pins = pins,
+            selectedPinId = selectedPinId,
+            halfPillWidthPx = halfPillWidthPx,
+            pillHeightPx = pillHeightPx,
+            onPinClick = onPinClick,
+        )
+
+        OverlayPositioningMode.PLACEMENT -> PlacementPositionedOverlays(
+            cameraPositionState = cameraPositionState,
+            pins = pins,
+            selectedPinId = selectedPinId,
+            halfPillWidthPx = halfPillWidthPx,
+            pillHeightPx = pillHeightPx,
+            onPinClick = onPinClick,
+        )
+
+        OverlayPositioningMode.GRAPHICS_LAYER -> GraphicsLayerPositionedOverlays(
+            cameraPositionState = cameraPositionState,
+            pins = pins,
+            selectedPinId = selectedPinId,
+            halfPillWidthPx = halfPillWidthPx,
+            pillHeightPx = pillHeightPx,
+            onPinClick = onPinClick,
+        )
+    }
+}
+
+@Composable
+private fun CompositionPositionedOverlays(
+    cameraPositionState: CameraPositionState,
+    pins: List<OverlayDemoPin>,
+    selectedPinId: String?,
+    halfPillWidthPx: Int,
+    pillHeightPx: Int,
+    onPinClick: (String) -> Unit,
+) {
+    // Reading cameraPositionState.position subscribes composition to OnCameraMove updates.
+    @Suppress("UNUSED_VARIABLE")
+    val currentCameraPosition = cameraPositionState.position
+    val projection = cameraPositionState.projection ?: return
+    val density = LocalDensity.current
+
     Box(modifier = Modifier.fillMaxSize()) {
         pins.forEach { pin ->
             val screenPoint = projection.toScreenLocation(pin.position)
+            val xDp = with(density) { (screenPoint.x - halfPillWidthPx).toDp() }
+            val yDp = with(density) { (screenPoint.y - pillHeightPx).toDp() }
+            val isSelected = selectedPinId == pin.id
+            Box(
+                modifier = Modifier
+                    .offset(x = xDp, y = yDp)
+                    .clickable { onPinClick(pin.id) },
+            ) {
+                PricePill(
+                    label = pin.label,
+                    selected = isSelected,
+                    showAnchorDot = true,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PlacementPositionedOverlays(
+    cameraPositionState: CameraPositionState,
+    pins: List<OverlayDemoPin>,
+    selectedPinId: String?,
+    halfPillWidthPx: Int,
+    pillHeightPx: Int,
+    onPinClick: (String) -> Unit,
+) {
+    Box(modifier = Modifier.fillMaxSize()) {
+        pins.forEach { pin ->
             val isSelected = selectedPinId == pin.id
             Box(
                 modifier = Modifier
                     .offset {
-                        IntOffset(
-                            x = screenPoint.x - halfPillWidthPx,
-                            y = screenPoint.y - pillHeightPx,
-                        )
+                        // Defer cameraPositionState.position and projection reads to placement.
+                        @Suppress("UNUSED_VARIABLE")
+                        val currentCameraPosition = cameraPositionState.position
+                        val screenPoint = cameraPositionState.projection
+                            ?.toScreenLocation(pin.position)
+                        if (screenPoint != null) {
+                            IntOffset(
+                                x = screenPoint.x - halfPillWidthPx,
+                                y = screenPoint.y - pillHeightPx,
+                            )
+                        } else {
+                            OffscreenIntOffset
+                        }
+                    }
+                    .clickable { onPinClick(pin.id) },
+            ) {
+                PricePill(
+                    label = pin.label,
+                    selected = isSelected,
+                    showAnchorDot = true,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun GraphicsLayerPositionedOverlays(
+    cameraPositionState: CameraPositionState,
+    pins: List<OverlayDemoPin>,
+    selectedPinId: String?,
+    halfPillWidthPx: Int,
+    pillHeightPx: Int,
+    onPinClick: (String) -> Unit,
+) {
+    Box(modifier = Modifier.fillMaxSize()) {
+        pins.forEach { pin ->
+            val isSelected = selectedPinId == pin.id
+            Box(
+                modifier = Modifier
+                    .graphicsLayer {
+                        // Defer cameraPositionState.position and projection reads to draw/layer.
+                        @Suppress("UNUSED_VARIABLE")
+                        val currentCameraPosition = cameraPositionState.position
+                        val screenPoint = cameraPositionState.projection
+                            ?.toScreenLocation(pin.position)
+                        if (screenPoint != null) {
+                            alpha = 1f
+                            translationX = (screenPoint.x - halfPillWidthPx).toFloat()
+                            translationY = (screenPoint.y - pillHeightPx).toFloat()
+                        } else {
+                            alpha = 0f
+                        }
                     }
                     .clickable { onPinClick(pin.id) },
             ) {
@@ -467,12 +769,14 @@ private fun PricePill(
 private fun TelemetryHudCard(
     mode: OverlaySyncMode,
     onModeSelected: (OverlaySyncMode) -> Unit,
+    positioningMode: OverlayPositioningMode,
+    onPositioningModeSelected: (OverlayPositioningMode) -> Unit,
     displayRefreshHz: Float,
-    composeFrameHz: Float,
-    cameraCallbackHz: Float,
+    telemetry: OverlaySyncTelemetryState,
     isMoving: Boolean,
     mapSize: IntSize,
     densityDpi: Int,
+    onResetMaxGap: () -> Unit,
     onHideHud: () -> Unit,
 ) {
     val budgetMs = if (displayRefreshHz > 0f) 1000f / displayRefreshHz else 16.67f
@@ -485,7 +789,7 @@ private fun TelemetryHudCard(
     ) {
         Column(
             modifier = Modifier.padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -497,8 +801,13 @@ private fun TelemetryHudCard(
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                 )
-                TextButton(onClick = onHideHud) {
-                    Text(text = "Hide HUD")
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    TextButton(onClick = onResetMaxGap) {
+                        Text(text = "Reset")
+                    }
+                    TextButton(onClick = onHideHud) {
+                        Text(text = "Hide HUD")
+                    }
                 }
             }
 
@@ -520,12 +829,33 @@ private fun TelemetryHudCard(
                 }
             }
 
+            if (mode == OverlaySyncMode.COMPOSE_OVERLAY) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    OverlayPositioningMode.entries.forEach { option ->
+                        FilterChip(
+                            selected = positioningMode == option,
+                            onClick = { onPositioningModeSelected(option) },
+                            label = {
+                                Text(
+                                    text = option.label,
+                                    style = MaterialTheme.typography.labelSmall,
+                                )
+                            },
+                        )
+                    }
+                }
+            }
+
             val rateSummary = if (isMoving) {
-                "Display: ${displayRefreshHz.roundToInt()} Hz (${"%.1f".format(budgetMs)} ms)  |  " +
-                    "Compose: ${composeFrameHz.roundToInt()} Hz  |  " +
-                    "OnCameraMove: ${cameraCallbackHz.roundToInt()} Hz"
+                "Display: ${displayRefreshHz.roundToInt()} Hz (${"%.1f".format(Locale.US, budgetMs)} ms)  |  " +
+                    "Compose: ${telemetry.composeFrameHz.roundToInt()} Hz  |  " +
+                    "OnCameraMove: ${telemetry.cameraCallbackHz.roundToInt()} Hz"
             } else {
-                "Display: ${displayRefreshHz.roundToInt()} Hz (${"%.1f".format(budgetMs)} ms)  |  " +
+                "Display: ${displayRefreshHz.roundToInt()} Hz (${"%.1f".format(Locale.US, budgetMs)} ms)  |  " +
                     "Pan map to measure callback Hz"
             }
 
@@ -533,6 +863,25 @@ private fun TelemetryHudCard(
                 text = rateSummary,
                 style = MaterialTheme.typography.bodySmall,
                 fontFamily = FontFamily.Monospace,
+            )
+
+            val maxGapSummary = if (telemetry.cameraCallbackCount > 0) {
+                "Max OnCameraMove gap: ${"%.1f".format(Locale.US, telemetry.maxCameraGapMs)} ms  |  " +
+                    "Stalls >=${FREEZE_THRESHOLD_MS.roundToInt()} ms: ${telemetry.cameraFreezeCount}  |  " +
+                    "Callbacks: ${telemetry.cameraCallbackCount}"
+            } else {
+                "Max OnCameraMove gap: -- ms  |  Stalls >=${FREEZE_THRESHOLD_MS.roundToInt()} ms: 0"
+            }
+
+            Text(
+                text = maxGapSummary,
+                style = MaterialTheme.typography.bodySmall,
+                fontFamily = FontFamily.Monospace,
+                color = if (telemetry.maxCameraGapMs >= FREEZE_THRESHOLD_MS) {
+                    MaterialTheme.colorScheme.error
+                } else {
+                    MaterialTheme.colorScheme.onSurface
+                },
             )
 
             Text(
