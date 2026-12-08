@@ -25,7 +25,7 @@ require combining the raw execution data rather than the XML reports.
 
 JVM tests run by `./gradlew koverXmlReportDebug`, covering the three published library modules.
 
-Measured at `f73a97d` (#1107), recorded 2026-12-07T18:52:16Z.
+Measured at `ce2b291` (#1108), recorded 2026-12-08T03:22:10Z.
 
 | Module | Lines | Line % | | Branches | Branch % |
 | --- | ---: | ---: | --- | ---: | ---: |
@@ -54,6 +54,7 @@ Total line coverage per suite, newest first.
 
 | Date | Commit | PR | Unit % | Change | Instr. % | Change | Subject |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| 2026-12-08 | `ce2b291` | #1108 | 42.49% | 0.00 | n/a | n/a | chore(deps): update dependencies (2026-12-07) |
 | 2026-12-07 | `f73a97d` | #1107 | 42.49% | -0.08 | 49.13% | -0.33 | chore(deps): bump Kotlin to 2.5.0 |
 | 2026-12-03 | `6b96db4` | #1104 | 42.57% | 0.00 | 49.46% | +18.81 | chore(deps): bump github/codeql-action/upload-sarif |
 | 2026-12-03 | `bbfb6a5` | #1105 | 42.57% | 0.00 | 30.65% | -18.74 | chore(deps): bump the gradle-minor-and-patch group with 3 updates |
@@ -83,4 +84,3 @@ Total line coverage per suite, newest first.
 | 2026-11-09 | `84bbbb4` | #1069 | 12.99% | 0.00 | 47.23% | -0.03 | test: use the v2 Compose test rules in the maps-app instrumentation tests |
 | 2026-11-09 | `6f77a5f` | #1064 | 12.99% | 0.00 | 47.26% | 0.00 | ci: regenerate Baseline Profiles before each release |
 | 2026-11-05 | `568822e` | #1063 | 12.99% | 0.00 | 47.26% | +0.11 | perf: ship Baseline Profiles in maps-compose, maps-compose-utils and maps-compose-widgets |
-| 2026-11-05 | `804447d` | #1066 | 12.99% | 0.00 | 47.15% | +16.10 | refactor(demo): move maps-app to its own namespace |

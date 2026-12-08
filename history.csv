@@ -572,3 +572,7 @@ timestamp,commit,pr,subject,suite,module,lines_covered,lines_total,line_pct,bran
 2026-12-07T18:52:23Z,f73a97d,1107,chore(deps): bump Kotlin to 2.5.0,instrumentation,maps-compose-utils,424,866,48.96,185,564,32.8,3307,6829,48.43
 2026-12-07T18:52:23Z,f73a97d,1107,chore(deps): bump Kotlin to 2.5.0,instrumentation,maps-compose-widgets,156,198,78.79,48,97,49.48,984,1229,80.07
 2026-12-07T18:52:23Z,f73a97d,1107,chore(deps): bump Kotlin to 2.5.0,instrumentation,TOTAL,2848,5797,49.13,937,2682,34.94,21322,46832,45.53
+2026-12-08T03:22:10Z,ce2b291,1108,chore(deps): update dependencies (2026-12-07),unit,maps-compose,948,2073,45.73,296,1932,15.32,9563,26391,36.24
+2026-12-08T03:22:10Z,ce2b291,1108,chore(deps): update dependencies (2026-12-07),unit,maps-compose-utils,184,700,26.29,64,508,12.6,1226,7934,15.45
+2026-12-08T03:22:10Z,ce2b291,1108,chore(deps): update dependencies (2026-12-07),unit,maps-compose-widgets,112,155,72.26,34,84,40.48,1346,1651,81.53
+2026-12-08T03:22:10Z,ce2b291,1108,chore(deps): update dependencies (2026-12-07),unit,TOTAL,1244,2928,42.49,394,2524,15.61,12135,35976,33.73
