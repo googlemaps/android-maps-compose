@@ -1,5 +1,5 @@
 [![Maven Central](https://img.shields.io/maven-central/v/com.google.maps.android/maps-compose)](https://maven-badges.herokuapp.com/maven-central/com.google.maps.android/maps-compose)
-![Release](https://github.com/googlemaps/android-maps-compose/workflows/Release/badge.svg)
+[![Publish](https://github.com/googlemaps/android-maps-compose/actions/workflows/publish.yml/badge.svg)](https://github.com/googlemaps/android-maps-compose/actions/workflows/publish.yml)
 ![Stable](https://img.shields.io/badge/stability-stable-green)
 [![Tests/Build](https://github.com/googlemaps/android-maps-compose/actions/workflows/test.yml/badge.svg)](https://github.com/googlemaps/android-maps-compose/actions/workflows/test.yml)
 [![Instrumented coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fgooglemaps%2Fandroid-maps-compose%2Fcoverage-history%2Fcoverage-badge.json)](https://github.com/googlemaps/android-maps-compose/blob/coverage-history/COVERAGE.md)
