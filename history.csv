@@ -585,3 +585,8 @@ timestamp,commit,pr,subject,suite,module,lines_covered,lines_total,line_pct,bran
 2026-12-09T18:53:07Z,b08de3b,1100,feat(deps): update to Compose BOM 2026.11.01 (Compose 1.13),unit,maps-compose-utils,184,700,26.29,64,508,12.6,1226,7934,15.45
 2026-12-09T18:53:07Z,b08de3b,1100,feat(deps): update to Compose BOM 2026.11.01 (Compose 1.13),unit,maps-compose-widgets,112,155,72.26,34,84,40.48,1346,1651,81.53
 2026-12-09T18:53:07Z,b08de3b,1100,feat(deps): update to Compose BOM 2026.11.01 (Compose 1.13),unit,TOTAL,1244,2928,42.49,394,2524,15.61,12135,35976,33.73
+2026-12-09T18:53:12Z,b08de3b,1100,feat(deps): update to Compose BOM 2026.11.01 (Compose 1.13),instrumentation,maps-app,648,2487,26.06,106,553,19.17,6057,21749,27.85
+2026-12-09T18:53:12Z,b08de3b,1100,feat(deps): update to Compose BOM 2026.11.01 (Compose 1.13),instrumentation,maps-compose,1620,2246,72.13,602,1468,41.01,10993,17043,64.5
+2026-12-09T18:53:12Z,b08de3b,1100,feat(deps): update to Compose BOM 2026.11.01 (Compose 1.13),instrumentation,maps-compose-utils,424,866,48.96,184,564,32.62,3306,6829,48.41
+2026-12-09T18:53:12Z,b08de3b,1100,feat(deps): update to Compose BOM 2026.11.01 (Compose 1.13),instrumentation,maps-compose-widgets,156,198,78.79,48,97,49.48,984,1229,80.07
+2026-12-09T18:53:12Z,b08de3b,1100,feat(deps): update to Compose BOM 2026.11.01 (Compose 1.13),instrumentation,TOTAL,2848,5797,49.13,940,2682,35.05,21340,46850,45.55

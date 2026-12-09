@@ -38,15 +38,15 @@ Measured at `b08de3b` (#1100), recorded 2026-12-09T18:53:07Z.
 
 Emulator tests run by `./gradlew createDebugCoverageReport`. `maps-app` is the demo app rather than a published library, but it is where most of the test suite lives. The library rows come from `:maps-app:createLibraryCoverageReports`, which reports each library module from the coverage data of every emulator test run, so they include the library code exercised through `maps-app`.
 
-Measured at `ce2b291` (#1108), recorded 2026-12-08T03:22:14Z.
+Measured at `b08de3b` (#1100), recorded 2026-12-09T18:53:12Z.
 
 | Module | Lines | Line % | | Branches | Branch % |
 | --- | ---: | ---: | --- | ---: | ---: |
 | `maps-app` | 648/2,487 | 26.06% | `█████░░░░░░░░░░░░░░░` | 106/553 | 19.17% |
-| `maps-compose` | 1,620/2,246 | 72.13% | `██████████████░░░░░░` | 600/1,468 | 40.87% |
-| `maps-compose-utils` | 424/866 | 48.96% | `██████████░░░░░░░░░░` | 185/564 | 32.80% |
+| `maps-compose` | 1,620/2,246 | 72.13% | `██████████████░░░░░░` | 602/1,468 | 41.01% |
+| `maps-compose-utils` | 424/866 | 48.96% | `██████████░░░░░░░░░░` | 184/564 | 32.62% |
 | `maps-compose-widgets` | 156/198 | 78.79% | `████████████████░░░░` | 48/97 | 49.48% |
-| **TOTAL** | 2,848/5,797 | 49.13% | `██████████░░░░░░░░░░` | 939/2,682 | 35.01% |
+| **TOTAL** | 2,848/5,797 | 49.13% | `██████████░░░░░░░░░░` | 940/2,682 | 35.05% |
 
 ## Trend (last 30 commits)
 
@@ -54,7 +54,7 @@ Total line coverage per suite, newest first.
 
 | Date | Commit | PR | Unit % | Change | Instr. % | Change | Subject |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
-| 2026-12-09 | `b08de3b` | #1100 | 42.49% | 0.00 | n/a | n/a | feat(deps): update to Compose BOM 2026.11.01 (Compose 1.13) |
+| 2026-12-09 | `b08de3b` | #1100 | 42.49% | 0.00 | 49.13% | 0.00 | feat(deps): update to Compose BOM 2026.11.01 (Compose 1.13) |
 | 2026-12-08 | `ce2b291` | #1108 | 42.49% | 0.00 | 49.13% | 0.00 | chore(deps): update dependencies (2026-12-07) |
 | 2026-12-07 | `f73a97d` | #1107 | 42.49% | -0.08 | 49.13% | -0.33 | chore(deps): bump Kotlin to 2.5.0 |
 | 2026-12-03 | `6b96db4` | #1104 | 42.57% | 0.00 | 49.46% | +18.81 | chore(deps): bump github/codeql-action/upload-sarif |
