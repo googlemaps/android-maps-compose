@@ -38,15 +38,15 @@ Measured at `f90f562` (#1101), recorded 2026-12-09T20:35:56Z.
 
 Emulator tests run by `./gradlew createDebugCoverageReport`. `maps-app` is the demo app rather than a published library, but it is where most of the test suite lives. The library rows come from `:maps-app:createLibraryCoverageReports`, which reports each library module from the coverage data of every emulator test run, so they include the library code exercised through `maps-app`.
 
-Measured at `b08de3b` (#1100), recorded 2026-12-09T18:53:12Z.
+Measured at `f90f562` (#1101), recorded 2026-12-09T20:36:00Z.
 
 | Module | Lines | Line % | | Branches | Branch % |
 | --- | ---: | ---: | --- | ---: | ---: |
-| `maps-app` | 648/2,487 | 26.06% | `█████░░░░░░░░░░░░░░░` | 106/553 | 19.17% |
+| `maps-app` | 641/2,487 | 25.77% | `█████░░░░░░░░░░░░░░░` | 104/553 | 18.81% |
 | `maps-compose` | 1,620/2,246 | 72.13% | `██████████████░░░░░░` | 602/1,468 | 41.01% |
 | `maps-compose-utils` | 424/866 | 48.96% | `██████████░░░░░░░░░░` | 184/564 | 32.62% |
 | `maps-compose-widgets` | 156/198 | 78.79% | `████████████████░░░░` | 48/97 | 49.48% |
-| **TOTAL** | 2,848/5,797 | 49.13% | `██████████░░░░░░░░░░` | 940/2,682 | 35.05% |
+| **TOTAL** | 2,841/5,797 | 49.01% | `██████████░░░░░░░░░░` | 938/2,682 | 34.97% |
 
 ## Trend (last 30 commits)
 
@@ -54,7 +54,7 @@ Total line coverage per suite, newest first.
 
 | Date | Commit | PR | Unit % | Change | Instr. % | Change | Subject |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
-| 2026-12-09 | `f90f562` | #1101 | 42.49% | 0.00 | n/a | n/a | ci: commit regenerated Baseline Profiles with the CLA-covered bot email |
+| 2026-12-09 | `f90f562` | #1101 | 42.49% | 0.00 | 49.01% | n/a | ci: commit regenerated Baseline Profiles with the CLA-covered bot email |
 | 2026-12-09 | `e5d194a` | #1110 | 42.49% | 0.00 | n/a | n/a | docs: replace dead Release badge with Publish workflow badge |
 | 2026-12-09 | `b08de3b` | #1100 | 42.49% | 0.00 | 49.13% | 0.00 | feat(deps): update to Compose BOM 2026.11.01 (Compose 1.13) |
 | 2026-12-08 | `ce2b291` | #1108 | 42.49% | 0.00 | 49.13% | 0.00 | chore(deps): update dependencies (2026-12-07) |
