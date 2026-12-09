@@ -107,6 +107,7 @@ dependencies {
     testImplementation(libs.robolectric)
     testImplementation(libs.test.junit)
     testImplementation(libs.truth)
+    testImplementation(libs.androidx.compose.foundation)
     testImplementation(libs.androidx.test.compose.ui)
     testImplementation(libs.androidx.test.compose.ui.manifest)
     testImplementation(libs.androidx.activity.compose)
