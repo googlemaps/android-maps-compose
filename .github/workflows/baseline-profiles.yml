@@ -163,7 +163,9 @@ jobs:
         GH_TOKEN: ${{ secrets.SYNCED_GITHUB_TOKEN_REPO }}
       run: |
         git config user.name "googlemaps-bot"
-        git config user.email "googlemaps-bot@users.noreply.github.com"
+        # The CLA check only covers the bot's google.com address (the one release-please commits with),
+        # not its noreply address.
+        git config user.email "googlemaps-bot@google.com"
         git switch -c "$BRANCH"
         for module in $MODULES; do
           git add "$module/src/main/generated/baselineProfiles/baseline-prof.txt"
@@ -177,7 +179,9 @@ jobs:
           cat "$RUNNER_TEMP/summary.md"
         } > "$RUNNER_TEMP/body.md"
 
-        PR_NUMBER=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')
+        # Scope lookup to this repo owner and base=main so open fork PRs or PRs targeting
+        # other branches with the same head name cannot be matched and patched by the bot.
+        PR_NUMBER="$(gh api -X GET "repos/${GITHUB_REPOSITORY}/pulls" -f "head=${GITHUB_REPOSITORY_OWNER}:${BRANCH}" -f base=main -f state=open --jq '.[0].number // empty')"
         if [ -n "$PR_NUMBER" ]; then
           # Update through the REST API: `gh pr edit` also queries fields that need the read:org
           # scope, which the bot token does not have.
