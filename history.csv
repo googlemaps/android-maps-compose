@@ -594,3 +594,7 @@ timestamp,commit,pr,subject,suite,module,lines_covered,lines_total,line_pct,bran
 2026-12-09T19:45:00Z,e5d194a,1110,docs: replace dead Release badge with Publish workflow badge,unit,maps-compose-utils,184,700,26.29,64,508,12.6,1226,7934,15.45
 2026-12-09T19:45:00Z,e5d194a,1110,docs: replace dead Release badge with Publish workflow badge,unit,maps-compose-widgets,112,155,72.26,34,84,40.48,1346,1651,81.53
 2026-12-09T19:45:00Z,e5d194a,1110,docs: replace dead Release badge with Publish workflow badge,unit,TOTAL,1244,2928,42.49,394,2524,15.61,12135,35976,33.73
+2026-12-09T20:35:56Z,f90f562,1101,ci: commit regenerated Baseline Profiles with the CLA-covered bot email,unit,maps-compose,948,2073,45.73,296,1932,15.32,9563,26391,36.24
+2026-12-09T20:35:56Z,f90f562,1101,ci: commit regenerated Baseline Profiles with the CLA-covered bot email,unit,maps-compose-utils,184,700,26.29,64,508,12.6,1226,7934,15.45
+2026-12-09T20:35:56Z,f90f562,1101,ci: commit regenerated Baseline Profiles with the CLA-covered bot email,unit,maps-compose-widgets,112,155,72.26,34,84,40.48,1346,1651,81.53
+2026-12-09T20:35:56Z,f90f562,1101,ci: commit regenerated Baseline Profiles with the CLA-covered bot email,unit,TOTAL,1244,2928,42.49,394,2524,15.61,12135,35976,33.73

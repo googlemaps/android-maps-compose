@@ -25,7 +25,7 @@ require combining the raw execution data rather than the XML reports.
 
 JVM tests run by `./gradlew koverXmlReportDebug`, covering the three published library modules.
 
-Measured at `e5d194a` (#1110), recorded 2026-12-09T19:45:00Z.
+Measured at `f90f562` (#1101), recorded 2026-12-09T20:35:56Z.
 
 | Module | Lines | Line % | | Branches | Branch % |
 | --- | ---: | ---: | --- | ---: | ---: |
@@ -54,6 +54,7 @@ Total line coverage per suite, newest first.
 
 | Date | Commit | PR | Unit % | Change | Instr. % | Change | Subject |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| 2026-12-09 | `f90f562` | #1101 | 42.49% | 0.00 | n/a | n/a | ci: commit regenerated Baseline Profiles with the CLA-covered bot email |
 | 2026-12-09 | `e5d194a` | #1110 | 42.49% | 0.00 | n/a | n/a | docs: replace dead Release badge with Publish workflow badge |
 | 2026-12-09 | `b08de3b` | #1100 | 42.49% | 0.00 | 49.13% | 0.00 | feat(deps): update to Compose BOM 2026.11.01 (Compose 1.13) |
 | 2026-12-08 | `ce2b291` | #1108 | 42.49% | 0.00 | 49.13% | 0.00 | chore(deps): update dependencies (2026-12-07) |
@@ -83,4 +84,3 @@ Total line coverage per suite, newest first.
 | 2026-11-10 | `bc7a4bf` | #1081 | 17.75% | 0.00 | 46.73% | 0.00 | chore(demo): explain why the demo keeps the Apache HTTP legacy library |
 | 2026-11-10 | `889c2dc` | #1047 | 17.75% | +4.76 | 46.73% | -0.39 | feat(clustering): expose clustering coroutine contexts and renderer executors |
 | 2026-11-10 | `543d393` | #1071 | 12.99% | 0.00 | 47.12% | -0.11 | test: log uncaught exceptions in the demo smoke tests |
-| 2026-11-09 | `84bbbb4` | #1069 | 12.99% | 0.00 | 47.23% | -0.03 | test: use the v2 Compose test rules in the maps-app instrumentation tests |
