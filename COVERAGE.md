@@ -25,7 +25,7 @@ require combining the raw execution data rather than the XML reports.
 
 JVM tests run by `./gradlew koverXmlReportDebug`, covering the three published library modules.
 
-Measured at `ce2b291` (#1108), recorded 2026-12-08T03:22:10Z.
+Measured at `b08de3b` (#1100), recorded 2026-12-09T18:53:07Z.
 
 | Module | Lines | Line % | | Branches | Branch % |
 | --- | ---: | ---: | --- | ---: | ---: |
@@ -54,6 +54,7 @@ Total line coverage per suite, newest first.
 
 | Date | Commit | PR | Unit % | Change | Instr. % | Change | Subject |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| 2026-12-09 | `b08de3b` | #1100 | 42.49% | 0.00 | n/a | n/a | feat(deps): update to Compose BOM 2026.11.01 (Compose 1.13) |
 | 2026-12-08 | `ce2b291` | #1108 | 42.49% | 0.00 | 49.13% | 0.00 | chore(deps): update dependencies (2026-12-07) |
 | 2026-12-07 | `f73a97d` | #1107 | 42.49% | -0.08 | 49.13% | -0.33 | chore(deps): bump Kotlin to 2.5.0 |
 | 2026-12-03 | `6b96db4` | #1104 | 42.57% | 0.00 | 49.46% | +18.81 | chore(deps): bump github/codeql-action/upload-sarif |
@@ -83,4 +84,3 @@ Total line coverage per suite, newest first.
 | 2026-11-10 | `543d393` | #1071 | 12.99% | 0.00 | 47.12% | -0.11 | test: log uncaught exceptions in the demo smoke tests |
 | 2026-11-09 | `84bbbb4` | #1069 | 12.99% | 0.00 | 47.23% | -0.03 | test: use the v2 Compose test rules in the maps-app instrumentation tests |
 | 2026-11-09 | `6f77a5f` | #1064 | 12.99% | 0.00 | 47.26% | 0.00 | ci: regenerate Baseline Profiles before each release |
-| 2026-11-05 | `568822e` | #1063 | 12.99% | 0.00 | 47.26% | +0.11 | perf: ship Baseline Profiles in maps-compose, maps-compose-utils and maps-compose-widgets |
