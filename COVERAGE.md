@@ -25,7 +25,7 @@ require combining the raw execution data rather than the XML reports.
 
 JVM tests run by `./gradlew koverXmlReportDebug`, covering the three published library modules.
 
-Measured at `11f09d4` (#1082), recorded 2026-12-10T08:33:35Z.
+Measured at `85a7a6e` (#1111), recorded 2026-12-10T16:30:53Z.
 
 | Module | Lines | Line % | | Branches | Branch % |
 | --- | ---: | ---: | --- | ---: | ---: |
@@ -54,6 +54,7 @@ Total line coverage per suite, newest first.
 
 | Date | Commit | PR | Unit % | Change | Instr. % | Change | Subject |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| 2026-12-10 | `85a7a6e` | #1111 | 42.49% | 0.00 | n/a | n/a | chore(deps): bump android-maps-utils to 8.0.0 and update dependencies |
 | 2026-12-10 | `11f09d4` | #1082 | 42.49% | 0.00 | 49.13% | +0.02 | chore: regenerate Baseline Profiles |
 | 2026-12-10 | `5bd1681` | #1106 | 42.49% | 0.00 | 49.11% | +0.10 | chore(deps): bump mapsTesting from 1.0.0-rc01 to 1.0.0-rc03 |
 | 2026-12-09 | `f90f562` | #1101 | 42.49% | 0.00 | 49.01% | n/a | ci: commit regenerated Baseline Profiles with the CLA-covered bot email |
@@ -83,4 +84,3 @@ Total line coverage per suite, newest first.
 | 2026-11-13 | `e7dc514` | #1077 | 17.35% | 0.00 | 46.81% | -2.02 | test: wait for the rendered marker in the keyed clustering test |
 | 2026-11-12 | `9632183` | #1072 | 17.35% | -0.40 | 48.83% | +2.02 | feat(widgets): use android-maps-utils Units API in ScaleBar |
 | 2026-11-11 | `e87f708` | #1068 | 17.75% | 0.00 | 46.81% | +0.08 | chore: fix the library compiler warnings and treat warnings as errors |
-| 2026-11-10 | `bc7a4bf` | #1081 | 17.75% | 0.00 | 46.73% | 0.00 | chore(demo): explain why the demo keeps the Apache HTTP legacy library |

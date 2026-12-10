@@ -621,3 +621,7 @@ timestamp,commit,pr,subject,suite,module,lines_covered,lines_total,line_pct,bran
 2026-12-10T08:33:41Z,11f09d4,1082,chore: regenerate Baseline Profiles,instrumentation,maps-compose-utils,424,866,48.96,184,564,32.62,3306,6829,48.41
 2026-12-10T08:33:41Z,11f09d4,1082,chore: regenerate Baseline Profiles,instrumentation,maps-compose-widgets,156,198,78.79,48,97,49.48,984,1229,80.07
 2026-12-10T08:33:41Z,11f09d4,1082,chore: regenerate Baseline Profiles,instrumentation,TOTAL,2848,5797,49.13,938,2682,34.97,21329,46850,45.53
+2026-12-10T16:30:53Z,85a7a6e,1111,chore(deps): bump android-maps-utils to 8.0.0 and update dependencies,unit,maps-compose,948,2073,45.73,296,1932,15.32,9563,26391,36.24
+2026-12-10T16:30:53Z,85a7a6e,1111,chore(deps): bump android-maps-utils to 8.0.0 and update dependencies,unit,maps-compose-utils,184,700,26.29,64,508,12.6,1226,7934,15.45
+2026-12-10T16:30:53Z,85a7a6e,1111,chore(deps): bump android-maps-utils to 8.0.0 and update dependencies,unit,maps-compose-widgets,112,155,72.26,34,84,40.48,1346,1651,81.53
+2026-12-10T16:30:53Z,85a7a6e,1111,chore(deps): bump android-maps-utils to 8.0.0 and update dependencies,unit,TOTAL,1244,2928,42.49,394,2524,15.61,12135,35976,33.73
