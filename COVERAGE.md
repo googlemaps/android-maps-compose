@@ -38,15 +38,15 @@ Measured at `51037e5` (#1115), recorded 2026-12-10T23:41:11Z.
 
 Emulator tests run by `./gradlew createDebugCoverageReport`. `maps-app` is the demo app rather than a published library, but it is where most of the test suite lives. The library rows come from `:maps-app:createLibraryCoverageReports`, which reports each library module from the coverage data of every emulator test run, so they include the library code exercised through `maps-app`.
 
-Measured at `ed318c4` (#1098), recorded 2026-12-10T20:58:37Z.
+Measured at `51037e5` (#1115), recorded 2026-12-10T23:41:16Z.
 
 | Module | Lines | Line % | | Branches | Branch % |
 | --- | ---: | ---: | --- | ---: | ---: |
-| `maps-app` | 214/2,516 | 8.51% | `██░░░░░░░░░░░░░░░░░░` | 21/555 | 3.78% |
-| `maps-compose` | 1,179/2,276 | 51.80% | `██████████░░░░░░░░░░` | 422/1,478 | 28.55% |
-| `maps-compose-utils` | 295/990 | 29.80% | `██████░░░░░░░░░░░░░░` | 126/640 | 19.69% |
-| `maps-compose-widgets` | 123/198 | 62.12% | `████████████░░░░░░░░` | 21/97 | 21.65% |
-| **TOTAL** | 1,811/5,980 | 30.28% | `██████░░░░░░░░░░░░░░` | 590/2,770 | 21.30% |
+| `maps-app` | 643/2,516 | 25.56% | `█████░░░░░░░░░░░░░░░` | 106/555 | 19.10% |
+| `maps-compose` | 1,654/2,276 | 72.67% | `███████████████░░░░░` | 610/1,478 | 41.27% |
+| `maps-compose-utils` | 510/990 | 51.52% | `██████████░░░░░░░░░░` | 232/640 | 36.25% |
+| `maps-compose-widgets` | 156/198 | 78.79% | `████████████████░░░░` | 48/97 | 49.48% |
+| **TOTAL** | 2,963/5,980 | 49.55% | `██████████░░░░░░░░░░` | 996/2,770 | 35.96% |
 
 ## Trend (last 30 commits)
 
@@ -54,7 +54,7 @@ Total line coverage per suite, newest first.
 
 | Date | Commit | PR | Unit % | Change | Instr. % | Change | Subject |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
-| 2026-12-10 | `51037e5` | #1115 | 55.48% | 0.00 | n/a | n/a | ci: commit as the bot's google.com address so the CLA check passes |
+| 2026-12-10 | `51037e5` | #1115 | 55.48% | 0.00 | 49.55% | +19.27 | ci: commit as the bot's google.com address so the CLA check passes |
 | 2026-12-10 | `ed318c4` | #1098 | 55.48% | +1.81 | 30.28% | -18.83 | feat(clustering): add custom info windows for clusters and non-clustered items |
 | 2026-12-10 | `269f0e0` | #1004 | 53.67% | +11.18 | 49.11% | +0.03 | test(utils): add JVM unit and composable integration tests for Clustering and WmsTileOverlay |
 | 2026-12-10 | `85a7a6e` | #1111 | 42.49% | 0.00 | 49.08% | -0.05 | chore(deps): bump android-maps-utils to 8.0.0 and update dependencies |
