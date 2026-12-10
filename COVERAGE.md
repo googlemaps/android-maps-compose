@@ -25,7 +25,7 @@ require combining the raw execution data rather than the XML reports.
 
 JVM tests run by `./gradlew koverXmlReportDebug`, covering the three published library modules.
 
-Measured at `ed318c4` (#1098), recorded 2026-12-10T20:58:33Z.
+Measured at `51037e5` (#1115), recorded 2026-12-10T23:41:11Z.
 
 | Module | Lines | Line % | | Branches | Branch % |
 | --- | ---: | ---: | --- | ---: | ---: |
@@ -54,6 +54,7 @@ Total line coverage per suite, newest first.
 
 | Date | Commit | PR | Unit % | Change | Instr. % | Change | Subject |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| 2026-12-10 | `51037e5` | #1115 | 55.48% | 0.00 | n/a | n/a | ci: commit as the bot's google.com address so the CLA check passes |
 | 2026-12-10 | `ed318c4` | #1098 | 55.48% | +1.81 | 30.28% | -18.83 | feat(clustering): add custom info windows for clusters and non-clustered items |
 | 2026-12-10 | `269f0e0` | #1004 | 53.67% | +11.18 | 49.11% | +0.03 | test(utils): add JVM unit and composable integration tests for Clustering and WmsTileOverlay |
 | 2026-12-10 | `85a7a6e` | #1111 | 42.49% | 0.00 | 49.08% | -0.05 | chore(deps): bump android-maps-utils to 8.0.0 and update dependencies |
@@ -83,4 +84,3 @@ Total line coverage per suite, newest first.
 | 2026-11-17 | `126ea04` | #1085 | 17.35% | 0.00 | 49.01% | +0.14 | chore(deps): bump the github-actions-minor-and-patch group with 2 updates |
 | 2026-11-16 | `c6ea1f0` | #1087 | 17.35% | 0.00 | 48.87% | +2.11 | ci: limit auto-fix agent to Kotlin sources and scope its credentials |
 | 2026-11-13 | `1fc2bbb` | #1083 | 17.35% | 0.00 | 46.76% | -0.05 | chore(deps): bump Gradle wrapper to 9.9.1 |
-| 2026-11-13 | `e7dc514` | #1077 | 17.35% | 0.00 | 46.81% | -2.02 | test: wait for the rendered marker in the keyed clustering test |
