@@ -38,20 +38,18 @@ import com.google.maps.android.compose.GoogleMap
 import com.google.maps.android.compose.MapEffect
 import com.google.maps.android.compose.MapsComposeExperimentalApi
 import com.google.maps.android.compose.rememberCameraPositionState
-import com.google.maps.android.robolectric.annotation.EnableMapsShadows
-import com.google.maps.android.robolectric.ktx.markers
+import com.google.maps.android.robolectric.MapsRobolectricTestRunner
+import com.google.maps.android.robolectric.markers
 import com.google.maps.android.robolectric.truth.GoogleMapSubject.Companion.assertThat
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 // [START maps_compose_utils_clustering_test]
-@RunWith(RobolectricTestRunner::class)
+@RunWith(MapsRobolectricTestRunner::class)
 @Config(sdk = [34])
-@EnableMapsShadows
 @OptIn(MapsComposeExperimentalApi::class)
 internal class ClusteringTest {
 

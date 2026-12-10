@@ -26,16 +26,15 @@ import com.google.maps.android.compose.navigation.shadows.ShadowNavBitmapDescrip
 import com.google.maps.android.compose.navigation.shadows.ShadowNavCameraUpdateFactory
 import com.google.maps.android.compose.navigation.shadows.ShadowNavGoogleMap
 import com.google.maps.android.compose.navigation.shadows.ShadowNavigationView
-import com.google.maps.android.robolectric.annotation.EnableMapsShadows
+import com.google.maps.android.robolectric.MapsRobolectricTestRunner
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.shadow.api.Shadow
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(MapsRobolectricTestRunner::class)
 @Config(
     sdk = [34],
     shadows = [
@@ -45,7 +44,6 @@ import org.robolectric.shadow.api.Shadow
         ShadowNavBitmapDescriptorFactory::class,
     ],
 )
-@EnableMapsShadows
 class NavigationViewDelegateTest {
 
     @Test

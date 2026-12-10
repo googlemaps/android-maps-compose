@@ -41,18 +41,17 @@ import com.google.maps.android.compose.navigation.shadows.ShadowNavGoogleMap
 import com.google.maps.android.compose.navigation.shadows.ShadowNavigationView
 import com.google.maps.android.compose.navigation.shadows.findNavigationView
 import com.google.maps.android.compose.navigation.ui.theme.MapsComposeNavigationTheme
-import com.google.maps.android.robolectric.annotation.EnableMapsShadows
+import com.google.maps.android.robolectric.MapsRobolectricTestRunner
 import com.google.maps.android.robolectric.shadows.ShadowGoogleMap
 import com.google.maps.android.robolectric.truth.LatLngSubject
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.shadow.api.Shadow
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(MapsRobolectricTestRunner::class)
 @Config(
     sdk = [34],
     application = Application::class,
@@ -63,7 +62,6 @@ import org.robolectric.shadow.api.Shadow
         ShadowNavBitmapDescriptorFactory::class,
     ],
 )
-@EnableMapsShadows
 class NavigationScreenTest {
 
     @get:Rule
