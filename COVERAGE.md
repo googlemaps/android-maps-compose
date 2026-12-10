@@ -38,15 +38,15 @@ Measured at `11f09d4` (#1082), recorded 2026-12-10T08:33:35Z.
 
 Emulator tests run by `./gradlew createDebugCoverageReport`. `maps-app` is the demo app rather than a published library, but it is where most of the test suite lives. The library rows come from `:maps-app:createLibraryCoverageReports`, which reports each library module from the coverage data of every emulator test run, so they include the library code exercised through `maps-app`.
 
-Measured at `5bd1681` (#1106), recorded 2026-12-10T00:52:09Z.
+Measured at `11f09d4` (#1082), recorded 2026-12-10T08:33:41Z.
 
 | Module | Lines | Line % | | Branches | Branch % |
 | --- | ---: | ---: | --- | ---: | ---: |
-| `maps-app` | 647/2,487 | 26.02% | `█████░░░░░░░░░░░░░░░` | 105/553 | 18.99% |
-| `maps-compose` | 1,620/2,246 | 72.13% | `██████████████░░░░░░` | 602/1,468 | 41.01% |
+| `maps-app` | 648/2,487 | 26.06% | `█████░░░░░░░░░░░░░░░` | 105/553 | 18.99% |
+| `maps-compose` | 1,620/2,246 | 72.13% | `██████████████░░░░░░` | 601/1,468 | 40.94% |
 | `maps-compose-utils` | 424/866 | 48.96% | `██████████░░░░░░░░░░` | 184/564 | 32.62% |
 | `maps-compose-widgets` | 156/198 | 78.79% | `████████████████░░░░` | 48/97 | 49.48% |
-| **TOTAL** | 2,847/5,797 | 49.11% | `██████████░░░░░░░░░░` | 939/2,682 | 35.01% |
+| **TOTAL** | 2,848/5,797 | 49.13% | `██████████░░░░░░░░░░` | 938/2,682 | 34.97% |
 
 ## Trend (last 30 commits)
 
@@ -54,7 +54,7 @@ Total line coverage per suite, newest first.
 
 | Date | Commit | PR | Unit % | Change | Instr. % | Change | Subject |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
-| 2026-12-10 | `11f09d4` | #1082 | 42.49% | 0.00 | n/a | n/a | chore: regenerate Baseline Profiles |
+| 2026-12-10 | `11f09d4` | #1082 | 42.49% | 0.00 | 49.13% | +0.02 | chore: regenerate Baseline Profiles |
 | 2026-12-10 | `5bd1681` | #1106 | 42.49% | 0.00 | 49.11% | +0.10 | chore(deps): bump mapsTesting from 1.0.0-rc01 to 1.0.0-rc03 |
 | 2026-12-09 | `f90f562` | #1101 | 42.49% | 0.00 | 49.01% | n/a | ci: commit regenerated Baseline Profiles with the CLA-covered bot email |
 | 2026-12-09 | `e5d194a` | #1110 | 42.49% | 0.00 | n/a | n/a | docs: replace dead Release badge with Publish workflow badge |
