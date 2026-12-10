@@ -37,6 +37,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalContext
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.model.Marker
+import com.google.android.gms.maps.model.MarkerOptions
 import com.google.maps.android.clustering.Cluster
 import com.google.maps.android.clustering.ClusterItem
 import com.google.maps.android.clustering.ClusterManager
@@ -54,6 +55,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.launch
 import java.util.concurrent.Executor
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.CoroutineContext
 
 /**
@@ -903,6 +905,11 @@ public fun <T : ClusterItem> rememberClusterRenderer(
             )
         }
         clusterRendererState.value = renderer
+        try {
+            awaitCancellation()
+        } finally {
+            renderer.dispose()
+        }
     }
 
     return clusterRendererState.value
@@ -1007,7 +1014,11 @@ public fun <T : ClusterItem> rememberClusterRenderer(
             )
         }
         clusterRendererState.value = renderer
-        awaitCancellation()
+        try {
+            awaitCancellation()
+        } finally {
+            renderer.dispose()
+        }
     }
     return clusterRendererState.value
 }
@@ -1116,8 +1127,9 @@ private fun <T : ClusterItem> rememberClusterManager(
     val clusterManagerState: MutableState<ClusterManager<T>?> = remember { mutableStateOf(null) }
     MapEffect(context) { map ->
         val clusterManager = ClusterManager<T>(context, map)
+        var activeRenderer: DisposableClusterRenderer? = null
 
-        launch {
+        val job = launch {
             snapshotFlow {
                 clusterContentState.value != null || clusterItemContentState.value != null
             }
@@ -1142,11 +1154,17 @@ private fun <T : ClusterItem> rememberClusterManager(
                         } else {
                             ReportingDefaultClusterRenderer(context, map, clusterManager)
                         }
+                    activeRenderer = renderer as? DisposableClusterRenderer
                     clusterManager.renderer = renderer
                 }
         }
 
         clusterManagerState.value = clusterManager
+        try {
+            job.join()
+        } finally {
+            activeRenderer?.dispose()
+        }
     }
     return clusterManagerState.value
 }
@@ -1172,7 +1190,10 @@ private fun ResetMapListeners(clusterManager: ClusterManager<*>) {
 
 internal class ReportingDefaultClusterRenderer<T : ClusterItem> :
     DefaultClusterRenderer<T>,
-    ClusterRendererItemState<T> {
+    ClusterRendererItemState<T>,
+    DisposableClusterRenderer {
+
+    private val isDisposed = AtomicBoolean(false)
 
     override val unclusteredItems = mutableStateOf(emptySet<T>())
 
@@ -1189,10 +1210,44 @@ internal class ReportingDefaultClusterRenderer<T : ClusterItem> :
         executor: Executor,
     ) : super(context, map, clusterManager, executor)
 
+    override fun dispose() {
+        isDisposed.set(true)
+    }
+
+    override fun onRemove() {
+        dispose()
+        super.onRemove()
+    }
+
     override fun onClustersChanged(clusters: Set<Cluster<T>>) {
+        if (isDisposed.get()) return
         super.onClustersChanged(clusters)
         unclusteredItems.value = clusters.filter { !shouldRenderAsCluster(it) }
             .flatMap { it.items }
             .toSet()
+    }
+
+    public override fun onBeforeClusterRendered(cluster: Cluster<T>, markerOptions: MarkerOptions) {
+        if (isDisposed.get()) return
+        super.onBeforeClusterRendered(cluster, markerOptions)
+    }
+
+    public override fun onBeforeClusterItemRendered(item: T, markerOptions: MarkerOptions) {
+        if (isDisposed.get()) return
+        super.onBeforeClusterItemRendered(item, markerOptions)
+    }
+
+    public override fun onClusterUpdated(cluster: Cluster<T>, marker: Marker) {
+        if (isDisposed.get()) return
+        guardUnmanagedDescriptor {
+            super.onClusterUpdated(cluster, marker)
+        }
+    }
+
+    public override fun onClusterItemUpdated(item: T, marker: Marker) {
+        if (isDisposed.get()) return
+        guardUnmanagedDescriptor {
+            super.onClusterItemUpdated(item, marker)
+        }
     }
 }
