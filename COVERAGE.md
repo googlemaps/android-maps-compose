@@ -38,15 +38,15 @@ Measured at `5bd1681` (#1106), recorded 2026-12-10T00:52:05Z.
 
 Emulator tests run by `./gradlew createDebugCoverageReport`. `maps-app` is the demo app rather than a published library, but it is where most of the test suite lives. The library rows come from `:maps-app:createLibraryCoverageReports`, which reports each library module from the coverage data of every emulator test run, so they include the library code exercised through `maps-app`.
 
-Measured at `f90f562` (#1101), recorded 2026-12-09T20:36:00Z.
+Measured at `5bd1681` (#1106), recorded 2026-12-10T00:52:09Z.
 
 | Module | Lines | Line % | | Branches | Branch % |
 | --- | ---: | ---: | --- | ---: | ---: |
-| `maps-app` | 641/2,487 | 25.77% | `█████░░░░░░░░░░░░░░░` | 104/553 | 18.81% |
+| `maps-app` | 647/2,487 | 26.02% | `█████░░░░░░░░░░░░░░░` | 105/553 | 18.99% |
 | `maps-compose` | 1,620/2,246 | 72.13% | `██████████████░░░░░░` | 602/1,468 | 41.01% |
 | `maps-compose-utils` | 424/866 | 48.96% | `██████████░░░░░░░░░░` | 184/564 | 32.62% |
 | `maps-compose-widgets` | 156/198 | 78.79% | `████████████████░░░░` | 48/97 | 49.48% |
-| **TOTAL** | 2,841/5,797 | 49.01% | `██████████░░░░░░░░░░` | 938/2,682 | 34.97% |
+| **TOTAL** | 2,847/5,797 | 49.11% | `██████████░░░░░░░░░░` | 939/2,682 | 35.01% |
 
 ## Trend (last 30 commits)
 
@@ -54,7 +54,7 @@ Total line coverage per suite, newest first.
 
 | Date | Commit | PR | Unit % | Change | Instr. % | Change | Subject |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
-| 2026-12-10 | `5bd1681` | #1106 | 42.49% | 0.00 | n/a | n/a | chore(deps): bump mapsTesting from 1.0.0-rc01 to 1.0.0-rc03 |
+| 2026-12-10 | `5bd1681` | #1106 | 42.49% | 0.00 | 49.11% | +0.10 | chore(deps): bump mapsTesting from 1.0.0-rc01 to 1.0.0-rc03 |
 | 2026-12-09 | `f90f562` | #1101 | 42.49% | 0.00 | 49.01% | n/a | ci: commit regenerated Baseline Profiles with the CLA-covered bot email |
 | 2026-12-09 | `e5d194a` | #1110 | 42.49% | 0.00 | n/a | n/a | docs: replace dead Release badge with Publish workflow badge |
 | 2026-12-09 | `b08de3b` | #1100 | 42.49% | 0.00 | 49.13% | 0.00 | feat(deps): update to Compose BOM 2026.11.01 (Compose 1.13) |
