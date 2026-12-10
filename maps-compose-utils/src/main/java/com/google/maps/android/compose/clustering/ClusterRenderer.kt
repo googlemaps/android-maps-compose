@@ -217,6 +217,12 @@ internal class ComposeUiClusterRenderer<T : ClusterItem> :
             .flatMap { it.items }
             .toSet()
 
+        if (keysToViews.isEmpty()) return
+
+        // Only evict views for clusters/items no longer in the active set. New views are created
+        // lazily in getDescriptorForCluster / onBeforeClusterItemRendered so DefaultClusterRenderer's
+        // frame-budgeted MarkerModifier can spread Compose view creation across frames instead of
+        // synchronously composing every cluster and item on the main thread in a single pass.
         val keys = clusters.flatMapTo(mutableSetOf()) { it.computeViewKeys() }
 
         val iterator = keysToViews.iterator()
@@ -225,11 +231,6 @@ internal class ComposeUiClusterRenderer<T : ClusterItem> :
             if (key !in keys) {
                 iterator.remove()
                 viewInfo.onRemove()
-            }
-        }
-        for (key in keys) {
-            if (key !in keysToViews.keys) {
-                createAndAddView(key)
             }
         }
     }
@@ -354,7 +355,7 @@ internal class ComposeUiClusterRenderer<T : ClusterItem> :
             }
     }
 
-    override fun onBeforeClusterRendered(cluster: Cluster<T>, markerOptions: MarkerOptions) {
+    public override fun onBeforeClusterRendered(cluster: Cluster<T>, markerOptions: MarkerOptions) {
         super.onBeforeClusterRendered(cluster, markerOptions)
         if (clusterContentState.value != null) {
             val viewInfo = keysToViews[ViewKey.Cluster(cluster)]
@@ -370,7 +371,7 @@ internal class ComposeUiClusterRenderer<T : ClusterItem> :
         }
     }
 
-    override fun getDescriptorForCluster(cluster: Cluster<T>): BitmapDescriptor {
+    public override fun getDescriptorForCluster(cluster: Cluster<T>): BitmapDescriptor {
         if (!scope.isActive) return super.getDescriptorForCluster(cluster)
         return if (clusterContentState.value != null) {
             val viewInfo = keysToViews[ViewKey.Cluster(cluster)]

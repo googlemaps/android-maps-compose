@@ -335,4 +335,154 @@ public class ClusterRendererTest {
         verify { marker.zIndex = 7.0f }
         verify { marker.rotation = 30.0f }
     }
+
+    @Test
+    public fun testOnClustersChangedDoesNotEagerlyCreateViewsAndLazilyRendersAndEvicts() {
+        withRendererDependencies { context, map, clusterManager ->
+            val scope = CoroutineScope(SupervisorJob() + UnconfinedTestDispatcher())
+            mockkStatic(BitmapDescriptorFactory::class)
+            try {
+                val icon = mockk<BitmapDescriptor>()
+                every { BitmapDescriptorFactory.fromBitmap(any()) } returns icon
+
+                val renderHandles = mutableListOf<ComposeUiViewRenderer.RenderHandle>()
+                val viewRenderer = mockk<ComposeUiViewRenderer>()
+                every { viewRenderer.startRenderingView(any()) } answers {
+                    mockk<ComposeUiViewRenderer.RenderHandle>(relaxed = true).also { renderHandles += it }
+                }
+
+                val renderer = ComposeUiClusterRenderer(
+                    context = context,
+                    scope = scope,
+                    map = map,
+                    clusterManager = clusterManager,
+                    viewRendererState = mutableStateOf(viewRenderer),
+                    clusterContentState = mutableStateOf({}),
+                    clusterItemContentState = mutableStateOf({}),
+                    clusterContentAnchorState = mutableStateOf(Offset(0.5f, 1.0f)),
+                    clusterItemContentAnchorState = mutableStateOf(Offset(0.5f, 1.0f)),
+                    clusterContentZIndexState = mutableStateOf(0.0f),
+                    clusterItemContentZIndexState = mutableStateOf(0.0f),
+                    clusterContentRotationState = mutableStateOf(0.0f),
+                    clusterItemContentRotationState = mutableStateOf(0.0f),
+                    executor = Executor { runnable -> runnable.run() },
+                )
+
+                val largeClusters = List(5) { clusterIdx ->
+                    val items = List(5) { itemIdx ->
+                        TestItem(
+                            position = LatLng(37.0 + clusterIdx * 0.1, -122.0 + itemIdx * 0.01),
+                            title = "Cluster $clusterIdx Item $itemIdx",
+                        )
+                    }
+                    mockk<Cluster<TestItem>>(relaxed = true).also { cluster ->
+                        every { cluster.size } returns items.size
+                        every { cluster.items } returns items
+                        every { cluster.position } returns items.first().position
+                    }
+                }
+                val unclusteredItems = List(5) { idx ->
+                    TestItem(
+                        position = LatLng(38.0 + idx * 0.1, -121.0),
+                        title = "Single Item $idx",
+                    )
+                }
+                val singleItemClusters = unclusteredItems.map { item ->
+                    mockk<Cluster<TestItem>>(relaxed = true).also { cluster ->
+                        every { cluster.size } returns 1
+                        every { cluster.items } returns listOf(item)
+                        every { cluster.position } returns item.position
+                    }
+                }
+
+                // Passing a batch of clusters and unclustered items must not eagerly create Compose views.
+                renderer.onClustersChanged((largeClusters + singleItemClusters).toSet())
+                verify(exactly = 0) { viewRenderer.startRenderingView(any()) }
+                assertEquals(unclusteredItems.toSet(), renderer.unclusteredItems.value)
+
+                // Lazy creation for a cluster via getDescriptorForCluster creates and caches one view.
+                val firstCluster = largeClusters.first()
+                renderer.getDescriptorForCluster(firstCluster)
+                verify(exactly = 1) { viewRenderer.startRenderingView(any()) }
+                renderer.getDescriptorForCluster(firstCluster)
+                verify(exactly = 1) { viewRenderer.startRenderingView(any()) }
+
+                // Lazy creation for an item via onBeforeClusterItemRendered creates and caches one view.
+                val firstItem = unclusteredItems.first()
+                renderer.onBeforeClusterItemRendered(firstItem, MarkerOptions())
+                verify(exactly = 2) { viewRenderer.startRenderingView(any()) }
+                renderer.onBeforeClusterItemRendered(firstItem, MarkerOptions())
+                verify(exactly = 2) { viewRenderer.startRenderingView(any()) }
+
+                // Subsequent onClustersChanged evicts stale views and disposes their render handles.
+                renderer.onClustersChanged(emptySet())
+                assertEquals(emptySet<TestItem>(), renderer.unclusteredItems.value)
+                assertEquals(2, renderHandles.size)
+                verify(exactly = 1) { renderHandles[0].dispose() }
+                verify(exactly = 1) { renderHandles[1].dispose() }
+
+                // Re-rendering after eviction creates a fresh view rather than reusing a disposed one.
+                renderer.onBeforeClusterItemRendered(firstItem, MarkerOptions())
+                verify(exactly = 3) { viewRenderer.startRenderingView(any()) }
+            } finally {
+                unmockkStatic(BitmapDescriptorFactory::class)
+                scope.cancel()
+            }
+        }
+    }
+
+    @Test
+    public fun testOnBeforeClusterRenderedLazilyCreatesViewAndAppliesProperties() {
+        withRendererDependencies { context, map, clusterManager ->
+            val scope = CoroutineScope(SupervisorJob() + UnconfinedTestDispatcher())
+            mockkStatic(BitmapDescriptorFactory::class)
+            try {
+                val icon = mockk<BitmapDescriptor>()
+                every { BitmapDescriptorFactory.fromBitmap(any()) } returns icon
+
+                val viewRenderer = mockk<ComposeUiViewRenderer>(relaxed = true)
+                val renderer = ComposeUiClusterRenderer(
+                    context = context,
+                    scope = scope,
+                    map = map,
+                    clusterManager = clusterManager,
+                    viewRendererState = mutableStateOf(viewRenderer),
+                    clusterContentState = mutableStateOf({}),
+                    clusterItemContentState = mutableStateOf(null),
+                    clusterContentAnchorState = mutableStateOf(Offset(0.3f, 0.7f)),
+                    clusterItemContentAnchorState = mutableStateOf(Offset(0.5f, 1.0f)),
+                    clusterContentZIndexState = mutableStateOf(12.0f),
+                    clusterItemContentZIndexState = mutableStateOf(0.0f),
+                    clusterContentRotationState = mutableStateOf(30.0f),
+                    clusterItemContentRotationState = mutableStateOf(0.0f),
+                    executor = Executor { runnable -> runnable.run() },
+                )
+
+                val items = List(5) { idx ->
+                    TestItem(position = LatLng(37.4220 + idx * 0.001, -122.0841), title = "Item $idx")
+                }
+                val cluster = mockk<Cluster<TestItem>>(relaxed = true).also {
+                    every { it.size } returns items.size
+                    every { it.items } returns items
+                    every { it.position } returns items.first().position
+                }
+
+                renderer.onClustersChanged(setOf(cluster))
+                verify(exactly = 0) { viewRenderer.startRenderingView(any()) }
+
+                val markerOptions = MarkerOptions()
+                renderer.onBeforeClusterRendered(cluster, markerOptions)
+
+                verify(exactly = 1) { viewRenderer.startRenderingView(any()) }
+                assertEquals(icon, markerOptions.icon)
+                assertEquals(0.3f, markerOptions.anchorU, 0.0f)
+                assertEquals(0.7f, markerOptions.anchorV, 0.0f)
+                assertEquals(12.0f, markerOptions.zIndex, 0.0f)
+                assertEquals(30.0f, markerOptions.rotation, 0.0f)
+            } finally {
+                unmockkStatic(BitmapDescriptorFactory::class)
+                scope.cancel()
+            }
+        }
+    }
 }
