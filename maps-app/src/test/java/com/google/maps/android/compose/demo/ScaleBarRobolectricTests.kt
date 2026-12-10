@@ -37,10 +37,10 @@ import com.google.android.gms.maps.model.LatLng
 import com.google.maps.android.compose.CameraPositionState
 import com.google.maps.android.compose.GoogleMap
 import com.google.maps.android.compose.widgets.ScaleBar
-import com.google.maps.android.robolectric.annotation.EnableMapsShadows
-import com.google.maps.android.robolectric.ktx.getMapBlocking
-import com.google.maps.android.robolectric.ktx.polylines
-import com.google.maps.android.robolectric.ktx.requireMapView
+import com.google.maps.android.robolectric.MapsRobolectricTestRunner
+import com.google.maps.android.robolectric.getMapBlocking
+import com.google.maps.android.robolectric.polylines
+import com.google.maps.android.robolectric.requireMapView
 import com.google.maps.android.robolectric.truth.assertThat
 import com.google.maps.android.sphericalDistance
 import com.google.maps.android.testing.golden.GoldenImageDiff
@@ -51,7 +51,6 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import com.google.common.truth.Truth.assertThat as truthAssertThat
@@ -61,10 +60,9 @@ import com.google.maps.android.robolectric.truth.meters as toleranceMeters
  * Headless JVM unit and golden snapshot tests for [ScaleBar] and [ScaleBarActivity] powered by
  * the Android Maps Testing Toolkit (`maps-testing-robolectric` and `maps-testing-golden`).
  */
-@RunWith(RobolectricTestRunner::class)
+@RunWith(MapsRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35])
-@EnableMapsShadows
 class ScaleBarRobolectricTests {
 
     @get:Rule
