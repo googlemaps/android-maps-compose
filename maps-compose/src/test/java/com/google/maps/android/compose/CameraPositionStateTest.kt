@@ -21,8 +21,8 @@ import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
 import com.google.common.truth.Truth.assertThat
-import com.google.maps.android.robolectric.annotation.EnableMapsShadows
-import com.google.maps.android.robolectric.ktx.createTestMap
+import com.google.maps.android.robolectric.MapsRobolectricTestRunner
+import com.google.maps.android.robolectric.createTestMap
 import com.google.maps.android.robolectric.truth.LatLngSubject
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
@@ -31,13 +31,11 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 // [START maps_compose_camera_position_state_test]
-@RunWith(RobolectricTestRunner::class)
+@RunWith(MapsRobolectricTestRunner::class)
 @Config(sdk = [34])
-@EnableMapsShadows
 internal class CameraPositionStateTest {
 
     private lateinit var googleMap: GoogleMap
