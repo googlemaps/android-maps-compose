@@ -643,3 +643,8 @@ timestamp,commit,pr,subject,suite,module,lines_covered,lines_total,line_pct,bran
 2026-12-10T20:58:33Z,ed318c4,1098,feat(clustering): add custom info windows for clusters and non-clustered items,unit,maps-compose-utils,596,792,75.25,248,590,42.03,6088,8884,68.53
 2026-12-10T20:58:33Z,ed318c4,1098,feat(clustering): add custom info windows for clusters and non-clustered items,unit,maps-compose-widgets,112,155,72.26,34,84,40.48,1346,1651,81.53
 2026-12-10T20:58:33Z,ed318c4,1098,feat(clustering): add custom info windows for clusters and non-clustered items,unit,TOTAL,1690,3046,55.48,592,2616,22.63,17319,37159,46.61
+2026-12-10T20:58:37Z,ed318c4,1098,feat(clustering): add custom info windows for clusters and non-clustered items,instrumentation,maps-app,214,2516,8.51,21,555,3.78,2029,22067,9.19
+2026-12-10T20:58:37Z,ed318c4,1098,feat(clustering): add custom info windows for clusters and non-clustered items,instrumentation,maps-compose,1179,2276,51.8,422,1478,28.55,8074,17224,46.88
+2026-12-10T20:58:37Z,ed318c4,1098,feat(clustering): add custom info windows for clusters and non-clustered items,instrumentation,maps-compose-utils,295,990,29.8,126,640,19.69,2299,7649,30.06
+2026-12-10T20:58:37Z,ed318c4,1098,feat(clustering): add custom info windows for clusters and non-clustered items,instrumentation,maps-compose-widgets,123,198,62.12,21,97,21.65,743,1229,60.46
+2026-12-10T20:58:37Z,ed318c4,1098,feat(clustering): add custom info windows for clusters and non-clustered items,instrumentation,TOTAL,1811,5980,30.28,590,2770,21.3,13145,48169,27.29
