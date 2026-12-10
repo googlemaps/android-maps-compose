@@ -46,15 +46,14 @@ import com.google.android.gms.maps.model.LatLng
 import com.google.common.truth.Truth.assertThat
 import com.google.maps.android.compose.CameraPositionState
 import com.google.maps.android.compose.GoogleMap
-import com.google.maps.android.robolectric.annotation.EnableMapsShadows
-import com.google.maps.android.robolectric.ktx.createTestMap
+import com.google.maps.android.robolectric.MapsRobolectricTestRunner
+import com.google.maps.android.robolectric.createTestMap
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
@@ -65,9 +64,8 @@ import org.robolectric.annotation.Config
  * `derivedStateOf` reactivity, `measureAtCenter` divergence across latitudes, and timer
  * cancellation/interruption in [DisappearingScaleBar].
  */
-@RunWith(RobolectricTestRunner::class)
+@RunWith(MapsRobolectricTestRunner::class)
 @Config(sdk = [34])
-@EnableMapsShadows
 internal class ScaleBarAdversarialTest {
 
     @get:Rule
