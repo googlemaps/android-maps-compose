@@ -25,14 +25,14 @@ require combining the raw execution data rather than the XML reports.
 
 JVM tests run by `./gradlew koverXmlReportDebug`, covering the three published library modules.
 
-Measured at `85a7a6e` (#1111), recorded 2026-12-10T16:30:53Z.
+Measured at `269f0e0` (#1004), recorded 2026-12-10T18:44:38Z.
 
 | Module | Lines | Line % | | Branches | Branch % |
 | --- | ---: | ---: | --- | ---: | ---: |
 | `maps-compose` | 948/2,073 | 45.73% | `█████████░░░░░░░░░░░` | 296/1,932 | 15.32% |
-| `maps-compose-utils` | 184/700 | 26.29% | `█████░░░░░░░░░░░░░░░` | 64/508 | 12.60% |
+| `maps-compose-utils` | 513/703 | 72.97% | `███████████████░░░░░` | 205/508 | 40.35% |
 | `maps-compose-widgets` | 112/155 | 72.26% | `██████████████░░░░░░` | 34/84 | 40.48% |
-| **TOTAL** | 1,244/2,928 | 42.49% | `████████░░░░░░░░░░░░` | 394/2,524 | 15.61% |
+| **TOTAL** | 1,573/2,931 | 53.67% | `███████████░░░░░░░░░` | 535/2,524 | 21.20% |
 
 ### Instrumentation tests
 
@@ -54,6 +54,7 @@ Total line coverage per suite, newest first.
 
 | Date | Commit | PR | Unit % | Change | Instr. % | Change | Subject |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| 2026-12-10 | `269f0e0` | #1004 | 53.67% | +11.18 | n/a | n/a | test(utils): add JVM unit and composable integration tests for Clustering and WmsTileOverlay |
 | 2026-12-10 | `85a7a6e` | #1111 | 42.49% | 0.00 | 49.08% | -0.05 | chore(deps): bump android-maps-utils to 8.0.0 and update dependencies |
 | 2026-12-10 | `11f09d4` | #1082 | 42.49% | 0.00 | 49.13% | +0.02 | chore: regenerate Baseline Profiles |
 | 2026-12-10 | `5bd1681` | #1106 | 42.49% | 0.00 | 49.11% | +0.10 | chore(deps): bump mapsTesting from 1.0.0-rc01 to 1.0.0-rc03 |
@@ -83,4 +84,3 @@ Total line coverage per suite, newest first.
 | 2026-11-13 | `1fc2bbb` | #1083 | 17.35% | 0.00 | 46.76% | -0.05 | chore(deps): bump Gradle wrapper to 9.9.1 |
 | 2026-11-13 | `e7dc514` | #1077 | 17.35% | 0.00 | 46.81% | -2.02 | test: wait for the rendered marker in the keyed clustering test |
 | 2026-11-12 | `9632183` | #1072 | 17.35% | -0.40 | 48.83% | +2.02 | feat(widgets): use android-maps-utils Units API in ScaleBar |
-| 2026-11-11 | `e87f708` | #1068 | 17.75% | 0.00 | 46.81% | +0.08 | chore: fix the library compiler warnings and treat warnings as errors |
