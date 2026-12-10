@@ -639,3 +639,7 @@ timestamp,commit,pr,subject,suite,module,lines_covered,lines_total,line_pct,bran
 2026-12-10T18:44:46Z,269f0e0,1004,test(utils): add JVM unit and composable integration tests for Clustering and WmsTileOverlay,instrumentation,maps-compose-utils,424,866,48.96,184,564,32.62,3306,6829,48.41
 2026-12-10T18:44:46Z,269f0e0,1004,test(utils): add JVM unit and composable integration tests for Clustering and WmsTileOverlay,instrumentation,maps-compose-widgets,156,198,78.79,48,97,49.48,984,1229,80.07
 2026-12-10T18:44:46Z,269f0e0,1004,test(utils): add JVM unit and composable integration tests for Clustering and WmsTileOverlay,instrumentation,TOTAL,2847,5797,49.11,937,2682,34.94,21325,46850,45.52
+2026-12-10T20:58:33Z,ed318c4,1098,feat(clustering): add custom info windows for clusters and non-clustered items,unit,maps-compose,982,2099,46.78,310,1942,15.96,9885,26624,37.13
+2026-12-10T20:58:33Z,ed318c4,1098,feat(clustering): add custom info windows for clusters and non-clustered items,unit,maps-compose-utils,596,792,75.25,248,590,42.03,6088,8884,68.53
+2026-12-10T20:58:33Z,ed318c4,1098,feat(clustering): add custom info windows for clusters and non-clustered items,unit,maps-compose-widgets,112,155,72.26,34,84,40.48,1346,1651,81.53
+2026-12-10T20:58:33Z,ed318c4,1098,feat(clustering): add custom info windows for clusters and non-clustered items,unit,TOTAL,1690,3046,55.48,592,2616,22.63,17319,37159,46.61
