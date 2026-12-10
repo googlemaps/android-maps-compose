@@ -29,7 +29,11 @@ android {
     }
 
     namespace = "com.google.maps.android.compose.utils"
-    compileSdk = libs.versions.androidCompileSdk.get().toInt()
+    compileSdk {
+        version = release(libs.versions.androidCompileSdk.get().toInt()) {
+            minorApiLevel = libs.versions.androidCompileSdkMinor.get().toInt()
+        }
+    }
 
     defaultConfig {
         minSdk = libs.versions.androidMinSdk.get().toInt()
@@ -48,6 +52,12 @@ android {
     buildTypes {
         getByName("debug") {
             enableAndroidTestCoverage = true
+        }
+    }
+
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
         }
     }
 }
@@ -100,4 +110,11 @@ dependencies {
     testImplementation(libs.mockk)
     testImplementation(libs.robolectric)
     testImplementation(libs.test.junit)
+    testImplementation(libs.truth)
+    testImplementation(libs.androidx.compose.foundation)
+    testImplementation(libs.androidx.test.compose.ui)
+    testImplementation(libs.androidx.test.compose.ui.manifest)
+    testImplementation(libs.androidx.activity.compose)
+    testImplementation(libs.androidx.test.core)
+    testImplementation(libs.maps.testing.robolectric)
 }

@@ -1,5 +1,5 @@
 [![Maven Central](https://img.shields.io/maven-central/v/com.google.maps.android/maps-compose)](https://maven-badges.herokuapp.com/maven-central/com.google.maps.android/maps-compose)
-![Release](https://github.com/googlemaps/android-maps-compose/workflows/Release/badge.svg)
+[![Publish](https://github.com/googlemaps/android-maps-compose/actions/workflows/publish.yml/badge.svg)](https://github.com/googlemaps/android-maps-compose/actions/workflows/publish.yml)
 ![Stable](https://img.shields.io/badge/stability-stable-green)
 [![Tests/Build](https://github.com/googlemaps/android-maps-compose/actions/workflows/test.yml/badge.svg)](https://github.com/googlemaps/android-maps-compose/actions/workflows/test.yml)
 [![Instrumented coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fgooglemaps%2Fandroid-maps-compose%2Fcoverage-history%2Fcoverage-badge.json)](https://github.com/googlemaps/android-maps-compose/blob/coverage-history/COVERAGE.md)
@@ -30,12 +30,12 @@ You no longer need to specify the Maps SDK for Android or its Utility Library as
 
 ```groovy
 dependencies {
-    implementation 'com.google.maps.android:maps-compose:9.0.1' // {x-release-please-version}
+    implementation 'com.google.maps.android:maps-compose:10.0.0' // {x-release-please-version}
     // Optionally, you can include the Compose utils library for Clustering,
     // Street View metadata checks, etc.
-    implementation 'com.google.maps.android:maps-compose-utils:9.0.1' // {x-release-please-version}
+    implementation 'com.google.maps.android:maps-compose-utils:10.0.0' // {x-release-please-version}
     // Optionally, you can include the widgets library for ScaleBar, etc.
-    implementation 'com.google.maps.android:maps-compose-widgets:9.0.1' // {x-release-please-version}
+    implementation 'com.google.maps.android:maps-compose-widgets:10.0.0' // {x-release-please-version}
 }
 ```
 
@@ -430,15 +430,20 @@ The [MarkerClusteringActivity](maps-app/src/main/java/com/google/maps/android/co
 Clustering(
     items = items,
     // Optional: Handle clicks on clusters, cluster items, and cluster item info windows
-    onClusterClick = null,
-    onClusterItemClick = null,
-    onClusterItemInfoWindowClick = null,
+    onClusterClick = { false },
+    onClusterItemClick = { false },
+    onClusterItemInfoWindowClick = { },
     // Optional: Custom rendering for clusters
     clusterContent = null,
     // Optional: Custom rendering for non-clustered items
     clusterItemContent = null,
+    // Optional: Custom info windows for clusters and non-clustered items
+    clusterInfoWindow = null,
+    clusterItemInfoWindow = null,
 )
 ```
+
+`clusterInfoWindow` and `clusterItemInfoWindow` replace the entire info window, like `MarkerInfoWindow`. `clusterInfoWindowContent` and `clusterItemInfoWindowContent` customize only the content inside the default info window frame, like `MarkerInfoWindowContent`. To handle clicks and long clicks on a cluster's info window, use `onClusterInfoWindowClick` and `onClusterInfoWindowLongClick`.
 
 ### Street View metadata utility
 
