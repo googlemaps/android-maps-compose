@@ -634,3 +634,8 @@ timestamp,commit,pr,subject,suite,module,lines_covered,lines_total,line_pct,bran
 2026-12-10T18:44:38Z,269f0e0,1004,test(utils): add JVM unit and composable integration tests for Clustering and WmsTileOverlay,unit,maps-compose-utils,513,703,72.97,205,508,40.35,5372,7937,67.68
 2026-12-10T18:44:38Z,269f0e0,1004,test(utils): add JVM unit and composable integration tests for Clustering and WmsTileOverlay,unit,maps-compose-widgets,112,155,72.26,34,84,40.48,1346,1651,81.53
 2026-12-10T18:44:38Z,269f0e0,1004,test(utils): add JVM unit and composable integration tests for Clustering and WmsTileOverlay,unit,TOTAL,1573,2931,53.67,535,2524,21.2,16281,35979,45.25
+2026-12-10T18:44:46Z,269f0e0,1004,test(utils): add JVM unit and composable integration tests for Clustering and WmsTileOverlay,instrumentation,maps-app,647,2487,26.02,105,553,18.99,6053,21749,27.83
+2026-12-10T18:44:46Z,269f0e0,1004,test(utils): add JVM unit and composable integration tests for Clustering and WmsTileOverlay,instrumentation,maps-compose,1620,2246,72.13,600,1468,40.87,10982,17043,64.44
+2026-12-10T18:44:46Z,269f0e0,1004,test(utils): add JVM unit and composable integration tests for Clustering and WmsTileOverlay,instrumentation,maps-compose-utils,424,866,48.96,184,564,32.62,3306,6829,48.41
+2026-12-10T18:44:46Z,269f0e0,1004,test(utils): add JVM unit and composable integration tests for Clustering and WmsTileOverlay,instrumentation,maps-compose-widgets,156,198,78.79,48,97,49.48,984,1229,80.07
+2026-12-10T18:44:46Z,269f0e0,1004,test(utils): add JVM unit and composable integration tests for Clustering and WmsTileOverlay,instrumentation,TOTAL,2847,5797,49.11,937,2682,34.94,21325,46850,45.52
