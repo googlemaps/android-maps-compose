@@ -38,15 +38,15 @@ Measured at `09a4303` (#1121), recorded 2026-12-11T19:55:44Z.
 
 Emulator tests run by `./gradlew createDebugCoverageReport`. `maps-app` is the demo app rather than a published library, but it is where most of the test suite lives. The library rows come from `:maps-app:createLibraryCoverageReports`, which reports each library module from the coverage data of every emulator test run, so they include the library code exercised through `maps-app`.
 
-Measured at `43b81f1` (#1119), recorded 2026-12-11T19:30:23Z.
+Measured at `09a4303` (#1121), recorded 2026-12-11T19:55:48Z.
 
 | Module | Lines | Line % | | Branches | Branch % |
 | --- | ---: | ---: | --- | ---: | ---: |
-| `maps-app` | 647/2,516 | 25.72% | `█████░░░░░░░░░░░░░░░` | 104/555 | 18.74% |
-| `maps-compose` | 1,663/2,287 | 72.72% | `███████████████░░░░░` | 616/1,486 | 41.45% |
-| `maps-compose-utils` | 510/990 | 51.52% | `██████████░░░░░░░░░░` | 232/640 | 36.25% |
+| `maps-app` | 646/2,516 | 25.68% | `█████░░░░░░░░░░░░░░░` | 104/555 | 18.74% |
+| `maps-compose` | 1,662/2,287 | 72.67% | `███████████████░░░░░` | 617/1,486 | 41.52% |
+| `maps-compose-utils` | 501/988 | 50.71% | `██████████░░░░░░░░░░` | 234/638 | 36.68% |
 | `maps-compose-widgets` | 156/198 | 78.79% | `████████████████░░░░` | 48/97 | 49.48% |
-| **TOTAL** | 2,976/5,991 | 49.67% | `██████████░░░░░░░░░░` | 1,000/2,778 | 36.00% |
+| **TOTAL** | 2,965/5,989 | 49.51% | `██████████░░░░░░░░░░` | 1,003/2,776 | 36.13% |
 
 ## Trend (last 30 commits)
 
@@ -54,7 +54,7 @@ Total line coverage per suite, newest first.
 
 | Date | Commit | PR | Unit % | Change | Instr. % | Change | Subject |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
-| 2026-12-11 | `09a4303` | #1121 | 55.57% | +0.04 | n/a | n/a | fix(clustering): lazily create Compose cluster views instead of eagerly in onClustersChanged |
+| 2026-12-11 | `09a4303` | #1121 | 55.57% | +0.04 | 49.51% | -0.16 | fix(clustering): lazily create Compose cluster views instead of eagerly in onClustersChanged |
 | 2026-12-11 | `43b81f1` | #1119 | 55.53% | +0.05 | 49.67% | n/a | fix(maps-compose): resubscribe MapView lifecycle observer when LocalLifecycleOwner changes |
 | 2026-12-11 | `0fa3c7a` | #1113 | 55.48% | 0.00 | n/a | n/a | docs: update SKILL.md based on release v10.0.0 |
 | 2026-12-10 | `51037e5` | #1115 | 55.48% | 0.00 | 49.55% | +19.27 | ci: commit as the bot's google.com address so the CLA check passes |
