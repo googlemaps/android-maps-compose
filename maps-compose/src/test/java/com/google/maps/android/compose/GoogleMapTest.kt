@@ -23,6 +23,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -31,6 +32,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.test.ext.junit.rules.ActivityScenarioRule
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.GoogleMapOptions
@@ -313,6 +318,91 @@ internal class GoogleMapTest {
 
         assertThat(fakeGoogleMap).hasMarkerCount(2)
         assertThat(fakeGoogleMap.markers.map { it.title }).containsExactly("Delegated Marker", "Composable Marker")
+    }
+
+    @Test
+    internal fun testGoogleMap_swappingLocalLifecycleOwnerResubscribesWhileAttached() {
+        val lifecycleEvents = mutableListOf<String>()
+        val fakeGoogleMap = createTestMap()
+
+        // Create two independent LifecycleOwners to simulate Navigation Compose swapping
+        // NavBackStackEntry instances with restoreState = true while MapView stays attached.
+        val owner1 = object : LifecycleOwner {
+            val registry = LifecycleRegistry.createUnsafe(this)
+            override val lifecycle: Lifecycle get() = registry
+        }
+        val owner2 = object : LifecycleOwner {
+            val registry = LifecycleRegistry.createUnsafe(this)
+            override val lifecycle: Lifecycle get() = registry
+        }
+        owner1.registry.currentState = Lifecycle.State.RESUMED
+        owner2.registry.currentState = Lifecycle.State.RESUMED
+
+        var currentOwner by mutableStateOf<LifecycleOwner>(owner1)
+
+        composeTestRule.setContent {
+            CompositionLocalProvider(LocalLifecycleOwner provides currentOwner) {
+                GoogleMap(
+                    modifier = Modifier.fillMaxSize(),
+                    mapViewDelegateFactory = { context, _ ->
+                        object : MapViewDelegate<FrameLayout> {
+                            override val mapView: FrameLayout = FrameLayout(context)
+                            override fun onCreate(savedInstanceState: Bundle?) {
+                                lifecycleEvents.add("onCreate")
+                            }
+                            override fun onStart() {
+                                lifecycleEvents.add("onStart")
+                            }
+                            override fun onResume() {
+                                lifecycleEvents.add("onResume")
+                            }
+                            override fun onPause() {
+                                lifecycleEvents.add("onPause")
+                            }
+                            override fun onStop() {
+                                lifecycleEvents.add("onStop")
+                            }
+                            override fun onLowMemory() {
+                                lifecycleEvents.add("onLowMemory")
+                            }
+                            override fun onDestroy() {
+                                lifecycleEvents.add("onDestroy")
+                            }
+                            override suspend fun awaitMap(): GoogleMap = fakeGoogleMap
+                        }
+                    },
+                )
+            }
+        }
+
+        composeTestRule.waitForIdle()
+        assertThat(lifecycleEvents).containsExactly("onCreate", "onStart", "onResume").inOrder()
+
+        // Simulate old NavBackStackEntry being destroyed while MapView remains attached.
+        owner1.registry.currentState = Lifecycle.State.DESTROYED
+        composeTestRule.waitForIdle()
+        assertThat(lifecycleEvents).containsExactly(
+            "onCreate",
+            "onStart",
+            "onResume",
+            "onPause",
+            "onStop",
+        ).inOrder()
+
+        // Swap LocalLifecycleOwner to the new RESUMED owner without removing GoogleMap.
+        currentOwner = owner2
+        composeTestRule.waitForIdle()
+
+        assertThat(lifecycleEvents).containsExactly(
+            "onCreate",
+            "onStart",
+            "onResume",
+            "onPause",
+            "onStop",
+            "onStart",
+            "onResume",
+        ).inOrder()
+        assertThat(lifecycleEvents).doesNotContain("onDestroy")
     }
 }
 // [END maps_compose_google_map_composable_test]
