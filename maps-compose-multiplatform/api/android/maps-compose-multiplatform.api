@@ -26,12 +26,6 @@ public final class com/google/maps/android/compose/multiplatform/ClusteringKt {
 	public static synthetic fun clusterItems$default (Ljava/util/Collection;FIILjava/lang/Object;)Ljava/util/List;
 }
 
-public final class com/google/maps/android/compose/multiplatform/ComposableSingletons$GoogleMapKt {
-	public static final field INSTANCE Lcom/google/maps/android/compose/multiplatform/ComposableSingletons$GoogleMapKt;
-	public fun <init> ()V
-	public final fun getLambda$1285163986$com_google_maps_android_maps_compose_multiplatform ()Lkotlin/jvm/functions/Function2;
-}
-
 public final class com/google/maps/android/compose/multiplatform/GoogleMapKt {
 	public static final fun GoogleMap (Landroidx/compose/ui/Modifier;Lcom/google/maps/android/compose/multiplatform/CameraPositionState;Lcom/google/maps/android/compose/multiplatform/MapProperties;Lcom/google/maps/android/compose/multiplatform/MapUiSettings;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
 }
