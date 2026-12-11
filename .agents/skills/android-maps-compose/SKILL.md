@@ -16,13 +16,13 @@ Add the necessary dependencies to the app-level `build.gradle.kts` file. Verify 
 ```kotlin
 dependencies {
     // Google Maps Compose library
-    implementation("com.google.maps.android:maps-compose:10.0.0") // x-release-please-version
+    implementation("com.google.maps.android:maps-compose:10.1.0") // x-release-please-version
 
     // Optional: Maps Compose Utilities (for clustering, etc.)
-    // implementation("com.google.maps.android:maps-compose-utils:10.0.0") // x-release-please-version
+    // implementation("com.google.maps.android:maps-compose-utils:10.1.0") // x-release-please-version
 
     // Optional: Maps Compose Widgets (for UI components)
-    // implementation("com.google.maps.android:maps-compose-widgets:10.0.0") // x-release-please-version
+    // implementation("com.google.maps.android:maps-compose-widgets:10.1.0") // x-release-please-version
 }
 ```
 
