@@ -657,3 +657,7 @@ timestamp,commit,pr,subject,suite,module,lines_covered,lines_total,line_pct,bran
 2026-12-10T23:41:16Z,51037e5,1115,ci: commit as the bot's google.com address so the CLA check passes,instrumentation,maps-compose-utils,510,990,51.52,232,640,36.25,3806,7649,49.76
 2026-12-10T23:41:16Z,51037e5,1115,ci: commit as the bot's google.com address so the CLA check passes,instrumentation,maps-compose-widgets,156,198,78.79,48,97,49.48,984,1229,80.07
 2026-12-10T23:41:16Z,51037e5,1115,ci: commit as the bot's google.com address so the CLA check passes,instrumentation,TOTAL,2963,5980,49.55,996,2770,35.96,21990,48169,45.65
+2026-12-11T00:35:49Z,0fa3c7a,1113,docs: update SKILL.md based on release v10.0.0,unit,maps-compose,982,2099,46.78,310,1942,15.96,9885,26624,37.13
+2026-12-11T00:35:49Z,0fa3c7a,1113,docs: update SKILL.md based on release v10.0.0,unit,maps-compose-utils,596,792,75.25,248,590,42.03,6088,8884,68.53
+2026-12-11T00:35:49Z,0fa3c7a,1113,docs: update SKILL.md based on release v10.0.0,unit,maps-compose-widgets,112,155,72.26,34,84,40.48,1346,1651,81.53
+2026-12-11T00:35:49Z,0fa3c7a,1113,docs: update SKILL.md based on release v10.0.0,unit,TOTAL,1690,3046,55.48,592,2616,22.63,17319,37159,46.61
