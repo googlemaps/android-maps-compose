@@ -670,3 +670,7 @@ timestamp,commit,pr,subject,suite,module,lines_covered,lines_total,line_pct,bran
 2026-12-11T19:30:23Z,43b81f1,1119,fix(maps-compose): resubscribe MapView lifecycle observer when LocalLifecycleOwner changes,instrumentation,maps-compose-utils,510,990,51.52,232,640,36.25,3806,7649,49.76
 2026-12-11T19:30:23Z,43b81f1,1119,fix(maps-compose): resubscribe MapView lifecycle observer when LocalLifecycleOwner changes,instrumentation,maps-compose-widgets,156,198,78.79,48,97,49.48,984,1229,80.07
 2026-12-11T19:30:23Z,43b81f1,1119,fix(maps-compose): resubscribe MapView lifecycle observer when LocalLifecycleOwner changes,instrumentation,TOTAL,2976,5991,49.67,1000,2778,36.0,22053,48223,45.73
+2026-12-11T19:55:44Z,09a4303,1121,fix(clustering): lazily create Compose cluster views instead of eagerly in onClustersChanged,unit,maps-compose,994,2107,47.18,322,1950,16.51,9956,26660,37.34
+2026-12-11T19:55:44Z,09a4303,1121,fix(clustering): lazily create Compose cluster views instead of eagerly in onClustersChanged,unit,maps-compose-utils,590,790,74.68,244,588,41.5,6051,8867,68.24
+2026-12-11T19:55:44Z,09a4303,1121,fix(clustering): lazily create Compose cluster views instead of eagerly in onClustersChanged,unit,maps-compose-widgets,112,155,72.26,34,84,40.48,1346,1651,81.53
+2026-12-11T19:55:44Z,09a4303,1121,fix(clustering): lazily create Compose cluster views instead of eagerly in onClustersChanged,unit,TOTAL,1696,3052,55.57,600,2622,22.88,17353,37178,46.68

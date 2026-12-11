@@ -25,14 +25,14 @@ require combining the raw execution data rather than the XML reports.
 
 JVM tests run by `./gradlew koverXmlReportDebug`, covering the three published library modules.
 
-Measured at `43b81f1` (#1119), recorded 2026-12-11T19:30:20Z.
+Measured at `09a4303` (#1121), recorded 2026-12-11T19:55:44Z.
 
 | Module | Lines | Line % | | Branches | Branch % |
 | --- | ---: | ---: | --- | ---: | ---: |
 | `maps-compose` | 994/2,107 | 47.18% | `█████████░░░░░░░░░░░` | 322/1,950 | 16.51% |
-| `maps-compose-utils` | 590/792 | 74.49% | `███████████████░░░░░` | 246/590 | 41.69% |
+| `maps-compose-utils` | 590/790 | 74.68% | `███████████████░░░░░` | 244/588 | 41.50% |
 | `maps-compose-widgets` | 112/155 | 72.26% | `██████████████░░░░░░` | 34/84 | 40.48% |
-| **TOTAL** | 1,696/3,054 | 55.53% | `███████████░░░░░░░░░` | 602/2,624 | 22.94% |
+| **TOTAL** | 1,696/3,052 | 55.57% | `███████████░░░░░░░░░` | 600/2,622 | 22.88% |
 
 ### Instrumentation tests
 
@@ -54,6 +54,7 @@ Total line coverage per suite, newest first.
 
 | Date | Commit | PR | Unit % | Change | Instr. % | Change | Subject |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| 2026-12-11 | `09a4303` | #1121 | 55.57% | +0.04 | n/a | n/a | fix(clustering): lazily create Compose cluster views instead of eagerly in onClustersChanged |
 | 2026-12-11 | `43b81f1` | #1119 | 55.53% | +0.05 | 49.67% | n/a | fix(maps-compose): resubscribe MapView lifecycle observer when LocalLifecycleOwner changes |
 | 2026-12-11 | `0fa3c7a` | #1113 | 55.48% | 0.00 | n/a | n/a | docs: update SKILL.md based on release v10.0.0 |
 | 2026-12-10 | `51037e5` | #1115 | 55.48% | 0.00 | 49.55% | +19.27 | ci: commit as the bot's google.com address so the CLA check passes |
@@ -83,4 +84,3 @@ Total line coverage per suite, newest first.
 | 2026-11-23 | `73c5084` | #1090 | 17.38% | 0.00 | 30.01% | 0.00 | ci: isolate auto-fix patch generation, compilation, and publishing into separate jobs |
 | 2026-11-17 | `8a49231` | #1055 | 17.38% | +0.03 | 30.01% | -18.79 | fix: ignore lifecycle events after a MapView is destroyed |
 | 2026-11-17 | `4fa8784` | #1088 | 17.35% | 0.00 | 48.80% | -0.21 | ci: harden auto-fix path validation, prompt isolation, and PR token scope |
-| 2026-11-17 | `126ea04` | #1085 | 17.35% | 0.00 | 49.01% | +0.14 | chore(deps): bump the github-actions-minor-and-patch group with 2 updates |
