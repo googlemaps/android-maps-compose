@@ -665,3 +665,8 @@ timestamp,commit,pr,subject,suite,module,lines_covered,lines_total,line_pct,bran
 2026-12-11T19:30:20Z,43b81f1,1119,fix(maps-compose): resubscribe MapView lifecycle observer when LocalLifecycleOwner changes,unit,maps-compose-utils,590,792,74.49,246,590,41.69,6058,8884,68.19
 2026-12-11T19:30:20Z,43b81f1,1119,fix(maps-compose): resubscribe MapView lifecycle observer when LocalLifecycleOwner changes,unit,maps-compose-widgets,112,155,72.26,34,84,40.48,1346,1651,81.53
 2026-12-11T19:30:20Z,43b81f1,1119,fix(maps-compose): resubscribe MapView lifecycle observer when LocalLifecycleOwner changes,unit,TOTAL,1696,3054,55.53,602,2624,22.94,17360,37195,46.67
+2026-12-11T19:30:23Z,43b81f1,1119,fix(maps-compose): resubscribe MapView lifecycle observer when LocalLifecycleOwner changes,instrumentation,maps-app,647,2516,25.72,104,555,18.74,6052,22067,27.43
+2026-12-11T19:30:23Z,43b81f1,1119,fix(maps-compose): resubscribe MapView lifecycle observer when LocalLifecycleOwner changes,instrumentation,maps-compose,1663,2287,72.72,616,1486,41.45,11211,17278,64.89
+2026-12-11T19:30:23Z,43b81f1,1119,fix(maps-compose): resubscribe MapView lifecycle observer when LocalLifecycleOwner changes,instrumentation,maps-compose-utils,510,990,51.52,232,640,36.25,3806,7649,49.76
+2026-12-11T19:30:23Z,43b81f1,1119,fix(maps-compose): resubscribe MapView lifecycle observer when LocalLifecycleOwner changes,instrumentation,maps-compose-widgets,156,198,78.79,48,97,49.48,984,1229,80.07
+2026-12-11T19:30:23Z,43b81f1,1119,fix(maps-compose): resubscribe MapView lifecycle observer when LocalLifecycleOwner changes,instrumentation,TOTAL,2976,5991,49.67,1000,2778,36.0,22053,48223,45.73

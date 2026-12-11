@@ -38,15 +38,15 @@ Measured at `43b81f1` (#1119), recorded 2026-12-11T19:30:20Z.
 
 Emulator tests run by `./gradlew createDebugCoverageReport`. `maps-app` is the demo app rather than a published library, but it is where most of the test suite lives. The library rows come from `:maps-app:createLibraryCoverageReports`, which reports each library module from the coverage data of every emulator test run, so they include the library code exercised through `maps-app`.
 
-Measured at `51037e5` (#1115), recorded 2026-12-10T23:41:16Z.
+Measured at `43b81f1` (#1119), recorded 2026-12-11T19:30:23Z.
 
 | Module | Lines | Line % | | Branches | Branch % |
 | --- | ---: | ---: | --- | ---: | ---: |
-| `maps-app` | 643/2,516 | 25.56% | `█████░░░░░░░░░░░░░░░` | 106/555 | 19.10% |
-| `maps-compose` | 1,654/2,276 | 72.67% | `███████████████░░░░░` | 610/1,478 | 41.27% |
+| `maps-app` | 647/2,516 | 25.72% | `█████░░░░░░░░░░░░░░░` | 104/555 | 18.74% |
+| `maps-compose` | 1,663/2,287 | 72.72% | `███████████████░░░░░` | 616/1,486 | 41.45% |
 | `maps-compose-utils` | 510/990 | 51.52% | `██████████░░░░░░░░░░` | 232/640 | 36.25% |
 | `maps-compose-widgets` | 156/198 | 78.79% | `████████████████░░░░` | 48/97 | 49.48% |
-| **TOTAL** | 2,963/5,980 | 49.55% | `██████████░░░░░░░░░░` | 996/2,770 | 35.96% |
+| **TOTAL** | 2,976/5,991 | 49.67% | `██████████░░░░░░░░░░` | 1,000/2,778 | 36.00% |
 
 ## Trend (last 30 commits)
 
@@ -54,7 +54,7 @@ Total line coverage per suite, newest first.
 
 | Date | Commit | PR | Unit % | Change | Instr. % | Change | Subject |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
-| 2026-12-11 | `43b81f1` | #1119 | 55.53% | +0.05 | n/a | n/a | fix(maps-compose): resubscribe MapView lifecycle observer when LocalLifecycleOwner changes |
+| 2026-12-11 | `43b81f1` | #1119 | 55.53% | +0.05 | 49.67% | n/a | fix(maps-compose): resubscribe MapView lifecycle observer when LocalLifecycleOwner changes |
 | 2026-12-11 | `0fa3c7a` | #1113 | 55.48% | 0.00 | n/a | n/a | docs: update SKILL.md based on release v10.0.0 |
 | 2026-12-10 | `51037e5` | #1115 | 55.48% | 0.00 | 49.55% | +19.27 | ci: commit as the bot's google.com address so the CLA check passes |
 | 2026-12-10 | `ed318c4` | #1098 | 55.48% | +1.81 | 30.28% | -18.83 | feat(clustering): add custom info windows for clusters and non-clustered items |
