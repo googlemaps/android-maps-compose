@@ -1239,15 +1239,11 @@ internal class ReportingDefaultClusterRenderer<T : ClusterItem> :
 
     public override fun onClusterUpdated(cluster: Cluster<T>, marker: Marker) {
         if (isDisposed.get()) return
-        guardUnmanagedDescriptor {
-            super.onClusterUpdated(cluster, marker)
-        }
+        super.onClusterUpdated(cluster, marker)
     }
 
     public override fun onClusterItemUpdated(item: T, marker: Marker) {
         if (isDisposed.get()) return
-        guardUnmanagedDescriptor {
-            super.onClusterItemUpdated(item, marker)
-        }
+        super.onClusterItemUpdated(item, marker)
     }
 }

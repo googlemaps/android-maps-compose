@@ -51,7 +51,6 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertThrows
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -649,56 +648,6 @@ public class ClusterRendererTest {
     }
 
     @Test
-    public fun testComposeUiClusterRendererGuardsUnmanagedDescriptorDuringTeardown() {
-        withRendererDependencies { context, map, clusterManager ->
-            val scope = CoroutineScope(SupervisorJob() + UnconfinedTestDispatcher())
-            mockkStatic(BitmapDescriptorFactory::class)
-            try {
-                every { BitmapDescriptorFactory.fromBitmap(any()) } returns mockk<BitmapDescriptor>()
-                val viewRenderer = mockk<ComposeUiViewRenderer>(relaxed = true)
-                val renderer = ComposeUiClusterRenderer(
-                    context = context,
-                    scope = scope,
-                    map = map,
-                    clusterManager = clusterManager,
-                    viewRendererState = mutableStateOf(viewRenderer),
-                    clusterContentState = mutableStateOf({}),
-                    clusterItemContentState = mutableStateOf({}),
-                    clusterContentAnchorState = mutableStateOf(Offset(0.5f, 1.0f)),
-                    clusterItemContentAnchorState = mutableStateOf(Offset(0.5f, 1.0f)),
-                    clusterContentZIndexState = mutableStateOf(0.0f),
-                    clusterItemContentZIndexState = mutableStateOf(0.0f),
-                    clusterContentRotationState = mutableStateOf(0.0f),
-                    clusterItemContentRotationState = mutableStateOf(0.0f),
-                    executor = Executor { runnable -> runnable.run() },
-                )
-
-                val item = TestItem(position = LatLng(37.4220, -122.0841))
-                val cluster = mockk<Cluster<TestItem>>(relaxed = true)
-                every { cluster.size } returns 5
-                every { cluster.position } returns item.position
-
-                val marker = mockk<Marker>(relaxed = true)
-                every { marker.setIcon(any()) } throws IllegalArgumentException("Unmanaged descriptor")
-
-                // Should swallow the teardown IllegalArgumentException("Unmanaged descriptor")
-                renderer.onClusterUpdated(cluster, marker)
-                renderer.onClusterItemUpdated(item, marker)
-                verify(exactly = 2) { marker.setIcon(any()) }
-
-                // Other IllegalArgumentExceptions must still propagate
-                every { marker.setIcon(any()) } throws IllegalArgumentException("Unexpected error")
-                assertThrows(IllegalArgumentException::class.java) {
-                    renderer.onClusterUpdated(cluster, marker)
-                }
-            } finally {
-                unmockkStatic(BitmapDescriptorFactory::class)
-                scope.cancel()
-            }
-        }
-    }
-
-    @Test
     public fun testReportingDefaultClusterRendererSkipsUpdatesAfterDisposeAndOnRemove() {
         withRendererDependencies { context, map, clusterManager ->
             val item = TestItem(position = LatLng(37.4220, -122.0841))
@@ -730,33 +679,6 @@ public class ClusterRendererTest {
 
             verify(exactly = 0) { marker.setIcon(any()) }
             verify(exactly = 0) { marker.title = any() }
-        }
-    }
-
-    @Test
-    public fun testReportingDefaultClusterRendererGuardsUnmanagedDescriptorDuringTeardown() {
-        withRendererDependencies { context, map, clusterManager ->
-            mockkStatic(BitmapDescriptorFactory::class)
-            try {
-                every { BitmapDescriptorFactory.fromBitmap(any()) } returns mockk<BitmapDescriptor>()
-                val renderer = ReportingDefaultClusterRenderer(
-                    context = context,
-                    map = map,
-                    clusterManager = clusterManager,
-                    executor = Executor { runnable -> runnable.run() },
-                )
-
-                val cluster = mockk<Cluster<TestItem>>(relaxed = true)
-                every { cluster.size } returns 5
-                every { cluster.position } returns LatLng(37.4220, -122.0841)
-                val marker = mockk<Marker>(relaxed = true)
-                every { marker.setIcon(any()) } throws IllegalArgumentException("Unmanaged descriptor")
-
-                renderer.onClusterUpdated(cluster, marker)
-                verify(exactly = 1) { marker.setIcon(any()) }
-            } finally {
-                unmockkStatic(BitmapDescriptorFactory::class)
-            }
         }
     }
 }

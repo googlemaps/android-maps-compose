@@ -18,7 +18,6 @@ package com.google.maps.android.compose.clustering
 
 import android.content.Context
 import android.graphics.Canvas
-import android.util.Log
 import android.view.View
 import android.view.ViewGroup
 import androidx.compose.runtime.Composable
@@ -67,20 +66,6 @@ internal interface ClusterRendererItemState<T : ClusterItem> {
 
 internal interface DisposableClusterRenderer {
     fun dispose()
-}
-
-private const val TAG = "ClusterRenderer"
-
-internal inline fun guardUnmanagedDescriptor(action: () -> Unit) {
-    try {
-        action()
-    } catch (e: IllegalArgumentException) {
-        if (e.message?.contains("Unmanaged descriptor", ignoreCase = true) == true) {
-            Log.w(TAG, "Ignoring marker update during map teardown", e)
-        } else {
-            throw e
-        }
-    }
 }
 
 /**
@@ -167,7 +152,7 @@ internal class ComposeUiClusterRenderer<T : ClusterItem> :
     override val unclusteredItems = mutableStateOf(emptySet<T>())
 
     private val isDisposed = AtomicBoolean(false)
-    private val isActive: Boolean
+    private val isRendererActive: Boolean
         get() = !isDisposed.get() && scope.isActive
 
     private val fakeCanvas = Canvas()
@@ -228,7 +213,7 @@ internal class ComposeUiClusterRenderer<T : ClusterItem> :
                     clusterItemContentZIndexState.value,
                 )
             }.collect {
-                if (!isActive) return@collect
+                if (!isRendererActive) return@collect
                 for ((key, viewInfo) in keysToViews) {
                     when (key) {
                         is ViewKey.Cluster -> {
@@ -261,7 +246,7 @@ internal class ComposeUiClusterRenderer<T : ClusterItem> :
     }
 
     override fun onClustersChanged(clusters: Set<Cluster<T>>) {
-        if (!isActive) return
+        if (!isRendererActive) return
         super.onClustersChanged(clusters)
         unclusteredItems.value = clusters.filter { !shouldRenderAsCluster(it) }
             .flatMap { it.items }
@@ -375,35 +360,31 @@ internal class ComposeUiClusterRenderer<T : ClusterItem> :
             awaitClose()
         }
             .collectLatest {
-                if (!isActive) return@collectLatest
+                if (!isRendererActive) return@collectLatest
                 when (key) {
                     is ViewKey.Cluster -> {
                         getMarker(key.cluster)?.let { marker ->
-                            guardUnmanagedDescriptor {
-                                marker.setIcon(renderViewToBitmapDescriptor(view))
-                                applyClusterMarkerProperties(
-                                    marker = marker,
-                                    properties = view.properties,
-                                    defaultAnchor = clusterContentAnchorState.value,
-                                    defaultZIndex = clusterContentZIndexState.value,
-                                    defaultRotation = clusterContentRotationState.value,
-                                )
-                            }
+                            marker.setIcon(renderViewToBitmapDescriptor(view))
+                            applyClusterMarkerProperties(
+                                marker = marker,
+                                properties = view.properties,
+                                defaultAnchor = clusterContentAnchorState.value,
+                                defaultZIndex = clusterContentZIndexState.value,
+                                defaultRotation = clusterContentRotationState.value,
+                            )
                         }
                     }
 
                     is ViewKey.Item -> {
                         getMarker(key.item)?.let { marker ->
-                            guardUnmanagedDescriptor {
-                                applyClusterItemMarkerProperties(
-                                    marker = marker,
-                                    icon = renderViewToBitmapDescriptor(view),
-                                    properties = view.properties,
-                                    defaultAnchor = clusterItemContentAnchorState.value,
-                                    defaultZIndex = clusterItemContentZIndexState.value,
-                                    defaultRotation = clusterItemContentRotationState.value,
-                                )
-                            }
+                            applyClusterItemMarkerProperties(
+                                marker = marker,
+                                icon = renderViewToBitmapDescriptor(view),
+                                properties = view.properties,
+                                defaultAnchor = clusterItemContentAnchorState.value,
+                                defaultZIndex = clusterItemContentZIndexState.value,
+                                defaultRotation = clusterItemContentRotationState.value,
+                            )
                         }
                     }
                 }
@@ -411,7 +392,7 @@ internal class ComposeUiClusterRenderer<T : ClusterItem> :
     }
 
     public override fun onBeforeClusterRendered(cluster: Cluster<T>, markerOptions: MarkerOptions) {
-        if (!isActive) return
+        if (!isRendererActive) return
         super.onBeforeClusterRendered(cluster, markerOptions)
         if (clusterContentState.value != null) {
             val viewInfo = keysToViews[ViewKey.Cluster(cluster)]
@@ -428,7 +409,7 @@ internal class ComposeUiClusterRenderer<T : ClusterItem> :
     }
 
     public override fun getDescriptorForCluster(cluster: Cluster<T>): BitmapDescriptor {
-        if (!isActive) return super.getDescriptorForCluster(cluster)
+        if (!isRendererActive) return super.getDescriptorForCluster(cluster)
         return if (clusterContentState.value != null) {
             val viewInfo = keysToViews[ViewKey.Cluster(cluster)]
 
@@ -445,7 +426,7 @@ internal class ComposeUiClusterRenderer<T : ClusterItem> :
     }
 
     public override fun onBeforeClusterItemRendered(item: T, markerOptions: MarkerOptions) {
-        if (!isActive) return
+        if (!isRendererActive) return
         super.onBeforeClusterItemRendered(item, markerOptions)
 
         val contentDesc = if (clusterItemContentState.value != null) {
@@ -468,38 +449,34 @@ internal class ComposeUiClusterRenderer<T : ClusterItem> :
     }
 
     public override fun onClusterUpdated(cluster: Cluster<T>, marker: Marker) {
-        if (!isActive) return
-        guardUnmanagedDescriptor {
-            super.onClusterUpdated(cluster, marker)
-            if (clusterContentState.value != null) {
-                val viewInfo = keysToViews[ViewKey.Cluster(cluster)]
-                applyClusterMarkerProperties(
-                    marker = marker,
-                    properties = viewInfo?.view?.properties,
-                    defaultAnchor = clusterContentAnchorState.value,
-                    defaultZIndex = clusterContentZIndexState.value,
-                    defaultRotation = clusterContentRotationState.value,
-                )
-            }
+        if (!isRendererActive) return
+        super.onClusterUpdated(cluster, marker)
+        if (clusterContentState.value != null) {
+            val viewInfo = keysToViews[ViewKey.Cluster(cluster)]
+            applyClusterMarkerProperties(
+                marker = marker,
+                properties = viewInfo?.view?.properties,
+                defaultAnchor = clusterContentAnchorState.value,
+                defaultZIndex = clusterContentZIndexState.value,
+                defaultRotation = clusterContentRotationState.value,
+            )
         }
     }
 
     public override fun onClusterItemUpdated(item: T, marker: Marker) {
-        if (!isActive) return
-        guardUnmanagedDescriptor {
-            super.onClusterItemUpdated(item, marker)
-            if (clusterItemContentState.value != null) {
-                val existingViewInfo = keysToViews[ViewKey.Item(item)]
-                val viewInfo = existingViewInfo ?: createAndAddView(ViewKey.Item(item))
-                applyClusterItemMarkerProperties(
-                    marker = marker,
-                    icon = if (existingViewInfo == null) renderViewToBitmapDescriptor(viewInfo.view) else null,
-                    properties = viewInfo.view.properties,
-                    defaultAnchor = clusterItemContentAnchorState.value,
-                    defaultZIndex = clusterItemContentZIndexState.value,
-                    defaultRotation = clusterItemContentRotationState.value,
-                )
-            }
+        if (!isRendererActive) return
+        super.onClusterItemUpdated(item, marker)
+        if (clusterItemContentState.value != null) {
+            val existingViewInfo = keysToViews[ViewKey.Item(item)]
+            val viewInfo = existingViewInfo ?: createAndAddView(ViewKey.Item(item))
+            applyClusterItemMarkerProperties(
+                marker = marker,
+                icon = if (existingViewInfo == null) renderViewToBitmapDescriptor(viewInfo.view) else null,
+                properties = viewInfo.view.properties,
+                defaultAnchor = clusterItemContentAnchorState.value,
+                defaultZIndex = clusterItemContentZIndexState.value,
+                defaultRotation = clusterItemContentRotationState.value,
+            )
         }
     }
 
