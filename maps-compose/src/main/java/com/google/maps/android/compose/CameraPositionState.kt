@@ -323,18 +323,22 @@ public class CameraPositionState private constructor(
             map.stopAnimation()
         }
 
+        fun releaseOwnershipLocked() {
+            if (myJob != null && movementOwner === myJob) {
+                movementOwner = null
+            }
+            if (onMapChanged === stopOnMapRemoved) {
+                onMapChanged = null
+            }
+        }
+
         val cancelableCallback = object : GoogleMap.CancelableCallback {
             override fun onCancel() {
                 // Clear movementOwner before resuming so animate()'s finally block does not
                 // call map.stopAnimation() re-entrantly while the Maps SDK is cancelling the
                 // animation, which throws "Camera stopped during a cancellation".
                 synchronized(lock) {
-                    if (myJob != null && movementOwner === myJob) {
-                        movementOwner = null
-                    }
-                    if (onMapChanged === stopOnMapRemoved) {
-                        onMapChanged = null
-                    }
+                    releaseOwnershipLocked()
                 }
                 if (continuation.isActive) {
                     continuation.resumeWithException(CancellationException("Animation cancelled"))
@@ -343,12 +347,7 @@ public class CameraPositionState private constructor(
 
             override fun onFinish() {
                 synchronized(lock) {
-                    if (myJob != null && movementOwner === myJob) {
-                        movementOwner = null
-                    }
-                    if (onMapChanged === stopOnMapRemoved) {
-                        onMapChanged = null
-                    }
+                    releaseOwnershipLocked()
                 }
                 if (continuation.isActive) {
                     continuation.resume(Unit)
@@ -356,6 +355,9 @@ public class CameraPositionState private constructor(
             }
         }
 
+        // Register before animateCamera so synchronous callbacks (a superseded animation's
+        // onCancel or an immediate onFinish/onCancel for this call) cannot clear the wrong
+        // callback or leave a stale stopOnMapRemoved registered after the animation ends.
         doOnMapChangedLocked(stopOnMapRemoved)
         try {
             if (durationMs == MAX_VALUE) {
@@ -364,12 +366,7 @@ public class CameraPositionState private constructor(
                 map.animateCamera(update, durationMs, cancelableCallback)
             }
         } catch (t: Throwable) {
-            if (myJob != null && movementOwner === myJob) {
-                movementOwner = null
-            }
-            if (onMapChanged === stopOnMapRemoved) {
-                onMapChanged = null
-            }
+            releaseOwnershipLocked()
             throw t
         }
     }
