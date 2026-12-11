@@ -9,19 +9,20 @@ You are an expert Android developer specializing in Jetpack Compose and modern A
 
 ## 1. Setup Dependencies
 
-First, add the necessary dependencies to the app-level `build.gradle.kts` file. 
-Verify the latest versions if possible, but use these as a baseline:
+Ensure your project's `minSdk` is set to at least **24** in `app/build.gradle.kts`.
+
+Add the necessary dependencies to the app-level `build.gradle.kts` file. Verify the latest versions if possible, but use these as a baseline:
 
 ```kotlin
 dependencies {
     // Google Maps Compose library
-    implementation("com.google.maps.android:maps-compose:9.0.1") // x-release-please-version
+    implementation("com.google.maps.android:maps-compose:10.0.0") // x-release-please-version
 
     // Optional: Maps Compose Utilities (for clustering, etc.)
-    // implementation("com.google.maps.android:maps-compose-utils:9.0.1") // x-release-please-version
+    // implementation("com.google.maps.android:maps-compose-utils:10.0.0") // x-release-please-version
 
     // Optional: Maps Compose Widgets (for UI components)
-    // implementation("com.google.maps.android:maps-compose-widgets:9.0.1") // x-release-please-version
+    // implementation("com.google.maps.android:maps-compose-widgets:10.0.0") // x-release-please-version
 }
 ```
 
@@ -111,14 +112,16 @@ fun MapScreen() {
 ```
 
 ## 4. Best Practices & Guidelines
+*   **Minimum SDK:** Ensure `minSdk >= 24`.
 *   **State Management:** Hoist state (like camera position and marker lists) to the ViewModel if the map is dynamic.
-*   **Performance:** For large numbers of markers, use the `Clustering` composable from the `maps-compose-utils` artifact instead of rendering thousands of individual `Marker` composables.
+*   **Performance & Clustering:** For large numbers of markers, use the `Clustering` composable from `maps-compose-utils`. When using `Clustering`, provide a stable `key` parameter (e.g., `key = { it.id }`) to efficiently handle additions, updates, and removals without unnecessary re-clustering.
 *   **Lifecycle:** `GoogleMap` handles its own lifecycle under the hood in Compose, so you generally don't need to manually manage `MapView` lifecycle events unless doing custom integrations.
 
 ## 5. Execution Steps
 1. Create a new branch `feature/maps-compose-integration`.
-2. Add the Maps Compose dependencies to the app-level `build.gradle.kts`.
-3. Set up the Secrets Gradle Plugin in both project-level and app-level `build.gradle.kts`.
-4. Update `AndroidManifest.xml` with permissions and the `${MAPS_API_KEY}` placeholder.
-5. Create the `MapScreen.kt` composable.
-6. Provide a summary of the changes and instruct the user on how to add their API key to `local.properties`.
+2. Ensure `minSdk` is set to 24 or higher in `app/build.gradle.kts`.
+3. Add the Maps Compose dependencies to the app-level `build.gradle.kts`.
+4. Set up the Secrets Gradle Plugin in both project-level and app-level `build.gradle.kts`.
+5. Update `AndroidManifest.xml` with permissions and the `${MAPS_API_KEY}` placeholder.
+6. Create the `MapScreen.kt` composable.
+7. Provide a summary of the changes and instruct the user on how to add their API key to `local.properties`.
