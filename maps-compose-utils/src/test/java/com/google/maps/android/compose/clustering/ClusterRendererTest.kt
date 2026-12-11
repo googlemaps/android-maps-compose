@@ -485,4 +485,200 @@ public class ClusterRendererTest {
             }
         }
     }
+
+    @Test
+    public fun testComposeUiClusterRendererSkipsUpdatesAfterScopeCancelled() {
+        withRendererDependencies { context, map, clusterManager ->
+            val scope = CoroutineScope(SupervisorJob() + UnconfinedTestDispatcher())
+            mockkStatic(BitmapDescriptorFactory::class)
+            try {
+                every { BitmapDescriptorFactory.fromBitmap(any()) } returns mockk<BitmapDescriptor>()
+                val viewRenderer = mockk<ComposeUiViewRenderer>(relaxed = true)
+                val renderer = ComposeUiClusterRenderer(
+                    context = context,
+                    scope = scope,
+                    map = map,
+                    clusterManager = clusterManager,
+                    viewRendererState = mutableStateOf(viewRenderer),
+                    clusterContentState = mutableStateOf({}),
+                    clusterItemContentState = mutableStateOf({}),
+                    clusterContentAnchorState = mutableStateOf(Offset(0.5f, 1.0f)),
+                    clusterItemContentAnchorState = mutableStateOf(Offset(0.5f, 1.0f)),
+                    clusterContentZIndexState = mutableStateOf(0.0f),
+                    clusterItemContentZIndexState = mutableStateOf(0.0f),
+                    clusterContentRotationState = mutableStateOf(0.0f),
+                    clusterItemContentRotationState = mutableStateOf(0.0f),
+                    executor = Executor { runnable -> runnable.run() },
+                )
+
+                scope.cancel()
+
+                val item = TestItem(position = LatLng(37.4220, -122.0841))
+                val cluster = mockk<Cluster<TestItem>>(relaxed = true)
+                every { cluster.size } returns 5
+                every { cluster.position } returns item.position
+
+                val marker = mockk<Marker>(relaxed = true)
+                val markerOptions = MarkerOptions()
+
+                renderer.onBeforeClusterRendered(cluster, markerOptions)
+                renderer.onBeforeClusterItemRendered(item, markerOptions)
+                renderer.onClusterUpdated(cluster, marker)
+                renderer.onClusterItemUpdated(item, marker)
+
+                verify(exactly = 0) { marker.setIcon(any()) }
+                verify(exactly = 0) { marker.setAnchor(any(), any()) }
+                verify(exactly = 0) { marker.zIndex = any() }
+                verify(exactly = 0) { marker.rotation = any() }
+                verify(exactly = 0) { BitmapDescriptorFactory.fromBitmap(any()) }
+                assertEquals(0, renderer.trackedViewCount)
+            } finally {
+                unmockkStatic(BitmapDescriptorFactory::class)
+                scope.cancel()
+            }
+        }
+    }
+
+    @Test
+    public fun testComposeUiClusterRendererDisposeCleansUpViewsAndSkipsUpdates() {
+        withRendererDependencies { context, map, clusterManager ->
+            val scope = CoroutineScope(SupervisorJob() + UnconfinedTestDispatcher())
+            mockkStatic(BitmapDescriptorFactory::class)
+            try {
+                every { BitmapDescriptorFactory.fromBitmap(any()) } returns mockk<BitmapDescriptor>()
+                val renderHandle = mockk<ComposeUiViewRenderer.RenderHandle>(relaxed = true)
+                val viewRenderer = mockk<ComposeUiViewRenderer>(relaxed = true)
+                every { viewRenderer.startRenderingView(any()) } returns renderHandle
+
+                val renderer = ComposeUiClusterRenderer(
+                    context = context,
+                    scope = scope,
+                    map = map,
+                    clusterManager = clusterManager,
+                    viewRendererState = mutableStateOf(viewRenderer),
+                    clusterContentState = mutableStateOf({}),
+                    clusterItemContentState = mutableStateOf({}),
+                    clusterContentAnchorState = mutableStateOf(Offset(0.5f, 1.0f)),
+                    clusterItemContentAnchorState = mutableStateOf(Offset(0.5f, 1.0f)),
+                    clusterContentZIndexState = mutableStateOf(0.0f),
+                    clusterItemContentZIndexState = mutableStateOf(0.0f),
+                    clusterContentRotationState = mutableStateOf(0.0f),
+                    clusterItemContentRotationState = mutableStateOf(0.0f),
+                    executor = Executor { runnable -> runnable.run() },
+                )
+
+                val item = TestItem(position = LatLng(37.4220, -122.0841))
+                renderer.onBeforeClusterItemRendered(item, MarkerOptions())
+                assertEquals(1, renderer.trackedViewCount)
+
+                renderer.dispose()
+
+                assertEquals(0, renderer.trackedViewCount)
+                verify(exactly = 1) { renderHandle.dispose() }
+
+                val cluster = mockk<Cluster<TestItem>>(relaxed = true)
+                every { cluster.size } returns 5
+                every { cluster.position } returns item.position
+                val marker = mockk<Marker>(relaxed = true)
+
+                renderer.onClusterUpdated(cluster, marker)
+                renderer.onClusterItemUpdated(item, marker)
+
+                verify(exactly = 0) { marker.setIcon(any()) }
+                verify(exactly = 0) { marker.setAnchor(any(), any()) }
+            } finally {
+                unmockkStatic(BitmapDescriptorFactory::class)
+                scope.cancel()
+            }
+        }
+    }
+
+    @Test
+    public fun testComposeUiClusterRendererOnRemoveCleansUpViewsAndSkipsUpdates() {
+        withRendererDependencies { context, map, clusterManager ->
+            val scope = CoroutineScope(SupervisorJob() + UnconfinedTestDispatcher())
+            mockkStatic(BitmapDescriptorFactory::class)
+            try {
+                every { BitmapDescriptorFactory.fromBitmap(any()) } returns mockk<BitmapDescriptor>()
+                val renderHandle = mockk<ComposeUiViewRenderer.RenderHandle>(relaxed = true)
+                val viewRenderer = mockk<ComposeUiViewRenderer>(relaxed = true)
+                every { viewRenderer.startRenderingView(any()) } returns renderHandle
+
+                val renderer = ComposeUiClusterRenderer(
+                    context = context,
+                    scope = scope,
+                    map = map,
+                    clusterManager = clusterManager,
+                    viewRendererState = mutableStateOf(viewRenderer),
+                    clusterContentState = mutableStateOf({}),
+                    clusterItemContentState = mutableStateOf({}),
+                    clusterContentAnchorState = mutableStateOf(Offset(0.5f, 1.0f)),
+                    clusterItemContentAnchorState = mutableStateOf(Offset(0.5f, 1.0f)),
+                    clusterContentZIndexState = mutableStateOf(0.0f),
+                    clusterItemContentZIndexState = mutableStateOf(0.0f),
+                    clusterContentRotationState = mutableStateOf(0.0f),
+                    clusterItemContentRotationState = mutableStateOf(0.0f),
+                    executor = Executor { runnable -> runnable.run() },
+                )
+
+                val item = TestItem(position = LatLng(37.4220, -122.0841))
+                renderer.onBeforeClusterItemRendered(item, MarkerOptions())
+                assertEquals(1, renderer.trackedViewCount)
+
+                renderer.onRemove()
+
+                assertEquals(0, renderer.trackedViewCount)
+                verify(exactly = 1) { renderHandle.dispose() }
+
+                val cluster = mockk<Cluster<TestItem>>(relaxed = true)
+                every { cluster.size } returns 5
+                every { cluster.position } returns item.position
+                val marker = mockk<Marker>(relaxed = true)
+
+                renderer.onClusterUpdated(cluster, marker)
+                renderer.onClusterItemUpdated(item, marker)
+
+                verify(exactly = 0) { marker.setIcon(any()) }
+                verify(exactly = 0) { marker.setAnchor(any(), any()) }
+            } finally {
+                unmockkStatic(BitmapDescriptorFactory::class)
+                scope.cancel()
+            }
+        }
+    }
+
+    @Test
+    public fun testReportingDefaultClusterRendererSkipsUpdatesAfterDisposeAndOnRemove() {
+        withRendererDependencies { context, map, clusterManager ->
+            val item = TestItem(position = LatLng(37.4220, -122.0841))
+            val cluster = mockk<Cluster<TestItem>>(relaxed = true)
+            every { cluster.size } returns 5
+            every { cluster.position } returns item.position
+
+            val marker = mockk<Marker>(relaxed = true)
+
+            val disposedRenderer = ReportingDefaultClusterRenderer(
+                context = context,
+                map = map,
+                clusterManager = clusterManager,
+                executor = Executor { runnable -> runnable.run() },
+            )
+            disposedRenderer.dispose()
+            disposedRenderer.onClusterUpdated(cluster, marker)
+            disposedRenderer.onClusterItemUpdated(item, marker)
+
+            val removedRenderer = ReportingDefaultClusterRenderer(
+                context = context,
+                map = map,
+                clusterManager = clusterManager,
+                executor = Executor { runnable -> runnable.run() },
+            )
+            removedRenderer.onRemove()
+            removedRenderer.onClusterUpdated(cluster, marker)
+            removedRenderer.onClusterItemUpdated(item, marker)
+
+            verify(exactly = 0) { marker.setIcon(any()) }
+            verify(exactly = 0) { marker.title = any() }
+        }
+    }
 }
