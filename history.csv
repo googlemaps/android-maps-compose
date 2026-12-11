@@ -661,3 +661,7 @@ timestamp,commit,pr,subject,suite,module,lines_covered,lines_total,line_pct,bran
 2026-12-11T00:35:49Z,0fa3c7a,1113,docs: update SKILL.md based on release v10.0.0,unit,maps-compose-utils,596,792,75.25,248,590,42.03,6088,8884,68.53
 2026-12-11T00:35:49Z,0fa3c7a,1113,docs: update SKILL.md based on release v10.0.0,unit,maps-compose-widgets,112,155,72.26,34,84,40.48,1346,1651,81.53
 2026-12-11T00:35:49Z,0fa3c7a,1113,docs: update SKILL.md based on release v10.0.0,unit,TOTAL,1690,3046,55.48,592,2616,22.63,17319,37159,46.61
+2026-12-11T19:30:20Z,43b81f1,1119,fix(maps-compose): resubscribe MapView lifecycle observer when LocalLifecycleOwner changes,unit,maps-compose,994,2107,47.18,322,1950,16.51,9956,26660,37.34
+2026-12-11T19:30:20Z,43b81f1,1119,fix(maps-compose): resubscribe MapView lifecycle observer when LocalLifecycleOwner changes,unit,maps-compose-utils,590,792,74.49,246,590,41.69,6058,8884,68.19
+2026-12-11T19:30:20Z,43b81f1,1119,fix(maps-compose): resubscribe MapView lifecycle observer when LocalLifecycleOwner changes,unit,maps-compose-widgets,112,155,72.26,34,84,40.48,1346,1651,81.53
+2026-12-11T19:30:20Z,43b81f1,1119,fix(maps-compose): resubscribe MapView lifecycle observer when LocalLifecycleOwner changes,unit,TOTAL,1696,3054,55.53,602,2624,22.94,17360,37195,46.67
