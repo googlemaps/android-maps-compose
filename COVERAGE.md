@@ -25,14 +25,14 @@ require combining the raw execution data rather than the XML reports.
 
 JVM tests run by `./gradlew koverXmlReportDebug`, covering the three published library modules.
 
-Measured at `09a4303` (#1121), recorded 2026-12-11T19:55:44Z.
+Measured at `3c58eaa` (#1120), recorded 2026-12-12T16:21:18Z.
 
 | Module | Lines | Line % | | Branches | Branch % |
 | --- | ---: | ---: | --- | ---: | ---: |
 | `maps-compose` | 994/2,107 | 47.18% | `█████████░░░░░░░░░░░` | 322/1,950 | 16.51% |
-| `maps-compose-utils` | 590/790 | 74.68% | `███████████████░░░░░` | 244/588 | 41.50% |
+| `maps-compose-utils` | 614/826 | 74.33% | `███████████████░░░░░` | 259/618 | 41.91% |
 | `maps-compose-widgets` | 112/155 | 72.26% | `██████████████░░░░░░` | 34/84 | 40.48% |
-| **TOTAL** | 1,696/3,052 | 55.57% | `███████████░░░░░░░░░` | 600/2,622 | 22.88% |
+| **TOTAL** | 1,720/3,088 | 55.70% | `███████████░░░░░░░░░` | 615/2,652 | 23.19% |
 
 ### Instrumentation tests
 
@@ -54,6 +54,7 @@ Total line coverage per suite, newest first.
 
 | Date | Commit | PR | Unit % | Change | Instr. % | Change | Subject |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| 2026-12-12 | `3c58eaa` | #1120 | 55.70% | +0.13 | n/a | n/a | fix(clustering): guard cluster renderer callbacks during map teardown |
 | 2026-12-11 | `09a4303` | #1121 | 55.57% | +0.04 | 49.51% | -0.16 | fix(clustering): lazily create Compose cluster views instead of eagerly in onClustersChanged |
 | 2026-12-11 | `43b81f1` | #1119 | 55.53% | +0.05 | 49.67% | n/a | fix(maps-compose): resubscribe MapView lifecycle observer when LocalLifecycleOwner changes |
 | 2026-12-11 | `0fa3c7a` | #1113 | 55.48% | 0.00 | n/a | n/a | docs: update SKILL.md based on release v10.0.0 |
@@ -83,4 +84,3 @@ Total line coverage per suite, newest first.
 | 2026-11-23 | `d295c77` | #1086 | 17.38% | 0.00 | 48.98% | +18.97 | chore(deps): bump the gradle-minor-and-patch group across 1 directory with 9 updates |
 | 2026-11-23 | `73c5084` | #1090 | 17.38% | 0.00 | 30.01% | 0.00 | ci: isolate auto-fix patch generation, compilation, and publishing into separate jobs |
 | 2026-11-17 | `8a49231` | #1055 | 17.38% | +0.03 | 30.01% | -18.79 | fix: ignore lifecycle events after a MapView is destroyed |
-| 2026-11-17 | `4fa8784` | #1088 | 17.35% | 0.00 | 48.80% | -0.21 | ci: harden auto-fix path validation, prompt isolation, and PR token scope |
