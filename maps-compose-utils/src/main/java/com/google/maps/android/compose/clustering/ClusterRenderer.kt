@@ -58,9 +58,14 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.util.concurrent.Executor
+import java.util.concurrent.atomic.AtomicBoolean
 
 internal interface ClusterRendererItemState<T : ClusterItem> {
     val unclusteredItems: State<Set<T>>
+}
+
+internal interface DisposableClusterRenderer {
+    fun dispose()
 }
 
 /**
@@ -70,7 +75,8 @@ internal interface ClusterRendererItemState<T : ClusterItem> {
  */
 internal class ComposeUiClusterRenderer<T : ClusterItem> :
     DefaultClusterRenderer<T>,
-    ClusterRendererItemState<T> {
+    ClusterRendererItemState<T>,
+    DisposableClusterRenderer {
 
     private val context: Context
     private val scope: CoroutineScope
@@ -145,8 +151,35 @@ internal class ComposeUiClusterRenderer<T : ClusterItem> :
 
     override val unclusteredItems = mutableStateOf(emptySet<T>())
 
+    private val isDisposed = AtomicBoolean(false)
+    private val isRendererActive: Boolean
+        get() = !isDisposed.get() && scope.isActive
+
     private val fakeCanvas = Canvas()
     private val keysToViews = mutableMapOf<ViewKey<T>, ViewInfo>()
+
+    internal val trackedViewCount: Int
+        get() = keysToViews.size
+
+    override fun dispose() {
+        if (isDisposed.compareAndSet(false, true)) {
+            clearViews()
+        }
+    }
+
+    private fun clearViews() {
+        val iterator = keysToViews.iterator()
+        while (iterator.hasNext()) {
+            val (_, viewInfo) = iterator.next()
+            iterator.remove()
+            viewInfo.onRemove()
+        }
+    }
+
+    override fun onRemove() {
+        dispose()
+        super.onRemove()
+    }
 
     private val fakeLifecycleOwner = object : LifecycleOwner {
         val lifecycleRegistry = LifecycleRegistry(this)
@@ -180,6 +213,7 @@ internal class ComposeUiClusterRenderer<T : ClusterItem> :
                     clusterItemContentZIndexState.value,
                 )
             }.collect {
+                if (!isRendererActive) return@collect
                 for ((key, viewInfo) in keysToViews) {
                     when (key) {
                         is ViewKey.Cluster -> {
@@ -212,6 +246,7 @@ internal class ComposeUiClusterRenderer<T : ClusterItem> :
     }
 
     override fun onClustersChanged(clusters: Set<Cluster<T>>) {
+        if (!isRendererActive) return
         super.onClustersChanged(clusters)
         unclusteredItems.value = clusters.filter { !shouldRenderAsCluster(it) }
             .flatMap { it.items }
@@ -325,6 +360,7 @@ internal class ComposeUiClusterRenderer<T : ClusterItem> :
             awaitClose()
         }
             .collectLatest {
+                if (!isRendererActive) return@collectLatest
                 when (key) {
                     is ViewKey.Cluster -> {
                         getMarker(key.cluster)?.let { marker ->
@@ -356,6 +392,7 @@ internal class ComposeUiClusterRenderer<T : ClusterItem> :
     }
 
     public override fun onBeforeClusterRendered(cluster: Cluster<T>, markerOptions: MarkerOptions) {
+        if (!isRendererActive) return
         super.onBeforeClusterRendered(cluster, markerOptions)
         if (clusterContentState.value != null) {
             val viewInfo = keysToViews[ViewKey.Cluster(cluster)]
@@ -372,7 +409,7 @@ internal class ComposeUiClusterRenderer<T : ClusterItem> :
     }
 
     public override fun getDescriptorForCluster(cluster: Cluster<T>): BitmapDescriptor {
-        if (!scope.isActive) return super.getDescriptorForCluster(cluster)
+        if (!isRendererActive) return super.getDescriptorForCluster(cluster)
         return if (clusterContentState.value != null) {
             val viewInfo = keysToViews[ViewKey.Cluster(cluster)]
 
@@ -389,8 +426,8 @@ internal class ComposeUiClusterRenderer<T : ClusterItem> :
     }
 
     public override fun onBeforeClusterItemRendered(item: T, markerOptions: MarkerOptions) {
+        if (!isRendererActive) return
         super.onBeforeClusterItemRendered(item, markerOptions)
-        if (!scope.isActive) return
 
         val contentDesc = if (clusterItemContentState.value != null) {
             val viewInfo = keysToViews[ViewKey.Item(item)] ?: createAndAddView(ViewKey.Item(item))
@@ -412,8 +449,8 @@ internal class ComposeUiClusterRenderer<T : ClusterItem> :
     }
 
     public override fun onClusterUpdated(cluster: Cluster<T>, marker: Marker) {
+        if (!isRendererActive) return
         super.onClusterUpdated(cluster, marker)
-        if (!scope.isActive) return
         if (clusterContentState.value != null) {
             val viewInfo = keysToViews[ViewKey.Cluster(cluster)]
             applyClusterMarkerProperties(
@@ -427,8 +464,8 @@ internal class ComposeUiClusterRenderer<T : ClusterItem> :
     }
 
     public override fun onClusterItemUpdated(item: T, marker: Marker) {
+        if (!isRendererActive) return
         super.onClusterItemUpdated(item, marker)
-        if (!scope.isActive) return
         if (clusterItemContentState.value != null) {
             val existingViewInfo = keysToViews[ViewKey.Item(item)]
             val viewInfo = existingViewInfo ?: createAndAddView(ViewKey.Item(item))
