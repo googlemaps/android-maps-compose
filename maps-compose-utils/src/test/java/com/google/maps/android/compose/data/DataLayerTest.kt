@@ -33,7 +33,10 @@ import io.mockk.just
 import io.mockk.mockk
 import io.mockk.runs
 import io.mockk.verify
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -136,70 +139,81 @@ public class DataLayerTest {
     }
 
     @Test
-    public fun testLoadLayerWithCallbacksInvokesOnLayerLoadedOnSuccess() {
+    public fun testLoadLayerWithErrorCallbackReturnsLayerOnSuccess() {
         runTest {
             val expectedLayer = DataLayer(features = emptyList())
-            var loadedCallbackValue: DataLayer? = null
             var capturedError: Throwable? = null
 
-            val result = loadLayerWithCallbacks(
+            val result = loadLayerWithErrorCallback(
                 defaultErrorMessage = "Failed",
-                onLayerLoaded = { loadedCallbackValue = it },
                 onError = { capturedError = it },
             ) {
                 expectedLayer
             }
 
             assertSame(expectedLayer, result)
-            assertSame(expectedLayer, loadedCallbackValue)
             assertNull(capturedError)
         }
     }
 
     @Test
-    public fun testLoadLayerWithCallbacksCreatesDefaultErrorWhenLoaderReturnsNull() {
+    public fun testLoadLayerWithErrorCallbackCreatesDefaultErrorWhenLoaderReturnsNull() {
         runTest {
-            var loadedCallbackInvoked = false
-            var loadedCallbackValue: DataLayer? = DataLayer(features = emptyList())
             var capturedError: Throwable? = null
 
-            val result = loadLayerWithCallbacks(
+            val result = loadLayerWithErrorCallback(
                 defaultErrorMessage = "Asset missing: test.geojson",
-                onLayerLoaded = {
-                    loadedCallbackInvoked = true
-                    loadedCallbackValue = it
-                },
                 onError = { capturedError = it },
             ) {
                 null
             }
 
             assertNull(result)
-            assertTrue(loadedCallbackInvoked)
-            assertNull(loadedCallbackValue)
             assertTrue(capturedError is IllegalStateException)
             assertEquals("Asset missing: test.geojson", capturedError?.message)
         }
     }
 
     @Test
-    public fun testLoadLayerWithCallbacksForwardsThrownExceptionToOnError() {
+    public fun testLoadLayerWithErrorCallbackForwardsThrownExceptionToOnError() {
         runTest {
             val expectedException = IOException("Corrupt stream")
-            var loadedCallbackValue: DataLayer? = DataLayer(features = emptyList())
             var capturedError: Throwable? = null
 
-            val result = loadLayerWithCallbacks(
+            val result = loadLayerWithErrorCallback(
                 defaultErrorMessage = "Default message",
-                onLayerLoaded = { loadedCallbackValue = it },
                 onError = { capturedError = it },
             ) {
                 throw expectedException
             }
 
             assertNull(result)
-            assertNull(loadedCallbackValue)
             assertSame(expectedException, capturedError)
+        }
+    }
+
+    @Test
+    public fun testLoadLayerWithErrorCallbackRethrowsCancellationWithoutInvokingOnError() {
+        runTest {
+            val started = CompletableDeferred<Unit>()
+            var onErrorCalled = false
+
+            val job = launch {
+                loadLayerWithErrorCallback(
+                    defaultErrorMessage = "Default message",
+                    onError = { onErrorCalled = true },
+                ) {
+                    started.complete(Unit)
+                    awaitCancellation()
+                }
+            }
+
+            started.await()
+            job.cancel()
+            job.join()
+
+            assertTrue(job.isCancelled)
+            assertFalse(onErrorCalled)
         }
     }
 

@@ -42,6 +42,7 @@ import com.google.maps.android.data.renderer.UrlIconProvider
 import com.google.maps.android.data.renderer.mapview.MapViewRenderer
 import com.google.maps.android.data.renderer.model.DataLayer
 import com.google.maps.android.data.renderer.model.DataScene
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
@@ -149,9 +150,9 @@ public fun DataLayerOverlay(
  * @param assetName the path of the asset file in the application's `assets/` directory.
  * @param ioDispatcher the [CoroutineDispatcher] used for reading and parsing the asset file.
  * Custom dispatcher instances must be remembered across recompositions.
- * @param onError an optional callback invoked with any [Throwable] encountered during loading or parsing.
- * @param onLayerLoaded an optional callback invoked with the parsed [DataLayer] (or `null` if
- * parsing failed).
+ * @param onError an optional callback invoked when loading or parsing fails. Note that
+ * [DataLayerLoader.loadAsset] catches internal I/O and parse exceptions and returns `null`, in
+ * which case [onError] receives a generic [IllegalStateException] identifying [assetName].
  * @return the loaded [DataLayer], or `null` while loading or if loading failed and no previous
  * layer was loaded.
  */
@@ -161,18 +162,15 @@ public fun rememberDataLayer(
     assetName: String,
     ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     onError: ((Throwable) -> Unit)? = null,
-    onLayerLoaded: (DataLayer?) -> Unit = {},
 ): DataLayer? {
     val context = LocalContext.current
-    val onLayerLoadedState by rememberUpdatedState(onLayerLoaded)
     val onErrorState by rememberUpdatedState(onError)
     var loadedLayer by remember { mutableStateOf<DataLayer?>(null) }
 
     LaunchedEffect(context, assetName, ioDispatcher) {
-        loadLayerWithCallbacks(
+        loadLayerWithErrorCallback(
             defaultErrorMessage = "Failed to load DataLayer from asset: $assetName",
-            onLayerLoaded = onLayerLoadedState,
-            onError = onErrorState,
+            onError = { onErrorState?.invoke(it) },
         ) {
             DataLayerLoader(context, ioDispatcher).loadAsset(assetName)
         }?.let { loadedLayer = it }
@@ -193,9 +191,10 @@ public fun rememberDataLayer(
  * [DataLayerLoader] for extension matching before falling back to content sniffing.
  * @param ioDispatcher the [CoroutineDispatcher] used for reading and parsing the raw resource.
  * Custom dispatcher instances must be remembered across recompositions.
- * @param onError an optional callback invoked with any [Throwable] encountered during loading or parsing.
- * @param onLayerLoaded an optional callback invoked with the parsed [DataLayer] (or `null` if
- * parsing failed).
+ * @param onError an optional callback invoked when loading or parsing fails. Exceptions thrown
+ * while opening the resource (such as `Resources.NotFoundException`) are forwarded directly; note
+ * that [DataLayerLoader.loadInputStream] catches internal parse exceptions and returns `null`, in
+ * which case [onError] receives a generic [IllegalStateException] identifying [rawResourceId].
  * @return the loaded [DataLayer], or `null` while loading or if loading failed and no previous
  * layer was loaded.
  */
@@ -206,19 +205,16 @@ public fun rememberDataLayer(
     fileName: String? = null,
     ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     onError: ((Throwable) -> Unit)? = null,
-    onLayerLoaded: (DataLayer?) -> Unit = {},
 ): DataLayer? {
     val context = LocalContext.current
     val resources = LocalResources.current
-    val onLayerLoadedState by rememberUpdatedState(onLayerLoaded)
     val onErrorState by rememberUpdatedState(onError)
     var loadedLayer by remember { mutableStateOf<DataLayer?>(null) }
 
     LaunchedEffect(context, resources, rawResourceId, fileName, ioDispatcher) {
-        loadLayerWithCallbacks(
+        loadLayerWithErrorCallback(
             defaultErrorMessage = "Failed to load DataLayer from raw resource: $rawResourceId",
-            onLayerLoaded = onLayerLoadedState,
-            onError = onErrorState,
+            onError = { onErrorState?.invoke(it) },
         ) {
             withContext(ioDispatcher) {
                 resources.openRawResource(rawResourceId).use { stream ->
@@ -231,21 +227,19 @@ public fun rememberDataLayer(
     return loadedLayer
 }
 
-internal suspend fun loadLayerWithCallbacks(
+internal suspend fun loadLayerWithErrorCallback(
     defaultErrorMessage: String,
-    onLayerLoaded: (DataLayer?) -> Unit,
     onError: ((Throwable) -> Unit)?,
     loaderBlock: suspend () -> DataLayer?,
 ): DataLayer? {
     val result = runCatching { loaderBlock() }
+    result.exceptionOrNull()?.let { if (it is CancellationException) throw it }
     val layer = result.getOrNull()
     return if (layer != null) {
-        onLayerLoaded(layer)
         layer
     } else {
         val error = result.exceptionOrNull() ?: IllegalStateException(defaultErrorMessage)
         onError?.invoke(error)
-        onLayerLoaded(null)
         null
     }
 }

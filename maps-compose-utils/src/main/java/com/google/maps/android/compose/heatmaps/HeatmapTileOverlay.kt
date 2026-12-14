@@ -223,7 +223,11 @@ internal class HeatmapParams(
             changed = true
         }
         if (changed) {
-            runCatching { state.clearTileCache() }
+            try {
+                state.clearTileCache()
+            } catch (_: RuntimeException) {
+                // TileOverlayState may not yet be attached to a TileOverlay.
+            }
         }
         return changed
     }
