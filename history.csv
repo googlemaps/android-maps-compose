@@ -697,3 +697,7 @@ timestamp,commit,pr,subject,suite,module,lines_covered,lines_total,line_pct,bran
 2026-12-14T17:26:15Z,a8e4c0d,1116,fix: avoid calling stopAnimation() when Maps SDK ends animate(),instrumentation,maps-compose-utils,510,1035,49.28,240,659,36.42,3774,7811,48.32
 2026-12-14T17:26:15Z,a8e4c0d,1116,fix: avoid calling stopAnimation() when Maps SDK ends animate(),instrumentation,maps-compose-widgets,156,198,78.79,48,97,49.48,984,1229,80.07
 2026-12-14T17:26:15Z,a8e4c0d,1116,fix: avoid calling stopAnimation() when Maps SDK ends animate(),instrumentation,TOTAL,2988,6056,49.34,1013,2811,36.04,22087,48493,45.55
+2026-12-14T19:48:03Z,fbc90a8,1102,test(widgets): add adversarial and map-bound Robolectric tests for ScaleBar,unit,maps-compose,1014,2123,47.76,337,1964,17.16,10104,26779,37.73
+2026-12-14T19:48:03Z,fbc90a8,1102,test(widgets): add adversarial and map-bound Robolectric tests for ScaleBar,unit,maps-compose-utils,614,826,74.33,259,618,41.91,6171,9088,67.9
+2026-12-14T19:48:03Z,fbc90a8,1102,test(widgets): add adversarial and map-bound Robolectric tests for ScaleBar,unit,maps-compose-widgets,113,155,72.9,48,84,57.14,1368,1651,82.86
+2026-12-14T19:48:03Z,fbc90a8,1102,test(widgets): add adversarial and map-bound Robolectric tests for ScaleBar,unit,TOTAL,1741,3104,56.09,644,2666,24.16,17643,37518,47.03

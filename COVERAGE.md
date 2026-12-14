@@ -25,14 +25,14 @@ require combining the raw execution data rather than the XML reports.
 
 JVM tests run by `./gradlew koverXmlReportDebug`, covering the three published library modules.
 
-Measured at `a8e4c0d` (#1116), recorded 2026-12-14T17:26:11Z.
+Measured at `fbc90a8` (#1102), recorded 2026-12-14T19:48:03Z.
 
 | Module | Lines | Line % | | Branches | Branch % |
 | --- | ---: | ---: | --- | ---: | ---: |
 | `maps-compose` | 1,014/2,123 | 47.76% | `██████████░░░░░░░░░░` | 337/1,964 | 17.16% |
 | `maps-compose-utils` | 614/826 | 74.33% | `███████████████░░░░░` | 259/618 | 41.91% |
-| `maps-compose-widgets` | 112/155 | 72.26% | `██████████████░░░░░░` | 34/84 | 40.48% |
-| **TOTAL** | 1,740/3,104 | 56.06% | `███████████░░░░░░░░░` | 630/2,666 | 23.63% |
+| `maps-compose-widgets` | 113/155 | 72.90% | `███████████████░░░░░` | 48/84 | 57.14% |
+| **TOTAL** | 1,741/3,104 | 56.09% | `███████████░░░░░░░░░` | 644/2,666 | 24.16% |
 
 ### Instrumentation tests
 
@@ -54,6 +54,7 @@ Total line coverage per suite, newest first.
 
 | Date | Commit | PR | Unit % | Change | Instr. % | Change | Subject |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| 2026-12-14 | `fbc90a8` | #1102 | 56.09% | +0.03 | n/a | n/a | test(widgets): add adversarial and map-bound Robolectric tests for ScaleBar |
 | 2026-12-14 | `a8e4c0d` | #1116 | 56.06% | +0.36 | 49.34% | +0.02 | fix: avoid calling stopAnimation() when Maps SDK ends animate() |
 | 2026-12-12 | `3c58eaa` | #1120 | 55.70% | +0.13 | 49.32% | -0.19 | fix(clustering): guard cluster renderer callbacks during map teardown |
 | 2026-12-11 | `09a4303` | #1121 | 55.57% | +0.04 | 49.51% | -0.16 | fix(clustering): lazily create Compose cluster views instead of eagerly in onClustersChanged |
@@ -83,4 +84,3 @@ Total line coverage per suite, newest first.
 | 2026-11-23 | `5076c5a` | #1089 | 17.38% | 0.00 | 48.91% | -0.10 | ci: update the Baseline Profiles pull request without needing read:org |
 | 2026-11-23 | `bb6cbe5` | #1091 | 17.38% | 0.00 | 49.01% | +0.03 | chore(deps): bump peter-evans/create-pull-request |
 | 2026-11-23 | `d295c77` | #1086 | 17.38% | 0.00 | 48.98% | +18.97 | chore(deps): bump the gradle-minor-and-patch group across 1 directory with 9 updates |
-| 2026-11-23 | `73c5084` | #1090 | 17.38% | 0.00 | 30.01% | 0.00 | ci: isolate auto-fix patch generation, compilation, and publishing into separate jobs |
