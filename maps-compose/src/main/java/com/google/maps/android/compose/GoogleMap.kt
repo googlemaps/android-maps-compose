@@ -309,6 +309,7 @@ public fun GoogleMap(
                     detachLifecycleObserver = onAttachStateListener::cleanup,
                     onAttachStateChangeListener = onAttachStateListener,
                     isLiteMode = isLiteMode,
+                    updateLifecycle = onAttachStateListener::updateLifecycle,
                 )
 
                 mapView.addOnAttachStateChangeListener(onAttachStateListener)
@@ -325,15 +326,20 @@ public fun GoogleMap(
             mapView.setViewTreeLifecycleOwner(lifecycleOwner)
             mapView.setViewTreeSavedStateRegistryOwner(savedStateRegistryOwner)
             val tagData = mapView.tagDataOrNull
-            if (tagData != null && tagData.subcompositionJob == null) {
-                tagData.subcompositionJob = parentCompositionScope.launchSubcomposition(
-                    mapUpdaterState,
-                    parentComposition,
-                    tagData.lifecycleObserver.mapView,
-                    tagData,
-                    mapClickListeners,
-                    currentContent,
-                )
+            if (tagData != null) {
+                if (mapView.isAttachedToWindow) {
+                    tagData.updateLifecycle(lifecycleOwner.lifecycle)
+                }
+                if (tagData.subcompositionJob == null) {
+                    tagData.subcompositionJob = parentCompositionScope.launchSubcomposition(
+                        mapUpdaterState,
+                        parentComposition,
+                        tagData.lifecycleObserver.mapView,
+                        tagData,
+                        mapClickListeners,
+                        currentContent,
+                    )
+                }
             }
         },
     )
@@ -443,6 +449,7 @@ internal class MapTagData(
     val detachLifecycleObserver: () -> Unit,
     val onAttachStateChangeListener: View.OnAttachStateChangeListener,
     val isLiteMode: Boolean,
+    val updateLifecycle: (Lifecycle) -> Unit = {},
 ) {
     var subcompositionJob: Job? = null
     var subcomposition: Composition? = null
@@ -467,13 +474,26 @@ internal class MapAttachStateChangeListener(private val lifecycleObserver: MapLi
             Log.e(TAG, message)
             error(message)
         }
-        lifecycle = viewTreeLifecycleOwner.lifecycle.also {
-            it.addObserver(lifecycleObserver)
-        }
+        updateLifecycle(viewTreeLifecycleOwner.lifecycle)
     }
 
     override fun onViewDetachedFromWindow(v: View) {
         cleanup()
+    }
+
+    /**
+     * Rebinds [lifecycleObserver] to [newLifecycle] when the attached [MapView]'s
+     * [LifecycleOwner] changes (for example, when Navigation Compose restores state with a new
+     * `NavBackStackEntry` while the [MapView] remains attached to the window).
+     */
+    fun updateLifecycle(newLifecycle: Lifecycle) {
+        if (lifecycle === newLifecycle) return
+        lifecycle?.removeObserver(lifecycleObserver)
+        lifecycle = newLifecycle
+        if (!newLifecycle.currentState.isAtLeast(Lifecycle.State.CREATED)) {
+            lifecycleObserver.moveToBaseState()
+        }
+        newLifecycle.addObserver(lifecycleObserver)
     }
 
     fun cleanup() {
