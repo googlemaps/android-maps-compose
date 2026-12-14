@@ -38,15 +38,15 @@ Measured at `fbc90a8` (#1102), recorded 2026-12-14T19:48:03Z.
 
 Emulator tests run by `./gradlew createDebugCoverageReport`. `maps-app` is the demo app rather than a published library, but it is where most of the test suite lives. The library rows come from `:maps-app:createLibraryCoverageReports`, which reports each library module from the coverage data of every emulator test run, so they include the library code exercised through `maps-app`.
 
-Measured at `a8e4c0d` (#1116), recorded 2026-12-14T17:26:15Z.
+Measured at `fbc90a8` (#1102), recorded 2026-12-14T19:48:08Z.
 
 | Module | Lines | Line % | | Branches | Branch % |
 | --- | ---: | ---: | --- | ---: | ---: |
-| `maps-app` | 647/2,516 | 25.72% | `█████░░░░░░░░░░░░░░░` | 104/555 | 18.74% |
-| `maps-compose` | 1,675/2,307 | 72.61% | `███████████████░░░░░` | 621/1,500 | 41.40% |
+| `maps-app` | 642/2,516 | 25.52% | `█████░░░░░░░░░░░░░░░` | 105/555 | 18.92% |
+| `maps-compose` | 1,676/2,307 | 72.65% | `███████████████░░░░░` | 624/1,500 | 41.60% |
 | `maps-compose-utils` | 510/1,035 | 49.28% | `██████████░░░░░░░░░░` | 240/659 | 36.42% |
 | `maps-compose-widgets` | 156/198 | 78.79% | `████████████████░░░░` | 48/97 | 49.48% |
-| **TOTAL** | 2,988/6,056 | 49.34% | `██████████░░░░░░░░░░` | 1,013/2,811 | 36.04% |
+| **TOTAL** | 2,984/6,056 | 49.27% | `██████████░░░░░░░░░░` | 1,017/2,811 | 36.18% |
 
 ## Trend (last 30 commits)
 
@@ -54,7 +54,7 @@ Total line coverage per suite, newest first.
 
 | Date | Commit | PR | Unit % | Change | Instr. % | Change | Subject |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
-| 2026-12-14 | `fbc90a8` | #1102 | 56.09% | +0.03 | n/a | n/a | test(widgets): add adversarial and map-bound Robolectric tests for ScaleBar |
+| 2026-12-14 | `fbc90a8` | #1102 | 56.09% | +0.03 | 49.27% | -0.07 | test(widgets): add adversarial and map-bound Robolectric tests for ScaleBar |
 | 2026-12-14 | `a8e4c0d` | #1116 | 56.06% | +0.36 | 49.34% | +0.02 | fix: avoid calling stopAnimation() when Maps SDK ends animate() |
 | 2026-12-12 | `3c58eaa` | #1120 | 55.70% | +0.13 | 49.32% | -0.19 | fix(clustering): guard cluster renderer callbacks during map teardown |
 | 2026-12-11 | `09a4303` | #1121 | 55.57% | +0.04 | 49.51% | -0.16 | fix(clustering): lazily create Compose cluster views instead of eagerly in onClustersChanged |
