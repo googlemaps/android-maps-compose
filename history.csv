@@ -688,3 +688,7 @@ timestamp,commit,pr,subject,suite,module,lines_covered,lines_total,line_pct,bran
 2026-12-12T16:21:22Z,3c58eaa,1120,fix(clustering): guard cluster renderer callbacks during map teardown,instrumentation,maps-compose-utils,510,1035,49.28,240,659,36.42,3774,7811,48.32
 2026-12-12T16:21:22Z,3c58eaa,1120,fix(clustering): guard cluster renderer callbacks during map teardown,instrumentation,maps-compose-widgets,156,198,78.79,48,97,49.48,984,1229,80.07
 2026-12-12T16:21:22Z,3c58eaa,1120,fix(clustering): guard cluster renderer callbacks during map teardown,instrumentation,TOTAL,2977,6036,49.32,1014,2797,36.25,22040,48385,45.55
+2026-12-14T17:26:11Z,a8e4c0d,1116,fix: avoid calling stopAnimation() when Maps SDK ends animate(),unit,maps-compose,1014,2123,47.76,337,1964,17.16,10104,26779,37.73
+2026-12-14T17:26:11Z,a8e4c0d,1116,fix: avoid calling stopAnimation() when Maps SDK ends animate(),unit,maps-compose-utils,614,826,74.33,259,618,41.91,6171,9088,67.9
+2026-12-14T17:26:11Z,a8e4c0d,1116,fix: avoid calling stopAnimation() when Maps SDK ends animate(),unit,maps-compose-widgets,112,155,72.26,34,84,40.48,1346,1651,81.53
+2026-12-14T17:26:11Z,a8e4c0d,1116,fix: avoid calling stopAnimation() when Maps SDK ends animate(),unit,TOTAL,1740,3104,56.06,630,2666,23.63,17621,37518,46.97
