@@ -38,15 +38,15 @@ Measured at `a8e4c0d` (#1116), recorded 2026-12-14T17:26:11Z.
 
 Emulator tests run by `./gradlew createDebugCoverageReport`. `maps-app` is the demo app rather than a published library, but it is where most of the test suite lives. The library rows come from `:maps-app:createLibraryCoverageReports`, which reports each library module from the coverage data of every emulator test run, so they include the library code exercised through `maps-app`.
 
-Measured at `3c58eaa` (#1120), recorded 2026-12-12T16:21:22Z.
+Measured at `a8e4c0d` (#1116), recorded 2026-12-14T17:26:15Z.
 
 | Module | Lines | Line % | | Branches | Branch % |
 | --- | ---: | ---: | --- | ---: | ---: |
-| `maps-app` | 648/2,516 | 25.76% | `█████░░░░░░░░░░░░░░░` | 106/555 | 19.10% |
-| `maps-compose` | 1,663/2,287 | 72.72% | `███████████████░░░░░` | 620/1,486 | 41.72% |
+| `maps-app` | 647/2,516 | 25.72% | `█████░░░░░░░░░░░░░░░` | 104/555 | 18.74% |
+| `maps-compose` | 1,675/2,307 | 72.61% | `███████████████░░░░░` | 621/1,500 | 41.40% |
 | `maps-compose-utils` | 510/1,035 | 49.28% | `██████████░░░░░░░░░░` | 240/659 | 36.42% |
 | `maps-compose-widgets` | 156/198 | 78.79% | `████████████████░░░░` | 48/97 | 49.48% |
-| **TOTAL** | 2,977/6,036 | 49.32% | `██████████░░░░░░░░░░` | 1,014/2,797 | 36.25% |
+| **TOTAL** | 2,988/6,056 | 49.34% | `██████████░░░░░░░░░░` | 1,013/2,811 | 36.04% |
 
 ## Trend (last 30 commits)
 
@@ -54,7 +54,7 @@ Total line coverage per suite, newest first.
 
 | Date | Commit | PR | Unit % | Change | Instr. % | Change | Subject |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
-| 2026-12-14 | `a8e4c0d` | #1116 | 56.06% | +0.36 | n/a | n/a | fix: avoid calling stopAnimation() when Maps SDK ends animate() |
+| 2026-12-14 | `a8e4c0d` | #1116 | 56.06% | +0.36 | 49.34% | +0.02 | fix: avoid calling stopAnimation() when Maps SDK ends animate() |
 | 2026-12-12 | `3c58eaa` | #1120 | 55.70% | +0.13 | 49.32% | -0.19 | fix(clustering): guard cluster renderer callbacks during map teardown |
 | 2026-12-11 | `09a4303` | #1121 | 55.57% | +0.04 | 49.51% | -0.16 | fix(clustering): lazily create Compose cluster views instead of eagerly in onClustersChanged |
 | 2026-12-11 | `43b81f1` | #1119 | 55.53% | +0.05 | 49.67% | n/a | fix(maps-compose): resubscribe MapView lifecycle observer when LocalLifecycleOwner changes |

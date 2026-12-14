@@ -692,3 +692,8 @@ timestamp,commit,pr,subject,suite,module,lines_covered,lines_total,line_pct,bran
 2026-12-14T17:26:11Z,a8e4c0d,1116,fix: avoid calling stopAnimation() when Maps SDK ends animate(),unit,maps-compose-utils,614,826,74.33,259,618,41.91,6171,9088,67.9
 2026-12-14T17:26:11Z,a8e4c0d,1116,fix: avoid calling stopAnimation() when Maps SDK ends animate(),unit,maps-compose-widgets,112,155,72.26,34,84,40.48,1346,1651,81.53
 2026-12-14T17:26:11Z,a8e4c0d,1116,fix: avoid calling stopAnimation() when Maps SDK ends animate(),unit,TOTAL,1740,3104,56.06,630,2666,23.63,17621,37518,46.97
+2026-12-14T17:26:15Z,a8e4c0d,1116,fix: avoid calling stopAnimation() when Maps SDK ends animate(),instrumentation,maps-app,647,2516,25.72,104,555,18.74,6052,22067,27.43
+2026-12-14T17:26:15Z,a8e4c0d,1116,fix: avoid calling stopAnimation() when Maps SDK ends animate(),instrumentation,maps-compose,1675,2307,72.61,621,1500,41.4,11277,17386,64.86
+2026-12-14T17:26:15Z,a8e4c0d,1116,fix: avoid calling stopAnimation() when Maps SDK ends animate(),instrumentation,maps-compose-utils,510,1035,49.28,240,659,36.42,3774,7811,48.32
+2026-12-14T17:26:15Z,a8e4c0d,1116,fix: avoid calling stopAnimation() when Maps SDK ends animate(),instrumentation,maps-compose-widgets,156,198,78.79,48,97,49.48,984,1229,80.07
+2026-12-14T17:26:15Z,a8e4c0d,1116,fix: avoid calling stopAnimation() when Maps SDK ends animate(),instrumentation,TOTAL,2988,6056,49.34,1013,2811,36.04,22087,48493,45.55
