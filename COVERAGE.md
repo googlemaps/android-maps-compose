@@ -25,7 +25,7 @@ require combining the raw execution data rather than the XML reports.
 
 JVM tests run by `./gradlew koverXmlReportDebug`, covering the three published library modules.
 
-Measured at `fbc90a8` (#1102), recorded 2026-12-14T19:48:03Z.
+Measured at `737e3f6` (#1103), recorded 2026-12-15T01:28:59Z.
 
 | Module | Lines | Line % | | Branches | Branch % |
 | --- | ---: | ---: | --- | ---: | ---: |
@@ -54,6 +54,7 @@ Total line coverage per suite, newest first.
 
 | Date | Commit | PR | Unit % | Change | Instr. % | Change | Subject |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| 2026-12-15 | `737e3f6` | #1103 | 56.09% | 0.00 | n/a | n/a | ci: block unauthorized JDK and Gradle toolchain changes in agent-leftovers check |
 | 2026-12-14 | `fbc90a8` | #1102 | 56.09% | +0.03 | 49.27% | -0.07 | test(widgets): add adversarial and map-bound Robolectric tests for ScaleBar |
 | 2026-12-14 | `a8e4c0d` | #1116 | 56.06% | +0.36 | 49.34% | +0.02 | fix: avoid calling stopAnimation() when Maps SDK ends animate() |
 | 2026-12-12 | `3c58eaa` | #1120 | 55.70% | +0.13 | 49.32% | -0.19 | fix(clustering): guard cluster renderer callbacks during map teardown |
@@ -83,4 +84,3 @@ Total line coverage per suite, newest first.
 | 2026-11-24 | `f88706f` | #1092 | 17.38% | 0.00 | n/a | n/a | chore: add maintainer as code owner of .github |
 | 2026-11-23 | `5076c5a` | #1089 | 17.38% | 0.00 | 48.91% | -0.10 | ci: update the Baseline Profiles pull request without needing read:org |
 | 2026-11-23 | `bb6cbe5` | #1091 | 17.38% | 0.00 | 49.01% | +0.03 | chore(deps): bump peter-evans/create-pull-request |
-| 2026-11-23 | `d295c77` | #1086 | 17.38% | 0.00 | 48.98% | +18.97 | chore(deps): bump the gradle-minor-and-patch group across 1 directory with 9 updates |
