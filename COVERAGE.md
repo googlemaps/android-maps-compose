@@ -38,15 +38,15 @@ Measured at `737e3f6` (#1103), recorded 2026-12-15T01:28:59Z.
 
 Emulator tests run by `./gradlew createDebugCoverageReport`. `maps-app` is the demo app rather than a published library, but it is where most of the test suite lives. The library rows come from `:maps-app:createLibraryCoverageReports`, which reports each library module from the coverage data of every emulator test run, so they include the library code exercised through `maps-app`.
 
-Measured at `fbc90a8` (#1102), recorded 2026-12-14T19:48:08Z.
+Measured at `737e3f6` (#1103), recorded 2026-12-15T01:29:04Z.
 
 | Module | Lines | Line % | | Branches | Branch % |
 | --- | ---: | ---: | --- | ---: | ---: |
 | `maps-app` | 642/2,516 | 25.52% | `█████░░░░░░░░░░░░░░░` | 105/555 | 18.92% |
-| `maps-compose` | 1,676/2,307 | 72.65% | `███████████████░░░░░` | 624/1,500 | 41.60% |
+| `maps-compose` | 1,676/2,307 | 72.65% | `███████████████░░░░░` | 623/1,500 | 41.53% |
 | `maps-compose-utils` | 510/1,035 | 49.28% | `██████████░░░░░░░░░░` | 240/659 | 36.42% |
 | `maps-compose-widgets` | 156/198 | 78.79% | `████████████████░░░░` | 48/97 | 49.48% |
-| **TOTAL** | 2,984/6,056 | 49.27% | `██████████░░░░░░░░░░` | 1,017/2,811 | 36.18% |
+| **TOTAL** | 2,984/6,056 | 49.27% | `██████████░░░░░░░░░░` | 1,016/2,811 | 36.14% |
 
 ## Trend (last 30 commits)
 
@@ -54,7 +54,7 @@ Total line coverage per suite, newest first.
 
 | Date | Commit | PR | Unit % | Change | Instr. % | Change | Subject |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
-| 2026-12-15 | `737e3f6` | #1103 | 56.09% | 0.00 | n/a | n/a | ci: block unauthorized JDK and Gradle toolchain changes in agent-leftovers check |
+| 2026-12-15 | `737e3f6` | #1103 | 56.09% | 0.00 | 49.27% | 0.00 | ci: block unauthorized JDK and Gradle toolchain changes in agent-leftovers check |
 | 2026-12-14 | `fbc90a8` | #1102 | 56.09% | +0.03 | 49.27% | -0.07 | test(widgets): add adversarial and map-bound Robolectric tests for ScaleBar |
 | 2026-12-14 | `a8e4c0d` | #1116 | 56.06% | +0.36 | 49.34% | +0.02 | fix: avoid calling stopAnimation() when Maps SDK ends animate() |
 | 2026-12-12 | `3c58eaa` | #1120 | 55.70% | +0.13 | 49.32% | -0.19 | fix(clustering): guard cluster renderer callbacks during map teardown |
