@@ -38,6 +38,9 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Run agent-leftovers unit tests
+        run: python3 -m unittest discover .github/scripts
+
       - name: Check for agent leftovers
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
