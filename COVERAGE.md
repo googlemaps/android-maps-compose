@@ -38,15 +38,15 @@ Measured at `f318523` (#1048), recorded 2026-12-16T21:31:31Z.
 
 Emulator tests run by `./gradlew createDebugCoverageReport`. `maps-app` is the demo app rather than a published library, but it is where most of the test suite lives. The library rows come from `:maps-app:createLibraryCoverageReports`, which reports each library module from the coverage data of every emulator test run, so they include the library code exercised through `maps-app`.
 
-Measured at `737e3f6` (#1103), recorded 2026-12-15T01:29:04Z.
+Measured at `f318523` (#1048), recorded 2026-12-16T21:31:36Z.
 
 | Module | Lines | Line % | | Branches | Branch % |
 | --- | ---: | ---: | --- | ---: | ---: |
-| `maps-app` | 642/2,516 | 25.52% | `█████░░░░░░░░░░░░░░░` | 105/555 | 18.92% |
-| `maps-compose` | 1,676/2,307 | 72.65% | `███████████████░░░░░` | 623/1,500 | 41.53% |
-| `maps-compose-utils` | 510/1,035 | 49.28% | `██████████░░░░░░░░░░` | 240/659 | 36.42% |
+| `maps-app` | 646/2,516 | 25.68% | `█████░░░░░░░░░░░░░░░` | 103/555 | 18.56% |
+| `maps-compose` | 1,675/2,307 | 72.61% | `███████████████░░░░░` | 621/1,500 | 41.40% |
+| `maps-compose-utils` | 510/1,283 | 39.75% | `████████░░░░░░░░░░░░` | 240/894 | 26.85% |
 | `maps-compose-widgets` | 156/198 | 78.79% | `████████████████░░░░` | 48/97 | 49.48% |
-| **TOTAL** | 2,984/6,056 | 49.27% | `██████████░░░░░░░░░░` | 1,016/2,811 | 36.14% |
+| **TOTAL** | 2,987/6,304 | 47.38% | `█████████░░░░░░░░░░░` | 1,012/3,046 | 33.22% |
 
 ## Trend (last 30 commits)
 
@@ -54,7 +54,7 @@ Total line coverage per suite, newest first.
 
 | Date | Commit | PR | Unit % | Change | Instr. % | Change | Subject |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
-| 2026-12-16 | `f318523` | #1048 | 54.65% | -1.44 | n/a | n/a | feat(utils): add HeatmapTileOverlay, DataSceneOverlay, DataLayerOverlay, and rememberDataLayer |
+| 2026-12-16 | `f318523` | #1048 | 54.65% | -1.44 | 47.38% | -1.89 | feat(utils): add HeatmapTileOverlay, DataSceneOverlay, DataLayerOverlay, and rememberDataLayer |
 | 2026-12-15 | `737e3f6` | #1103 | 56.09% | 0.00 | 49.27% | 0.00 | ci: block unauthorized JDK and Gradle toolchain changes in agent-leftovers check |
 | 2026-12-14 | `fbc90a8` | #1102 | 56.09% | +0.03 | 49.27% | -0.07 | test(widgets): add adversarial and map-bound Robolectric tests for ScaleBar |
 | 2026-12-14 | `a8e4c0d` | #1116 | 56.06% | +0.36 | 49.34% | +0.02 | fix: avoid calling stopAnimation() when Maps SDK ends animate() |

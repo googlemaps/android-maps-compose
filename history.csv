@@ -719,3 +719,8 @@ timestamp,commit,pr,subject,suite,module,lines_covered,lines_total,line_pct,bran
 2026-12-16T21:31:31Z,f318523,1048,"feat(utils): add HeatmapTileOverlay, DataSceneOverlay, DataLayerOverlay, and rememberDataLayer",unit,maps-compose-utils,700,1065,65.73,313,850,36.82,6668,12023,55.46
 2026-12-16T21:31:31Z,f318523,1048,"feat(utils): add HeatmapTileOverlay, DataSceneOverlay, DataLayerOverlay, and rememberDataLayer",unit,maps-compose-widgets,113,155,72.9,48,84,57.14,1368,1651,82.86
 2026-12-16T21:31:31Z,f318523,1048,"feat(utils): add HeatmapTileOverlay, DataSceneOverlay, DataLayerOverlay, and rememberDataLayer",unit,TOTAL,1827,3343,54.65,698,2898,24.09,18140,40453,44.84
+2026-12-16T21:31:36Z,f318523,1048,"feat(utils): add HeatmapTileOverlay, DataSceneOverlay, DataLayerOverlay, and rememberDataLayer",instrumentation,maps-app,646,2516,25.68,103,555,18.56,6048,22067,27.41
+2026-12-16T21:31:36Z,f318523,1048,"feat(utils): add HeatmapTileOverlay, DataSceneOverlay, DataLayerOverlay, and rememberDataLayer",instrumentation,maps-compose,1675,2307,72.61,621,1500,41.4,11287,17386,64.92
+2026-12-16T21:31:36Z,f318523,1048,"feat(utils): add HeatmapTileOverlay, DataSceneOverlay, DataLayerOverlay, and rememberDataLayer",instrumentation,maps-compose-utils,510,1283,39.75,240,894,26.85,3774,9766,38.64
+2026-12-16T21:31:36Z,f318523,1048,"feat(utils): add HeatmapTileOverlay, DataSceneOverlay, DataLayerOverlay, and rememberDataLayer",instrumentation,maps-compose-widgets,156,198,78.79,48,97,49.48,984,1229,80.07
+2026-12-16T21:31:36Z,f318523,1048,"feat(utils): add HeatmapTileOverlay, DataSceneOverlay, DataLayerOverlay, and rememberDataLayer",instrumentation,TOTAL,2987,6304,47.38,1012,3046,33.22,22093,50448,43.79
