@@ -16,21 +16,27 @@
 
 package com.google.maps.android.compose.demo
 
+import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.displayCutoutPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -41,6 +47,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import com.google.android.gms.maps.GoogleMapOptions
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
@@ -50,7 +59,10 @@ import com.google.maps.android.compose.data.DataLayerOverlay
 import com.google.maps.android.compose.data.rememberDataLayer
 import com.google.maps.android.compose.demo.theme.MapsComposeSampleTheme
 import com.google.maps.android.compose.rememberCameraPositionState
+import com.google.maps.android.data.renderer.model.DataLayer
 import com.google.maps.android.data.renderer.model.Feature
+import com.google.maps.android.data.renderer.model.PointGeometry
+import com.google.maps.android.data.renderer.model.PointStyle
 import java.io.ByteArrayInputStream
 
 /**
@@ -61,6 +73,17 @@ class DataLayerOverlayActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            window.attributes = window.attributes.apply {
+                layoutInDisplayCutoutMode =
+                    WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            }
+        }
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            hide(WindowInsetsCompat.Type.systemBars())
+            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        }
         setContent {
             MapsComposeSampleTheme {
                 DataLayerOverlayScreen()
@@ -69,10 +92,10 @@ class DataLayerOverlayActivity : ComponentActivity() {
     }
 }
 
-private enum class SampleDataSource(val label: String) {
-    GEOJSON_ASSET("GeoJSON (Asset)"),
-    KML_RAW("KML (Raw Res)"),
-    GPX_STREAM("GPX (Stream)"),
+private enum class SampleDataSource(val label: String, val sourceDescription: String, val defaultPointColor: Int) {
+    GEOJSON_ASSET("GeoJSON", "Asset", Color.rgb(57, 73, 171)),
+    KML_RAW("KML", "Raw Res", Color.rgb(26, 115, 232)),
+    GPX_STREAM("GPX", "Stream", Color.rgb(0, 137, 123)),
 }
 
 @OptIn(MapsComposeExperimentalApi::class)
@@ -88,7 +111,7 @@ private fun DataLayerOverlayScreen() {
     var selectedFeature by remember { mutableStateOf<Feature?>(null) }
     var loadError by remember { mutableStateOf<String?>(null) }
 
-    val activeLayer = when (selectedSource) {
+    val rawLayer = when (selectedSource) {
         SampleDataSource.GEOJSON_ASSET -> rememberDataLayer(
             assetName = "sample_bay_area.geojson",
             onError = { loadError = it.message },
@@ -107,6 +130,12 @@ private fun DataLayerOverlayScreen() {
         ) {
             ByteArrayInputStream(SAMPLE_GPX.toByteArray())
         }
+    }
+
+    // Apply a default PointStyle to unstyled point features so toggling Advanced Markers visibly
+    // contrasts classic hue-tinted MarkerOptions pins with styled PinConfig Advanced Markers.
+    val activeLayer = remember(rawLayer, selectedSource) {
+        rawLayer?.withDefaultPointStyle(PointStyle(color = selectedSource.defaultPointColor))
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -128,45 +157,67 @@ private fun DataLayerOverlayScreen() {
             }
         }
 
-        Column(
+        Card(
             modifier = Modifier
                 .align(Alignment.TopCenter)
-                .safeDrawingPadding()
+                .displayCutoutPadding()
                 .padding(12.dp)
                 .fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
+            ),
         ) {
-            Card(
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
-                ),
+            Column(
+                modifier = Modifier.padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Column(
-                    modifier = Modifier.padding(10.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                SingleChoiceSegmentedButtonRow(
+                    modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        SampleDataSource.entries.forEach { source ->
-                            FilterChip(
-                                selected = selectedSource == source,
-                                onClick = {
-                                    selectedSource = source
-                                    selectedFeature = null
-                                    loadError = null
-                                },
-                                label = { Text(source.label) },
-                            )
-                        }
+                    SampleDataSource.entries.forEachIndexed { index, source ->
+                        SegmentedButton(
+                            shape = SegmentedButtonDefaults.itemShape(
+                                index = index,
+                                count = SampleDataSource.entries.size,
+                            ),
+                            selected = selectedSource == source,
+                            onClick = {
+                                selectedSource = source
+                                selectedFeature = null
+                                loadError = null
+                            },
+                            label = {
+                                Text(
+                                    text = source.label,
+                                    maxLines = 1,
+                                )
+                            },
+                        )
                     }
-                    FilterChip(
-                        selected = useAdvancedMarkers,
-                        onClick = { useAdvancedMarkers = !useAdvancedMarkers },
-                        label = {
-                            Text(if (useAdvancedMarkers) "Advanced Markers: ON" else "Advanced Markers: OFF")
-                        },
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = "Loaded via: ${selectedSource.sourceDescription}",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = "Advanced Markers",
+                            style = MaterialTheme.typography.labelMedium,
+                        )
+                        Switch(
+                            checked = useAdvancedMarkers,
+                            onCheckedChange = { useAdvancedMarkers = it },
+                        )
+                    }
                 }
             }
         }
@@ -174,7 +225,7 @@ private fun DataLayerOverlayScreen() {
         Card(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .safeDrawingPadding()
+                .displayCutoutPadding()
                 .padding(12.dp)
                 .fillMaxWidth(),
             colors = CardDefaults.cardColors(
@@ -238,6 +289,16 @@ private fun DataLayerOverlayScreen() {
         }
     }
 }
+
+private fun DataLayer.withDefaultPointStyle(defaultStyle: PointStyle): DataLayer = copy(
+    features = features.map { feature ->
+        if (feature.geometry is PointGeometry && feature.style == null) {
+            feature.copy(style = defaultStyle)
+        } else {
+            feature
+        }
+    },
+)
 
 private val SAMPLE_GPX = """
     <?xml version="1.0" encoding="UTF-8"?>

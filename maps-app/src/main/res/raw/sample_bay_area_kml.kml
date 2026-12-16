@@ -17,6 +17,11 @@
         <color>664caf50</color>
       </PolyStyle>
     </Style>
+    <Style id="landmarkPinStyle">
+      <IconStyle>
+        <color>ffe8731a</color>
+      </IconStyle>
+    </Style>
     <Placemark>
       <name>Presidio of San Francisco</name>
       <description>Former military post transformed into a national park site.</description>
@@ -51,6 +56,7 @@
     <Placemark>
       <name>Palace of Fine Arts</name>
       <description>Monumental rotunda built for the 1915 Panama-Pacific Exposition.</description>
+      <styleUrl>#landmarkPinStyle</styleUrl>
       <Point>
         <coordinates>-122.4484,37.8029,0</coordinates>
       </Point>
@@ -58,6 +64,7 @@
     <Placemark>
       <name>Alcatraz Island</name>
       <description>Historic lighthouse and former federal penitentiary in San Francisco Bay.</description>
+      <styleUrl>#landmarkPinStyle</styleUrl>
       <Point>
         <coordinates>-122.4230,37.8270,0</coordinates>
       </Point>

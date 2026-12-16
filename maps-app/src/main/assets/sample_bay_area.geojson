@@ -6,7 +6,11 @@
       "properties": {
         "title": "Golden Gate Park",
         "description": "Iconic 1,017-acre urban park stretching from the Haight to Ocean Beach.",
-        "category": "Park"
+        "category": "Park",
+        "stroke": "#2E7D32",
+        "stroke-width": "4",
+        "fill": "#4CAF50",
+        "fill-opacity": "0.35"
       },
       "geometry": {
         "type": "Polygon",
@@ -26,7 +30,9 @@
       "properties": {
         "title": "Embarcadero Waterfront Path",
         "description": "Scenic bayfront corridor linking Oracle Park to Fisherman's Wharf.",
-        "category": "Route"
+        "category": "Route",
+        "stroke": "#1A73E8",
+        "stroke-width": "8"
       },
       "geometry": {
         "type": "LineString",
