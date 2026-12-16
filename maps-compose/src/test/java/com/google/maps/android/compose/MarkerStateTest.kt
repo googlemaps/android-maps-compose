@@ -16,17 +16,31 @@
 
 package com.google.maps.android.compose
 
+import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.CompositionContext
 import androidx.compose.runtime.Recomposer
 import androidx.compose.runtime.saveable.SaverScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.junit4.AndroidComposeTestRule
+import androidx.compose.ui.test.junit4.StateRestorationTester
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.unit.dp
+import androidx.test.ext.junit.rules.ActivityScenarioRule
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.MarkerOptions
 import com.google.common.truth.Truth.assertThat
 import com.google.maps.android.robolectric.MapsRobolectricTestRunner
+import com.google.maps.android.robolectric.clickMarker
 import com.google.maps.android.robolectric.createTestMapView
 import com.google.maps.android.robolectric.getMapBlocking
+import com.google.maps.android.robolectric.markers
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
@@ -34,7 +48,12 @@ import kotlin.coroutines.EmptyCoroutineContext
 
 @RunWith(MapsRobolectricTestRunner::class)
 @Config(sdk = [34])
+@OptIn(MapsComposeExperimentalApi::class)
 internal class MarkerStateTest {
+
+    @get:Rule
+    internal val composeTestRule: AndroidComposeTestRule<ActivityScenarioRule<ComponentActivity>, ComponentActivity> =
+        createAndroidComposeRule<ComponentActivity>()
 
     private lateinit var googleMap: GoogleMap
     private lateinit var applier: MapApplier
@@ -221,5 +240,106 @@ internal class MarkerStateTest {
 
         assertThat(restoredSydneyNode.marker.isInfoWindowShown).isFalse()
         assertThat(restoredPerthNode.marker.isInfoWindowShown).isTrue()
+    }
+
+    @Test
+    internal fun stateRestoration_preservesDefaultMarkerInfoWindowAcrossConfigChange() {
+        val restorationTester = StateRestorationTester(composeTestRule)
+        var currentMap: GoogleMap? = null
+
+        restorationTester.setContent {
+            val markerState = rememberSaveable(saver = MarkerState.Saver) {
+                MarkerState(sydney)
+            }
+            GoogleMap(modifier = Modifier.fillMaxSize()) {
+                MapEffect(Unit) { map ->
+                    currentMap = map
+                }
+                Marker(
+                    state = markerState,
+                    title = "Sydney",
+                )
+            }
+        }
+        composeTestRule.waitForIdle()
+
+        val mapBefore = checkNotNull(currentMap)
+        mapBefore.clickMarker("Sydney")
+        assertThat(mapBefore.markers.single().isInfoWindowShown).isTrue()
+
+        restorationTester.emulateSavedInstanceStateRestore()
+        composeTestRule.waitForIdle()
+
+        val mapAfter = checkNotNull(currentMap)
+        assertThat(mapAfter).isNotSameInstanceAs(mapBefore)
+        assertThat(mapAfter.markers.single().isInfoWindowShown).isTrue()
+    }
+
+    @Test
+    internal fun stateRestoration_preservesCustomMarkerInfoWindowContentAcrossConfigChange() {
+        val restorationTester = StateRestorationTester(composeTestRule)
+        var currentMap: GoogleMap? = null
+
+        restorationTester.setContent {
+            val markerState = rememberSaveable(saver = MarkerState.Saver) {
+                MarkerState(sydney)
+            }
+            GoogleMap(modifier = Modifier.fillMaxSize()) {
+                MapEffect(Unit) { map ->
+                    currentMap = map
+                }
+                MarkerInfoWindowContent(
+                    state = markerState,
+                    title = "Sydney Custom",
+                ) {
+                    Box(modifier = Modifier.size(40.dp))
+                }
+            }
+        }
+        composeTestRule.waitForIdle()
+
+        val mapBefore = checkNotNull(currentMap)
+        mapBefore.clickMarker("Sydney Custom")
+        assertThat(mapBefore.markers.single().isInfoWindowShown).isTrue()
+
+        restorationTester.emulateSavedInstanceStateRestore()
+        composeTestRule.waitForIdle()
+
+        val mapAfter = checkNotNull(currentMap)
+        assertThat(mapAfter).isNotSameInstanceAs(mapBefore)
+        assertThat(mapAfter.markers.single().isInfoWindowShown).isTrue()
+    }
+
+    @Test
+    internal fun stateRestoration_markerStateInsideGoogleMap_preservesInfoWindow() {
+        val restorationTester = StateRestorationTester(composeTestRule)
+        var currentMap: GoogleMap? = null
+
+        restorationTester.setContent {
+            GoogleMap(modifier = Modifier.fillMaxSize()) {
+                MapEffect(Unit) { map ->
+                    currentMap = map
+                }
+                val markerState = rememberSaveable(saver = MarkerState.Saver) {
+                    MarkerState(sydney)
+                }
+                Marker(
+                    state = markerState,
+                    title = "Sydney Inside",
+                )
+            }
+        }
+        composeTestRule.waitForIdle()
+
+        val mapBefore = checkNotNull(currentMap)
+        mapBefore.clickMarker("Sydney Inside")
+        assertThat(mapBefore.markers.single().isInfoWindowShown).isTrue()
+
+        restorationTester.emulateSavedInstanceStateRestore()
+        composeTestRule.waitForIdle()
+
+        val mapAfter = checkNotNull(currentMap)
+        assertThat(mapAfter).isNotSameInstanceAs(mapBefore)
+        assertThat(mapAfter.markers.single().isInfoWindowShown).isTrue()
     }
 }
