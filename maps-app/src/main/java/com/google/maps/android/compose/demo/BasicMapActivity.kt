@@ -35,8 +35,10 @@ import androidx.compose.foundation.layout.displayCutoutPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentSize
@@ -77,9 +79,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.WindowInsetsControllerCompat
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.MapsInitializer
 import com.google.android.gms.maps.model.BitmapDescriptorFactory
@@ -135,10 +134,6 @@ class BasicMapActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         MapsInitializer.initialize(applicationContext, MapsInitializer.Renderer.LATEST, null)
         enableEdgeToEdge()
-        WindowCompat.getInsetsController(window, window.decorView).apply {
-            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-            hide(WindowInsetsCompat.Type.systemBars())
-        }
         setContent {
             MapsComposeSampleTheme {
                 var isMapLoaded by remember { mutableStateOf(false) }
@@ -355,8 +350,9 @@ fun GoogleMapView(
         Column(
             modifier = Modifier
                 .align(Alignment.TopEnd)
+                .statusBarsPadding()
                 .displayCutoutPadding()
-                .padding(top = 16.dp, end = 16.dp),
+                .padding(top = 12.dp, end = 16.dp),
             horizontalAlignment = Alignment.End,
         ) {
             FilledTonalIconButton(
@@ -431,6 +427,7 @@ fun GoogleMapView(
                 cameraPositionState = cameraPositionState,
                 markerState = singaporeState,
                 expanded = statusExpanded,
+                modifier = Modifier.navigationBarsPadding(),
             )
         }
     }
@@ -592,12 +589,13 @@ private fun MapStatusSheetContent(
     cameraPositionState: CameraPositionState,
     markerState: MarkerState,
     expanded: Boolean,
+    modifier: Modifier = Modifier,
 ) {
     val camPos = cameraPositionState.position
     val markerPos = markerState.position
 
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
