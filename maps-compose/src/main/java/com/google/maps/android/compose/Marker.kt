@@ -26,6 +26,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCompositionContext
 import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.StateFactoryMarker
@@ -76,7 +77,8 @@ public enum class DragState {
 /**
  * A state object that can be hoisted to control and observe the marker state.
  *
- * This cannot be used to preserve marker info window visibility across configuration changes.
+ * When saved and restored via [MarkerState.Saver] (for example with [rememberSaveable]),
+ * both [position] and info window visibility are preserved across configuration changes.
  *
  * @param position the initial marker position
  */
@@ -115,6 +117,11 @@ public class MarkerState private constructor(position: LatLng) {
     public var dragState: DragState by mutableStateOf(DragState.END)
         internal set
 
+    // Tracks a deferred request to show the info window before the underlying Marker is attached
+    // (for example after restoring state across a configuration change or calling showInfoWindow()
+    // before the map finishes loading).
+    private var pendingShowInfoWindow: Boolean = false
+
     // The marker associated with this MarkerState.
     private val markerState: MutableState<Marker?> = mutableStateOf(null)
     internal var marker: Marker?
@@ -125,10 +132,17 @@ public class MarkerState private constructor(position: LatLng) {
                 error("MarkerState may only be associated with one Marker at a time.")
             }
             markerState.value = value
+            if (value != null && pendingShowInfoWindow) {
+                pendingShowInfoWindow = false
+                value.showInfoWindow()
+            }
         }
 
     /**
      * Shows the info window for the underlying marker.
+     *
+     * If the underlying marker is not yet attached, the request is deferred and applied as soon
+     * as the marker attaches to the map.
      *
      * Not backed by Compose state to accommodate
      * [com.google.android.gms.maps.GoogleMap] special semantics:
@@ -138,7 +152,13 @@ public class MarkerState private constructor(position: LatLng) {
      * unexpected behavior from cancelled compositions.
      */
     public fun showInfoWindow() {
-        marker?.showInfoWindow()
+        val currentMarker = marker
+        if (currentMarker != null) {
+            pendingShowInfoWindow = false
+            currentMarker.showInfoWindow()
+        } else {
+            pendingShowInfoWindow = true
+        }
     }
 
     /**
@@ -152,6 +172,7 @@ public class MarkerState private constructor(position: LatLng) {
      * unexpected behavior from cancelled compositions.
      */
     public fun hideInfoWindow() {
+        pendingShowInfoWindow = false
         marker?.hideInfoWindow()
     }
 
@@ -165,25 +186,32 @@ public class MarkerState private constructor(position: LatLng) {
         public operator fun invoke(position: LatLng = LatLng(0.0, 0.0)): MarkerState = MarkerState(position)
 
         /**
-         * The default saver implementation for [MarkerState]
+         * The default saver implementation for [MarkerState].
          *
-         * This cannot be used to preserve marker info window visibility across
-         * configuration changes.
+         * Preserves both [position] and marker info window visibility across configuration
+         * changes.
          */
-        public val Saver: Saver<MarkerState, LatLng> = Saver(
-            save = { it.position },
-            restore = { MarkerState(it) },
+        public val Saver: Saver<MarkerState, Any> = listSaver(
+            save = {
+                listOf(
+                    it.position,
+                    it.marker?.isInfoWindowShown ?: it.pendingShowInfoWindow,
+                )
+            },
+            restore = { saved ->
+                MarkerState(saved[0] as LatLng).apply {
+                    pendingShowInfoWindow = saved[1] as Boolean
+                }
+            },
         )
     }
 }
 
 /**
- * Uses [rememberSaveable] to retain [MarkerState.position] across configuration changes,
- * for simple use cases.
+ * Uses [rememberSaveable] to retain [MarkerState.position] and info window visibility across
+ * configuration changes, for simple use cases.
  *
  * Other use cases may be better served syncing [MarkerState.position] with a data model.
- *
- * This cannot be used to preserve info window visibility across configuration changes.
  *
  * This function does not automatically update the MarkerState when the input parameters change.
  * If you need this implementation, use 'rememberUpdatedMarkerState'.
@@ -208,7 +236,8 @@ public fun rememberMarkerState(key: String? = null, position: LatLng = LatLng(0.
  * This function updates the state value according to the update of the input parameter,
  * like 'rememberUpdatedState'.
  *
- * This cannot be used to preserve state across configuration changes.
+ * This cannot be used to preserve state across configuration changes. To preserve position and
+ * info window visibility across configuration changes, use `rememberSaveable(saver = MarkerState.Saver)`.
  */
 @Composable
 public fun rememberUpdatedMarkerState(position: LatLng = LatLng(0.0, 0.0)): MarkerState = remember {

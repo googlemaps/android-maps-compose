@@ -1,0 +1,225 @@
+/*
+ * Copyright 2026 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.google.maps.android.compose
+
+import androidx.compose.runtime.CompositionContext
+import androidx.compose.runtime.Recomposer
+import androidx.compose.runtime.saveable.SaverScope
+import com.google.android.gms.maps.GoogleMap
+import com.google.android.gms.maps.model.LatLng
+import com.google.android.gms.maps.model.MarkerOptions
+import com.google.common.truth.Truth.assertThat
+import com.google.maps.android.robolectric.MapsRobolectricTestRunner
+import com.google.maps.android.robolectric.createTestMapView
+import com.google.maps.android.robolectric.getMapBlocking
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import kotlin.coroutines.EmptyCoroutineContext
+
+@RunWith(MapsRobolectricTestRunner::class)
+@Config(sdk = [34])
+internal class MarkerStateTest {
+
+    private lateinit var googleMap: GoogleMap
+    private lateinit var applier: MapApplier
+
+    private val sydney: LatLng = LatLng(-33.852, 151.211)
+    private val perth: LatLng = LatLng(-31.952, 115.857)
+
+    private val allowAllSaverScope = SaverScope { true }
+
+    @Before
+    internal fun setUp() {
+        val (map, mapApplier) = createMapAndApplier()
+        googleMap = map
+        applier = mapApplier
+    }
+
+    private fun createMapAndApplier(): Pair<GoogleMap, MapApplier> {
+        val mapView = createTestMapView()
+        val map = mapView.getMapBlocking()
+        val mapApplier = MapApplier(map, mapView, MapClickListeners(), isLiteMode = false)
+        return map to mapApplier
+    }
+
+    private fun createMarkerNode(
+        map: GoogleMap = googleMap,
+        markerState: MarkerState,
+        title: String = "Test Marker",
+    ): MarkerNode {
+        val marker = checkNotNull(
+            map.addMarker(MarkerOptions().position(markerState.position).title(title)),
+        )
+        val dummyContext: CompositionContext = Recomposer(EmptyCoroutineContext)
+        return MarkerNode(
+            compositionContext = dummyContext,
+            marker = marker,
+            markerState = markerState,
+            onMarkerClick = { false },
+            onInfoWindowClick = {},
+            onInfoWindowClose = {},
+            onInfoWindowLongClick = {},
+            infoWindow = null,
+            infoContent = null,
+        )
+    }
+
+    private fun saveAndRestore(state: MarkerState): MarkerState {
+        val saved = with(MarkerState.Saver) { allowAllSaverScope.save(state) }
+        assertThat(saved).isNotNull()
+        return checkNotNull(MarkerState.Saver.restore(checkNotNull(saved)))
+    }
+
+    @Test
+    internal fun saver_preservesInfoWindowShown_acrossSaveAndRestore() {
+        val originalState = MarkerState(sydney)
+        val originalNode = createMarkerNode(markerState = originalState)
+        applier.insertBottomUp(0, originalNode)
+
+        originalState.showInfoWindow()
+        assertThat(originalNode.marker.isInfoWindowShown).isTrue()
+
+        val restoredState = saveAndRestore(originalState)
+        assertThat(restoredState.position).isEqualTo(sydney)
+
+        val (newMap, newApplier) = createMapAndApplier()
+        val restoredNode = createMarkerNode(map = newMap, markerState = restoredState)
+        newApplier.insertBottomUp(0, restoredNode)
+
+        assertThat(restoredNode.marker.isInfoWindowShown).isTrue()
+    }
+
+    @Test
+    internal fun saver_preservesInfoWindowHidden_acrossSaveAndRestore() {
+        val originalState = MarkerState(sydney)
+        val originalNode = createMarkerNode(markerState = originalState)
+        applier.insertBottomUp(0, originalNode)
+
+        originalState.showInfoWindow()
+        originalState.hideInfoWindow()
+        assertThat(originalNode.marker.isInfoWindowShown).isFalse()
+
+        val restoredState = saveAndRestore(originalState)
+        assertThat(restoredState.position).isEqualTo(sydney)
+
+        val (newMap, newApplier) = createMapAndApplier()
+        val restoredNode = createMarkerNode(map = newMap, markerState = restoredState)
+        newApplier.insertBottomUp(0, restoredNode)
+
+        assertThat(restoredNode.marker.isInfoWindowShown).isFalse()
+    }
+
+    @Test
+    internal fun saver_preservesInfoWindowShown_whenOpenedDirectlyOnMarker() {
+        val originalState = MarkerState(sydney)
+        val originalNode = createMarkerNode(markerState = originalState)
+        applier.insertBottomUp(0, originalNode)
+
+        // Simulates user tapping the marker so the Maps SDK opens its info window directly.
+        originalNode.marker.showInfoWindow()
+        assertThat(originalNode.marker.isInfoWindowShown).isTrue()
+
+        val restoredState = saveAndRestore(originalState)
+
+        val (newMap, newApplier) = createMapAndApplier()
+        val restoredNode = createMarkerNode(map = newMap, markerState = restoredState)
+        newApplier.insertBottomUp(0, restoredNode)
+
+        assertThat(restoredNode.marker.isInfoWindowShown).isTrue()
+    }
+
+    @Test
+    internal fun showInfoWindow_beforeAttach_appliesWhenMarkerAttaches() {
+        val state = MarkerState(sydney)
+        state.showInfoWindow()
+
+        val node = createMarkerNode(markerState = state)
+        applier.insertBottomUp(0, node)
+
+        assertThat(node.marker.isInfoWindowShown).isTrue()
+    }
+
+    @Test
+    internal fun hideInfoWindow_beforeAttach_cancelsPendingShowInfoWindow() {
+        val state = MarkerState(sydney)
+        state.showInfoWindow()
+        state.hideInfoWindow()
+
+        val node = createMarkerNode(markerState = state)
+        applier.insertBottomUp(0, node)
+
+        assertThat(node.marker.isInfoWindowShown).isFalse()
+    }
+
+    @Test
+    internal fun saver_preservesPendingShowInfoWindow_whenSavedBeforeAttach() {
+        val originalState = MarkerState(sydney)
+        originalState.showInfoWindow()
+
+        val restoredState = saveAndRestore(originalState)
+
+        val node = createMarkerNode(markerState = restoredState)
+        applier.insertBottomUp(0, node)
+
+        assertThat(node.marker.isInfoWindowShown).isTrue()
+    }
+
+    @Test
+    internal fun reattachAfterDetach_doesNotReshowConsumedInfoWindow() {
+        val originalState = MarkerState(sydney)
+        originalState.showInfoWindow()
+
+        val firstNode = createMarkerNode(markerState = originalState)
+        applier.insertBottomUp(0, firstNode)
+        assertThat(firstNode.marker.isInfoWindowShown).isTrue()
+
+        applier.remove(0, 1)
+
+        val secondNode = createMarkerNode(markerState = originalState)
+        applier.insertBottomUp(0, secondNode)
+        assertThat(secondNode.marker.isInfoWindowShown).isFalse()
+    }
+
+    @Test
+    internal fun multipleMarkers_onlyShownMarkerRestoresInfoWindow() {
+        val sydneyState = MarkerState(sydney)
+        val perthState = MarkerState(perth)
+        val sydneyNode = createMarkerNode(markerState = sydneyState, title = "Sydney")
+        val perthNode = createMarkerNode(markerState = perthState, title = "Perth")
+        applier.insertBottomUp(0, sydneyNode)
+        applier.insertBottomUp(1, perthNode)
+
+        sydneyState.showInfoWindow()
+        perthState.showInfoWindow()
+        assertThat(sydneyNode.marker.isInfoWindowShown).isFalse()
+        assertThat(perthNode.marker.isInfoWindowShown).isTrue()
+
+        val restoredSydneyState = saveAndRestore(sydneyState)
+        val restoredPerthState = saveAndRestore(perthState)
+
+        val (newMap, newApplier) = createMapAndApplier()
+        val restoredSydneyNode = createMarkerNode(map = newMap, markerState = restoredSydneyState, title = "Sydney")
+        val restoredPerthNode = createMarkerNode(map = newMap, markerState = restoredPerthState, title = "Perth")
+        newApplier.insertBottomUp(0, restoredSydneyNode)
+        newApplier.insertBottomUp(1, restoredPerthNode)
+
+        assertThat(restoredSydneyNode.marker.isInfoWindowShown).isFalse()
+        assertThat(restoredPerthNode.marker.isInfoWindowShown).isTrue()
+    }
+}
