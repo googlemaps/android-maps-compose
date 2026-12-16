@@ -145,7 +145,9 @@ public fun DataLayerOverlay(
  * `.geojson`, `.json`, `.kml`, `.kmz`, and `.gpx`) using [DataLayerLoader].
  *
  * While a new [assetName] is loading, the previously loaded [DataLayer] (if any) is retained to
- * prevent visual flickering until parsing completes.
+ * prevent visual flickering until parsing completes. If loading or parsing the new [assetName]
+ * fails, the returned value resets to `null` and [onError] is invoked so stale data from a
+ * previous source is not shown.
  *
  * @param assetName the path of the asset file in the application's `assets/` directory.
  * @param ioDispatcher the [CoroutineDispatcher] used for reading and parsing the asset file.
@@ -153,8 +155,8 @@ public fun DataLayerOverlay(
  * @param onError an optional callback invoked when loading or parsing fails. Note that
  * [DataLayerLoader.loadAsset] catches internal I/O and parse exceptions and returns `null`, in
  * which case [onError] receives a generic [IllegalStateException] identifying [assetName].
- * @return the loaded [DataLayer], or `null` while loading or if loading failed and no previous
- * layer was loaded.
+ * @return the loaded [DataLayer], or `null` before the first load completes or if the current load
+ * fails.
  */
 @Composable
 @MapsComposeExperimentalApi
@@ -164,19 +166,15 @@ public fun rememberDataLayer(
     onError: ((Throwable) -> Unit)? = null,
 ): DataLayer? {
     val context = LocalContext.current
-    val onErrorState by rememberUpdatedState(onError)
-    var loadedLayer by remember { mutableStateOf<DataLayer?>(null) }
-
-    LaunchedEffect(context, assetName, ioDispatcher) {
-        loadLayerWithErrorCallback(
-            defaultErrorMessage = "Failed to load DataLayer from asset: $assetName",
-            onError = { onErrorState?.invoke(it) },
-        ) {
-            DataLayerLoader(context, ioDispatcher).loadAsset(assetName)
-        }?.let { loadedLayer = it }
+    return rememberDataLayerState(
+        context,
+        assetName,
+        ioDispatcher,
+        defaultErrorMessage = "Failed to load DataLayer from asset: $assetName",
+        onError = onError,
+    ) {
+        DataLayerLoader(context, ioDispatcher).loadAsset(assetName)
     }
-
-    return loadedLayer
 }
 
 /**
@@ -184,7 +182,9 @@ public fun rememberDataLayer(
  * GeoJSON, KML, KMZ, and GPX) using [DataLayerLoader].
  *
  * While a new [rawResourceId] is loading, the previously loaded [DataLayer] (if any) is retained to
- * prevent visual flickering until parsing completes.
+ * prevent visual flickering until parsing completes. If loading or parsing the new [rawResourceId]
+ * fails, the returned value resets to `null` and [onError] is invoked so stale data from a
+ * previous source is not shown.
  *
  * @param rawResourceId the `@RawRes` resource identifier to load.
  * @param fileName an optional file name hint (e.g., `"boroughs.geojson"` or `"campus.kmz"`) used by
@@ -195,8 +195,8 @@ public fun rememberDataLayer(
  * while opening the resource (such as `Resources.NotFoundException`) are forwarded directly; note
  * that [DataLayerLoader.loadInputStream] catches internal parse exceptions and returns `null`, in
  * which case [onError] receives a generic [IllegalStateException] identifying [rawResourceId].
- * @return the loaded [DataLayer], or `null` while loading or if loading failed and no previous
- * layer was loaded.
+ * @return the loaded [DataLayer], or `null` before the first load completes or if the current load
+ * fails.
  */
 @Composable
 @MapsComposeExperimentalApi
@@ -208,20 +208,39 @@ public fun rememberDataLayer(
 ): DataLayer? {
     val context = LocalContext.current
     val resources = LocalResources.current
+    return rememberDataLayerState(
+        context,
+        resources,
+        rawResourceId,
+        fileName,
+        ioDispatcher,
+        defaultErrorMessage = "Failed to load DataLayer from raw resource: $rawResourceId",
+        onError = onError,
+    ) {
+        withContext(ioDispatcher) {
+            resources.openRawResource(rawResourceId).use { stream ->
+                DataLayerLoader(context, ioDispatcher).loadInputStream(stream, fileName)
+            }
+        }
+    }
+}
+
+@Composable
+internal fun rememberDataLayerState(
+    vararg keys: Any?,
+    defaultErrorMessage: String,
+    onError: ((Throwable) -> Unit)?,
+    loaderBlock: suspend () -> DataLayer?,
+): DataLayer? {
     val onErrorState by rememberUpdatedState(onError)
     var loadedLayer by remember { mutableStateOf<DataLayer?>(null) }
 
-    LaunchedEffect(context, resources, rawResourceId, fileName, ioDispatcher) {
-        loadLayerWithErrorCallback(
-            defaultErrorMessage = "Failed to load DataLayer from raw resource: $rawResourceId",
+    LaunchedEffect(keys = keys) {
+        loadedLayer = loadLayerWithErrorCallback(
+            defaultErrorMessage = defaultErrorMessage,
             onError = { onErrorState?.invoke(it) },
-        ) {
-            withContext(ioDispatcher) {
-                resources.openRawResource(rawResourceId).use { stream ->
-                    DataLayerLoader(context, ioDispatcher).loadInputStream(stream, fileName)
-                }
-            }
-        }?.let { loadedLayer = it }
+            loaderBlock = loaderBlock,
+        )
     }
 
     return loadedLayer

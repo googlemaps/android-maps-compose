@@ -36,7 +36,9 @@ import com.google.maps.android.heatmaps.WeightedLatLng
  *
  * If [data] is empty, no tile overlay is rendered until points are provided.
  *
- * @param data the collection of [LatLng] points to display in the heatmap.
+ * @param data the collection of [LatLng] points to display in the heatmap. Pass a new immutable
+ * collection instance (for example, via `toList()`) whenever the points change; in-place mutations
+ * to the same collection instance are not detected.
  * @param state the [TileOverlayState] used to control the tile overlay.
  * @param radius the radius of the Gaussian blur in pixels, between [HeatmapTileProvider.MIN_RADIUS]
  * and [HeatmapTileProvider.MAX_RADIUS].
@@ -90,7 +92,10 @@ public fun HeatmapTileOverlay(
  *
  * If [weightedData] is empty, no tile overlay is rendered until points are provided.
  *
- * @param weightedData the collection of [WeightedLatLng] points to display in the heatmap.
+ * @param weightedData the collection of [WeightedLatLng] points to display in the heatmap. Changes
+ * are detected by reference (`!==`) to avoid scanning large point lists on every recomposition, so
+ * pass a new immutable collection instance (for example, via `toList()`) whenever the points
+ * change; in-place mutations to the same collection instance are not detected.
  * @param state the [TileOverlayState] used to control the tile overlay.
  * @param radius the radius of the Gaussian blur in pixels, between [HeatmapTileProvider.MIN_RADIUS]
  * and [HeatmapTileProvider.MAX_RADIUS].
@@ -217,7 +222,7 @@ internal class HeatmapParams(
             this.gradient = gradient
             changed = true
         }
-        if (this.weightedData != weightedData) {
+        if (this.weightedData !== weightedData) {
             provider.updateData(weightedData)
             this.weightedData = weightedData
             changed = true

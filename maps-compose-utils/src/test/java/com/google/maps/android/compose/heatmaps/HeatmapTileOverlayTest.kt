@@ -165,4 +165,54 @@ public class HeatmapTileOverlayTest {
         verify(exactly = 1) { provider.updateData(updatedPoints) }
         verify(exactly = 1) { state.clearTileCache() }
     }
+
+    @Test
+    public fun testHeatmapParamsApplyUpdatesComparesWeightedDataByReference() {
+        val point = WeightedLatLng(LatLng(37.422, -122.084), 1.0)
+        val mutablePoints = mutableListOf(point)
+        val gradient = HeatmapTileProvider.DEFAULT_GRADIENT
+
+        val provider = mockk<HeatmapTileProvider>(relaxed = true)
+        val state = mockk<TileOverlayState>(relaxed = true)
+        every { state.clearTileCache() } just runs
+
+        val params = HeatmapParams(
+            radius = HeatmapTileProvider.DEFAULT_RADIUS,
+            opacity = HeatmapTileProvider.DEFAULT_OPACITY,
+            maxIntensity = 0.0,
+            gradient = gradient,
+            weightedData = mutablePoints,
+        )
+
+        // Mutating the same collection instance in place is not detected by reference comparison.
+        mutablePoints.add(WeightedLatLng(LatLng(37.425, -122.088), 2.0))
+        val afterInPlaceMutation = params.applyUpdates(
+            provider = provider,
+            state = state,
+            radius = HeatmapTileProvider.DEFAULT_RADIUS,
+            opacity = HeatmapTileProvider.DEFAULT_OPACITY,
+            maxIntensity = 0.0,
+            gradient = gradient,
+            weightedData = mutablePoints,
+        )
+        assertFalse(afterInPlaceMutation)
+        verify(exactly = 0) { provider.updateData(any()) }
+        verify(exactly = 0) { state.clearTileCache() }
+
+        // Passing a new collection instance triggers updateData and clears the tile cache.
+        val snapshot = mutablePoints.toList()
+        val afterNewInstance = params.applyUpdates(
+            provider = provider,
+            state = state,
+            radius = HeatmapTileProvider.DEFAULT_RADIUS,
+            opacity = HeatmapTileProvider.DEFAULT_OPACITY,
+            maxIntensity = 0.0,
+            gradient = gradient,
+            weightedData = snapshot,
+        )
+        assertTrue(afterNewInstance)
+        assertSame(snapshot, params.weightedData)
+        verify(exactly = 1) { provider.updateData(snapshot) }
+        verify(exactly = 1) { state.clearTileCache() }
+    }
 }
