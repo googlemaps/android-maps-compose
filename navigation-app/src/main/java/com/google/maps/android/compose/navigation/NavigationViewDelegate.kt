@@ -26,6 +26,7 @@ import com.google.maps.android.compose.MapsComposeExperimentalApi
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 
+// [START maps_compose_navigation_view_delegate]
 @OptIn(MapsComposeExperimentalApi::class)
 class NavigationViewDelegate(
     override val mapView: NavigationView,
@@ -77,3 +78,4 @@ suspend inline fun NavigationView.awaitMap(): GoogleMap = suspendCancellableCoro
         }
     }
 }
+// [END maps_compose_navigation_view_delegate]

@@ -39,11 +39,14 @@ dependencies {
 }
 ```
 
-## Sample App
+## Sample Apps
 
-This repository includes a [sample app](maps-app).
+This repository includes two sample apps:
 
-To run the demo app, ensure you've met the requirements above then:
+* [`maps-app`](maps-app) — Demos for Maps Compose, `maps-compose-utils`, and `maps-compose-widgets`.
+* [`navigation-app`](navigation-app) — Sample app hosting the Navigation SDK for Android's `NavigationView` inside `GoogleMap` via `MapViewDelegate` (see [`navigation-app/README.md`](navigation-app/README.md) for Navigation SDK and Places API setup).
+
+To run the demo apps, ensure you've met the requirements above then:
 
 1. Open the `secrets.properties` file in your top-level directory, and then add the following code. Replace YOUR_API_KEY with your API key. Store your key in this file because secrets.properties is excluded from being checked into a version control system.
    If the `secrets.properties` file does not exist, create it in the same folder as the `local.default.properties` file.
@@ -412,6 +415,74 @@ GoogleMap(
     }
 }
 ```
+
+</details>
+
+<details>
+  <summary>Custom map views &amp; Navigation SDK (experimental)</summary>
+
+### Custom map views & Navigation SDK (experimental)
+
+To host a custom `ViewGroup` map container inside `GoogleMap`—such as the [Navigation SDK for Android](https://developers.google.com/maps/documentation/navigation/android-sdk)'s `NavigationView`—implement the `@MapsComposeExperimentalApi` `MapViewDelegate<out T : ViewGroup>` interface and pass a `mapViewDelegateFactory` to `GoogleMap` (`DefaultMapViewDelegate` wraps standard `MapView`).
+
+When integrating the Navigation SDK, exclude `com.google.android.gms:play-services-maps` because the Navigation SDK already bundles the Maps SDK (and enable core library desugaring when `minSdk < 26`):
+
+```kotlin
+configurations.all {
+    // IMPORTANT: Exclude play-services-maps because the Navigation SDK already bundles the Maps SDK.
+    exclude(group = "com.google.android.gms", module = "play-services-maps")
+}
+```
+
+Then pass your `MapViewDelegate` implementation via `mapViewDelegateFactory`:
+
+```kotlin
+GoogleMap(
+    modifier = Modifier.fillMaxSize(),
+    cameraPositionState = cameraPositionState,
+    googleMapOptionsFactory = {
+        GoogleMapOptions().camera(
+            CameraPosition.fromLatLngZoom(
+                deviceLocation ?: defaultLocation,
+                DEFAULT_MAP_ZOOM,
+            ),
+        )
+    },
+    mapColorScheme = ComposeMapColorScheme.FOLLOW_SYSTEM,
+    onMapLongClick = onMapDestinationSelected,
+    mapViewDelegateFactory = { context, options ->
+        NavigationViewDelegate(
+            mapView = NavigationView(context, options),
+            onNavigationUiChanged = { enabled ->
+                isNavigationUiEnabled = enabled
+            },
+        )
+    },
+) {
+    if (deviceLocation != null) {
+        Marker(
+            state = rememberUpdatedMarkerState(position = deviceLocation),
+            title = "User location",
+        )
+    }
+
+    placesAlongRoute.forEach { place ->
+        val placeLocation = place.location
+        if (placeLocation != null) {
+            Marker(
+                state = rememberUpdatedMarkerState(position = placeLocation),
+                title = place.displayName ?: "Place",
+                snippet = place.formattedAddress,
+            )
+        }
+    }
+}
+```
+
+> [!NOTE]
+> `GoogleMap` takes ownership of `mapView` for the lifetime of the composable: it overwrites `mapView`'s untagged `tag` property, attaches an internal child container for Compose overlays and info windows, and calls `removeAllViews()` and clears `tag` on release.
+
+See [`NavigationViewDelegate.kt`](navigation-app/src/main/java/com/google/maps/android/compose/navigation/NavigationViewDelegate.kt) and [`navigation-app/README.md`](navigation-app/README.md) for the full working sample.
 
 </details>
 

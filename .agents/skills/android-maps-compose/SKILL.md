@@ -116,6 +116,17 @@ fun MapScreen() {
 *   **State Management:** Hoist state (like camera position and marker lists) to the ViewModel if the map is dynamic.
 *   **Performance & Clustering:** For large numbers of markers, use the `Clustering` composable from `maps-compose-utils`. When using `Clustering`, provide a stable `key` parameter (e.g., `key = { it.id }`) to efficiently handle additions, updates, and removals without unnecessary re-clustering.
 *   **Lifecycle:** `GoogleMap` handles its own lifecycle under the hood in Compose, so you generally don't need to manually manage `MapView` lifecycle events unless doing custom integrations.
+*   **Custom Map Views & Navigation SDK (Experimental):** To host a custom `ViewGroup` map container such as the Navigation SDK's `NavigationView` inside `GoogleMap`, opt in to `@MapsComposeExperimentalApi`, implement `MapViewDelegate<out T : ViewGroup>` (wrapping lifecycle, memory callbacks, and `awaitMap()`), and pass it via `GoogleMap(mapViewDelegateFactory = { context, options -> ... })`. When integrating the Navigation SDK:
+    *   Exclude `com.google.android.gms:play-services-maps` because `com.google.android.libraries.navigation:navigation` already bundles the Maps SDK:
+        ```kotlin
+        configurations.all {
+            // IMPORTANT: Exclude play-services-maps because the Navigation SDK already bundles the Maps SDK.
+            exclude(group = "com.google.android.gms", module = "play-services-maps")
+        }
+        ```
+    *   Enable core library desugaring (`isCoreLibraryDesugaringEnabled = true` with `com.android.tools:desugar_jdk_libs_nio`) when `minSdk < 26`.
+    *   Respect `MapViewDelegate` view ownership: `GoogleMap` overwrites `mapView`'s untagged `tag`, attaches an internal child container for Compose markers/info windows, and calls `removeAllViews()` and clears `tag` on release.
+    *   Reference the working sample in `navigation-app/` (`NavigationViewDelegate.kt`, `NavigationScreen.kt`, and `navigation-app/README.md`).
 
 ## 5. Execution Steps
 1. Create a new branch `feature/maps-compose-integration`.

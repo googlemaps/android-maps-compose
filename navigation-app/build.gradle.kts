@@ -88,10 +88,12 @@ kotlin {
     }
 }
 
+// [START maps_compose_navigation_exclude_maps_sdk]
 configurations.all {
     // IMPORTANT: Exclude play-services-maps because the Navigation SDK already bundles the Maps SDK.
     exclude(group = "com.google.android.gms", module = "play-services-maps")
 }
+// [END maps_compose_navigation_exclude_maps_sdk]
 
 dependencies {
     coreLibraryDesugaring(libs.desugar.jdk.libs)
