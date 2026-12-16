@@ -17,6 +17,7 @@
 package com.google.maps.android.compose.data
 
 import android.graphics.Bitmap
+import android.net.Uri
 import androidx.annotation.RawRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -33,6 +34,7 @@ import com.google.maps.android.collections.MarkerManager
 import com.google.maps.android.collections.PolygonManager
 import com.google.maps.android.collections.PolylineManager
 import com.google.maps.android.compose.GoogleMapComposable
+import com.google.maps.android.compose.InputHandler
 import com.google.maps.android.compose.MapEffect
 import com.google.maps.android.compose.MapsComposeExperimentalApi
 import com.google.maps.android.compose.rememberReattachClickListenersHandle
@@ -42,11 +44,14 @@ import com.google.maps.android.data.renderer.UrlIconProvider
 import com.google.maps.android.data.renderer.mapview.MapViewRenderer
 import com.google.maps.android.data.renderer.model.DataLayer
 import com.google.maps.android.data.renderer.model.DataScene
+import com.google.maps.android.data.renderer.model.Feature
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.withContext
+import java.io.FileNotFoundException
+import java.io.InputStream
 
 /**
  * Renders a platform-agnostic [DataScene] onto the map using [MapViewRenderer].
@@ -61,6 +66,9 @@ import kotlinx.coroutines.withContext
  * @param polygonManager an optional [PolygonManager] to manage rendered polygons.
  * @param polylineManager an optional [PolylineManager] to manage rendered polylines.
  * @param groundOverlayManager an optional [GroundOverlayManager] to manage rendered ground overlays.
+ * @param onFeatureClick an optional callback invoked when a rendered point, polyline, polygon, or
+ * ground overlay feature belonging to [scene] is clicked. Point clicks still allow the default
+ * marker info window to open.
  */
 @Composable
 @GoogleMapComposable
@@ -73,8 +81,29 @@ public fun DataSceneOverlay(
     polygonManager: PolygonManager? = null,
     polylineManager: PolylineManager? = null,
     groundOverlayManager: GroundOverlayManager? = null,
+    onFeatureClick: ((Feature) -> Unit)? = null,
 ) {
     val reattach = rememberReattachClickListenersHandle()
+    val rendererHolder = remember { RendererHolder() }
+
+    if (onFeatureClick != null) {
+        val currentOnFeatureClick by rememberUpdatedState(onFeatureClick)
+        InputHandler(
+            onMarkerClick = { marker ->
+                dispatchFeatureClick(rendererHolder.renderer, marker, currentOnFeatureClick)
+                false
+            },
+            onPolygonClick = { polygon ->
+                dispatchFeatureClick(rendererHolder.renderer, polygon, currentOnFeatureClick)
+            },
+            onPolylineClick = { polyline ->
+                dispatchFeatureClick(rendererHolder.renderer, polyline, currentOnFeatureClick)
+            },
+            onGroundOverlayClick = { groundOverlay ->
+                dispatchFeatureClick(rendererHolder.renderer, groundOverlay, currentOnFeatureClick)
+            },
+        )
+    }
 
     MapEffect(
         iconProvider,
@@ -96,9 +125,11 @@ public fun DataSceneOverlay(
             groundOverlayManager = groundOverlayManager,
             reattach = reattach,
         )
+        rendererHolder.renderer = renderer
         try {
             awaitCancellation()
         } finally {
+            rendererHolder.renderer = null
             renderer.clear()
         }
     }
@@ -115,6 +146,9 @@ public fun DataSceneOverlay(
  * @param polygonManager an optional [PolygonManager] to manage rendered polygons.
  * @param polylineManager an optional [PolylineManager] to manage rendered polylines.
  * @param groundOverlayManager an optional [GroundOverlayManager] to manage rendered ground overlays.
+ * @param onFeatureClick an optional callback invoked when a rendered point, polyline, polygon, or
+ * ground overlay feature belonging to [layer] is clicked. Point clicks still allow the default
+ * marker info window to open.
  */
 @Composable
 @GoogleMapComposable
@@ -127,6 +161,7 @@ public fun DataLayerOverlay(
     polygonManager: PolygonManager? = null,
     polylineManager: PolylineManager? = null,
     groundOverlayManager: GroundOverlayManager? = null,
+    onFeatureClick: ((Feature) -> Unit)? = null,
 ) {
     val scene = remember(layer) { DataScene(listOf(layer)) }
     DataSceneOverlay(
@@ -137,6 +172,7 @@ public fun DataLayerOverlay(
         polygonManager = polygonManager,
         polylineManager = polylineManager,
         groundOverlayManager = groundOverlayManager,
+        onFeatureClick = onFeatureClick,
     )
 }
 
@@ -223,6 +259,114 @@ public fun rememberDataLayer(
             }
         }
     }
+}
+
+/**
+ * Asynchronously loads and remembers a [DataLayer] from a content or file [Uri] (supporting
+ * GeoJSON, KML, KMZ, and GPX) using [DataLayerLoader] and the application's `ContentResolver`.
+ *
+ * While a new [uri] is loading, the previously loaded [DataLayer] (if any) is retained to prevent
+ * visual flickering until parsing completes. If opening or parsing [uri] fails, the returned value
+ * resets to `null` and [onError] is invoked so stale data from a previous source is not shown.
+ *
+ * @param uri the content or file [Uri] to open via `ContentResolver.openInputStream`.
+ * @param fileName an optional file name hint (e.g., `"trail.gpx"` or `"campus.kmz"`) used by
+ * [DataLayerLoader] for extension matching before falling back to content sniffing. Defaults to
+ * [Uri.getLastPathSegment].
+ * @param ioDispatcher the [CoroutineDispatcher] used for reading and parsing the stream.
+ * Custom dispatcher instances must be remembered across recompositions.
+ * @param onError an optional callback invoked when opening or parsing fails.
+ * @return the loaded [DataLayer], or `null` before the first load completes or if the current load
+ * fails.
+ */
+@Composable
+@MapsComposeExperimentalApi
+public fun rememberDataLayer(
+    uri: Uri,
+    fileName: String? = null,
+    ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    onError: ((Throwable) -> Unit)? = null,
+): DataLayer? {
+    val context = LocalContext.current
+    val effectiveFileName = fileName ?: uri.lastPathSegment
+    return rememberDataLayerState(
+        context,
+        uri,
+        effectiveFileName,
+        ioDispatcher,
+        defaultErrorMessage = "Failed to load DataLayer from URI: $uri",
+        onError = onError,
+    ) {
+        withContext(ioDispatcher) {
+            val stream = context.contentResolver.openInputStream(uri)
+                ?: throw FileNotFoundException("Unable to open InputStream for URI: $uri")
+            stream.use { inputStream ->
+                DataLayerLoader(context, ioDispatcher).loadInputStream(inputStream, effectiveFileName)
+            }
+        }
+    }
+}
+
+/**
+ * Asynchronously loads and remembers a [DataLayer] from an arbitrary [InputStream] producer
+ * (such as an in-memory string, a `File`, or a remote HTTP stream) using [DataLayerLoader].
+ *
+ * Loading is triggered initially and re-triggered whenever [key], [fileName], or [ioDispatcher]
+ * changes. The stream returned by [openStream] is opened on [ioDispatcher] and closed automatically
+ * after parsing completes. While a new load is in flight, the previously loaded [DataLayer] (if
+ * any) is retained to prevent visual flickering; if loading or parsing fails, the returned value
+ * resets to `null` and [onError] is invoked.
+ *
+ * @param key a stable key identifying the data source (for example, a URL string, file path, or
+ * content hash). Changing [key] cancels any in-flight load and starts a new load.
+ * @param fileName an optional file name hint (e.g., `"regions.geojson"` or `"route.gpx"`) used by
+ * [DataLayerLoader] for extension matching before falling back to content sniffing.
+ * @param ioDispatcher the [CoroutineDispatcher] used for invoking [openStream] and parsing the
+ * stream. Custom dispatcher instances must be remembered across recompositions.
+ * @param onError an optional callback invoked when opening or parsing fails.
+ * @param openStream a suspending lambda that opens and returns the [InputStream] to parse.
+ * @return the loaded [DataLayer], or `null` before the first load completes or if the current load
+ * fails.
+ */
+@Composable
+@MapsComposeExperimentalApi
+public fun rememberDataLayer(
+    key: Any?,
+    fileName: String? = null,
+    ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    onError: ((Throwable) -> Unit)? = null,
+    openStream: suspend () -> InputStream,
+): DataLayer? {
+    val context = LocalContext.current
+    val currentOpenStream by rememberUpdatedState(openStream)
+    return rememberDataLayerState(
+        context,
+        key,
+        fileName,
+        ioDispatcher,
+        defaultErrorMessage = "Failed to load DataLayer for key: $key",
+        onError = onError,
+    ) {
+        withContext(ioDispatcher) {
+            currentOpenStream().use { stream ->
+                DataLayerLoader(context, ioDispatcher).loadInputStream(stream, fileName)
+            }
+        }
+    }
+}
+
+private class RendererHolder {
+    var renderer: MapViewRenderer? = null
+}
+
+internal fun dispatchFeatureClick(
+    renderer: MapViewRenderer?,
+    mapObject: Any,
+    onFeatureClick: (Feature) -> Unit,
+): Boolean {
+    val feature = renderer?.getFeatureForMapObject(mapObject) ?: return false
+    onFeatureClick(feature)
+    return true
 }
 
 @Composable

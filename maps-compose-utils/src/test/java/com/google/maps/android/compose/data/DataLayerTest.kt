@@ -28,6 +28,9 @@ import com.google.maps.android.data.renderer.IconProvider
 import com.google.maps.android.data.renderer.mapview.MapViewRenderer
 import com.google.maps.android.data.renderer.model.DataLayer
 import com.google.maps.android.data.renderer.model.DataScene
+import com.google.maps.android.data.renderer.model.Feature
+import com.google.maps.android.data.renderer.model.Point
+import com.google.maps.android.data.renderer.model.PointGeometry
 import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
@@ -279,6 +282,27 @@ public class DataLayerTest {
             )
             assertNull(invalidLayer)
         }
+    }
+
+    @Test
+    public fun testDispatchFeatureClickInvokesCallbackOnlyForMatchingRendererFeature() {
+        val renderer = mockk<MapViewRenderer>()
+        val feature = Feature(
+            geometry = PointGeometry(Point(37.422, -122.084)),
+            properties = mapOf("title" to "Googleplex"),
+        )
+        val ownedMarker = Any()
+        val foreignMarker = Any()
+        every { renderer.getFeatureForMapObject(ownedMarker) } returns feature
+        every { renderer.getFeatureForMapObject(foreignMarker) } returns null
+
+        val clickedFeatures = mutableListOf<Feature>()
+
+        assertTrue(dispatchFeatureClick(renderer, ownedMarker) { clickedFeatures += it })
+        assertFalse(dispatchFeatureClick(renderer, foreignMarker) { clickedFeatures += it })
+        assertFalse(dispatchFeatureClick(null, ownedMarker) { clickedFeatures += it })
+
+        assertEquals(listOf(feature), clickedFeatures)
     }
 
     private data class Quad<A, B, C, D>(val first: A, val second: B, val third: C, val fourth: D)

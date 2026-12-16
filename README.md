@@ -516,6 +516,67 @@ Clustering(
 
 `clusterInfoWindow` and `clusterItemInfoWindow` replace the entire info window, like `MarkerInfoWindow`. `clusterInfoWindowContent` and `clusterItemInfoWindowContent` customize only the content inside the default info window frame, like `MarkerInfoWindowContent`. To handle clicks and long clicks on a cluster's info window, use `onClusterInfoWindowClick` and `onClusterInfoWindowLongClick`.
 
+### Heatmaps (experimental)
+
+The `HeatmapTileOverlay` composable wraps `HeatmapTileProvider` and `TileOverlay` so you can visualize point density declaratively inside a `GoogleMap` from either unweighted `Collection<LatLng>` or weighted `Collection<WeightedLatLng>` data.
+
+The [HeatmapTileOverlayActivity](maps-app/src/main/java/com/google/maps/android/compose/demo/HeatmapTileOverlayActivity.kt) demonstrates unweighted/weighted datasets, custom gradients, and reactive radius/opacity controls.
+
+```kotlin
+@OptIn(MapsComposeExperimentalApi::class)
+GoogleMap(
+    modifier = Modifier.fillMaxSize(),
+    cameraPositionState = cameraPositionState,
+) {
+    HeatmapTileOverlay(
+        data = points, // Pass a new immutable List instance when points change
+        radius = 30,
+        opacity = 0.7,
+        gradient = HeatmapTileProvider.DEFAULT_GRADIENT,
+    )
+}
+```
+
+> [!NOTE]
+> `HeatmapTileOverlay` detects data changes by reference (`!==`) to avoid scanning large point collections on every recomposition. Pass a new collection instance (for example via `toList()`) whenever the points change; in-place mutations to the same list are not detected.
+
+### Data Layers — GeoJSON, KML, KMZ, and GPX (experimental)
+
+Use `rememberDataLayer` together with `DataLayerOverlay` (single layer) or `DataSceneOverlay` (multiple layers) to asynchronously parse and render GeoJSON, KML, KMZ, and GPX datasets onto a `GoogleMap`.
+
+`rememberDataLayer` supports loading from:
+- **App assets**: `rememberDataLayer(assetName = "sample_bay_area.geojson")`
+- **Raw resources**: `rememberDataLayer(rawResourceId = R.raw.sample_bay_area_kml, fileName = "sample_bay_area_kml.kml")`
+- **Content/file URIs**: `rememberDataLayer(uri = selectedUri)`
+- **Arbitrary streams** (remote URLs, `File`, or in-memory strings): `rememberDataLayer(key = url, fileName = "trail.gpx") { openInputStream(url) }`
+
+While a new source is loading, the previously loaded layer remains visible to avoid flickering; if loading or parsing fails, the layer resets to `null` and `onError` is invoked. Pass `onFeatureClick` to handle taps on rendered markers, polylines, polygons, and ground overlays.
+
+The [DataLayerOverlayActivity](maps-app/src/main/java/com/google/maps/android/compose/demo/DataLayerOverlayActivity.kt) demonstrates switching between GeoJSON, KML, and GPX sources, toggling Advanced Markers, and inspecting clicked features.
+
+```kotlin
+@OptIn(MapsComposeExperimentalApi::class)
+val layer = rememberDataLayer(
+    assetName = "sample_bay_area.geojson",
+    onError = { error -> Log.e("DataLayer", "Failed to load layer", error) },
+)
+
+GoogleMap(
+    modifier = Modifier.fillMaxSize(),
+    cameraPositionState = cameraPositionState,
+) {
+    layer?.let {
+        DataLayerOverlay(
+            layer = it,
+            onFeatureClick = { feature ->
+                val title = feature.properties["title"] ?: feature.properties["name"]
+                Log.d("DataLayer", "Clicked feature: $title")
+            },
+        )
+    }
+}
+```
+
 ### Street View metadata utility
 
 The `fetchStreetViewData` method provides functionality to check whether a location is supported in StreetView. You can avoid errors when adding a Street View panorama to an Android app by calling this metadata utility and only adding a Street View panorama if the response is OK.
