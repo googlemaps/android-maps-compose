@@ -515,13 +515,13 @@ private fun MapSettingsPanel(
                 label = "Show Map",
                 checked = mapVisible,
                 onCheckedChange = { onToggleMap() },
-                switchModifier = Modifier.testTag("toggleMapVisibility"),
+                switchTestTag = "toggleMapVisibility",
             )
             SettingsSwitchRow(
                 label = "Camera Animations",
                 checked = shouldAnimateZoom,
                 onCheckedChange = onCameraAnimationCheckedChange,
-                switchModifier = Modifier.testTag("cameraAnimations"),
+                switchTestTag = "cameraAnimations",
             )
             SettingsSwitchRow(
                 label = "Zoom Controls",
@@ -557,7 +557,7 @@ private fun SettingsSwitchRow(
     label: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
-    switchModifier: Modifier = Modifier,
+    switchTestTag: String? = null,
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -568,7 +568,7 @@ private fun SettingsSwitchRow(
         Switch(
             checked = checked,
             onCheckedChange = onCheckedChange,
-            modifier = switchModifier,
+            modifier = if (switchTestTag != null) Modifier.testTag(switchTestTag) else Modifier,
         )
     }
 }
