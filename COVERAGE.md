@@ -25,14 +25,14 @@ require combining the raw execution data rather than the XML reports.
 
 JVM tests run by `./gradlew koverXmlReportDebug`, covering the three published library modules.
 
-Measured at `737e3f6` (#1103), recorded 2026-12-15T01:28:59Z.
+Measured at `f318523` (#1048), recorded 2026-12-16T21:31:31Z.
 
 | Module | Lines | Line % | | Branches | Branch % |
 | --- | ---: | ---: | --- | ---: | ---: |
 | `maps-compose` | 1,014/2,123 | 47.76% | `██████████░░░░░░░░░░` | 337/1,964 | 17.16% |
-| `maps-compose-utils` | 614/826 | 74.33% | `███████████████░░░░░` | 259/618 | 41.91% |
+| `maps-compose-utils` | 700/1,065 | 65.73% | `█████████████░░░░░░░` | 313/850 | 36.82% |
 | `maps-compose-widgets` | 113/155 | 72.90% | `███████████████░░░░░` | 48/84 | 57.14% |
-| **TOTAL** | 1,741/3,104 | 56.09% | `███████████░░░░░░░░░` | 644/2,666 | 24.16% |
+| **TOTAL** | 1,827/3,343 | 54.65% | `███████████░░░░░░░░░` | 698/2,898 | 24.09% |
 
 ### Instrumentation tests
 
@@ -54,6 +54,7 @@ Total line coverage per suite, newest first.
 
 | Date | Commit | PR | Unit % | Change | Instr. % | Change | Subject |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| 2026-12-16 | `f318523` | #1048 | 54.65% | -1.44 | n/a | n/a | feat(utils): add HeatmapTileOverlay, DataSceneOverlay, DataLayerOverlay, and rememberDataLayer |
 | 2026-12-15 | `737e3f6` | #1103 | 56.09% | 0.00 | 49.27% | 0.00 | ci: block unauthorized JDK and Gradle toolchain changes in agent-leftovers check |
 | 2026-12-14 | `fbc90a8` | #1102 | 56.09% | +0.03 | 49.27% | -0.07 | test(widgets): add adversarial and map-bound Robolectric tests for ScaleBar |
 | 2026-12-14 | `a8e4c0d` | #1116 | 56.06% | +0.36 | 49.34% | +0.02 | fix: avoid calling stopAnimation() when Maps SDK ends animate() |
@@ -83,4 +84,3 @@ Total line coverage per suite, newest first.
 | 2026-11-24 | `0293633` | #1093 | 17.38% | 0.00 | 49.03% | n/a | ci: harden Gradle caches, handle no-op auto-fix edits, and test create_pr.py |
 | 2026-11-24 | `f88706f` | #1092 | 17.38% | 0.00 | n/a | n/a | chore: add maintainer as code owner of .github |
 | 2026-11-23 | `5076c5a` | #1089 | 17.38% | 0.00 | 48.91% | -0.10 | ci: update the Baseline Profiles pull request without needing read:org |
-| 2026-11-23 | `bb6cbe5` | #1091 | 17.38% | 0.00 | 49.01% | +0.03 | chore(deps): bump peter-evans/create-pull-request |

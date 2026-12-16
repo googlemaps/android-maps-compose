@@ -715,3 +715,7 @@ timestamp,commit,pr,subject,suite,module,lines_covered,lines_total,line_pct,bran
 2026-12-15T01:29:04Z,737e3f6,1103,ci: block unauthorized JDK and Gradle toolchain changes in agent-leftovers check,instrumentation,maps-compose-utils,510,1035,49.28,240,659,36.42,3774,7811,48.32
 2026-12-15T01:29:04Z,737e3f6,1103,ci: block unauthorized JDK and Gradle toolchain changes in agent-leftovers check,instrumentation,maps-compose-widgets,156,198,78.79,48,97,49.48,984,1229,80.07
 2026-12-15T01:29:04Z,737e3f6,1103,ci: block unauthorized JDK and Gradle toolchain changes in agent-leftovers check,instrumentation,TOTAL,2984,6056,49.27,1016,2811,36.14,22073,48493,45.52
+2026-12-16T21:31:31Z,f318523,1048,"feat(utils): add HeatmapTileOverlay, DataSceneOverlay, DataLayerOverlay, and rememberDataLayer",unit,maps-compose,1014,2123,47.76,337,1964,17.16,10104,26779,37.73
+2026-12-16T21:31:31Z,f318523,1048,"feat(utils): add HeatmapTileOverlay, DataSceneOverlay, DataLayerOverlay, and rememberDataLayer",unit,maps-compose-utils,700,1065,65.73,313,850,36.82,6668,12023,55.46
+2026-12-16T21:31:31Z,f318523,1048,"feat(utils): add HeatmapTileOverlay, DataSceneOverlay, DataLayerOverlay, and rememberDataLayer",unit,maps-compose-widgets,113,155,72.9,48,84,57.14,1368,1651,82.86
+2026-12-16T21:31:31Z,f318523,1048,"feat(utils): add HeatmapTileOverlay, DataSceneOverlay, DataLayerOverlay, and rememberDataLayer",unit,TOTAL,1827,3343,54.65,698,2898,24.09,18140,40453,44.84
