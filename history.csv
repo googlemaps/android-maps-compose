@@ -737,3 +737,8 @@ timestamp,commit,pr,subject,suite,module,lines_covered,lines_total,line_pct,bran
 2026-12-17T15:09:38Z,9348050,1129,chore(deps): bump gradle-wrapper from 9.9.3 to 9.9.4 in the gradle-minor-and-patch group,unit,maps-compose-utils,700,1065,65.73,313,850,36.82,6668,12023,55.46
 2026-12-17T15:09:38Z,9348050,1129,chore(deps): bump gradle-wrapper from 9.9.3 to 9.9.4 in the gradle-minor-and-patch group,unit,maps-compose-widgets,113,155,72.9,48,84,57.14,1368,1651,82.86
 2026-12-17T15:09:38Z,9348050,1129,chore(deps): bump gradle-wrapper from 9.9.3 to 9.9.4 in the gradle-minor-and-patch group,unit,TOTAL,1827,3343,54.65,698,2898,24.09,18140,40453,44.84
+2026-12-17T15:09:44Z,9348050,1129,chore(deps): bump gradle-wrapper from 9.9.3 to 9.9.4 in the gradle-minor-and-patch group,instrumentation,maps-app,214,2516,8.51,21,555,3.78,2029,22067,9.19
+2026-12-17T15:09:44Z,9348050,1129,chore(deps): bump gradle-wrapper from 9.9.3 to 9.9.4 in the gradle-minor-and-patch group,instrumentation,maps-compose,1188,2307,51.5,428,1500,28.53,8104,17386,46.61
+2026-12-17T15:09:44Z,9348050,1129,chore(deps): bump gradle-wrapper from 9.9.3 to 9.9.4 in the gradle-minor-and-patch group,instrumentation,maps-compose-utils,299,1283,23.3,129,894,14.43,2294,9766,23.49
+2026-12-17T15:09:44Z,9348050,1129,chore(deps): bump gradle-wrapper from 9.9.3 to 9.9.4 in the gradle-minor-and-patch group,instrumentation,maps-compose-widgets,123,198,62.12,21,97,21.65,743,1229,60.46
+2026-12-17T15:09:44Z,9348050,1129,chore(deps): bump gradle-wrapper from 9.9.3 to 9.9.4 in the gradle-minor-and-patch group,instrumentation,TOTAL,1824,6304,28.93,599,3046,19.67,13170,50448,26.11
