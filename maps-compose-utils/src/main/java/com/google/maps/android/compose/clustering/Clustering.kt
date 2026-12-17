@@ -139,6 +139,9 @@ public fun ClusteringMarkerProperties(anchor: Offset? = null, zIndex: Float? = n
  * window of a non-clustered item
  * @param clusterContent an optional Composable that is rendered for each [Cluster].
  * @param clusterItemContent an optional Composable that is rendered for each non-clustered item.
+ * It is drawn into a bitmap, so marker composables such as
+ * [com.google.maps.android.compose.Marker] are not supported here. To draw non-clustered items
+ * with marker composables, use the [Clustering] overload that takes `clusterItemMarker`.
  * @param clusterContentAnchor the anchor for the cluster image
  * @param clusterItemContentAnchor the anchor for the non-clustered item image
  * @param clusterContentZIndex the z-index of the cluster
@@ -245,6 +248,9 @@ public fun <T : ClusterItem> Clustering(
  * window of a non-clustered item
  * @param clusterContent an optional Composable that is rendered for each [Cluster].
  * @param clusterItemContent an optional Composable that is rendered for each non-clustered item.
+ * It is drawn into a bitmap, so marker composables such as
+ * [com.google.maps.android.compose.Marker] are not supported here. To draw non-clustered items
+ * with marker composables, use the [Clustering] overload that takes `clusterItemMarker`.
  * @param clusterContentAnchor the anchor for the cluster image
  * @param clusterItemContentAnchor the anchor for the non-clustered item image
  * @param clusterContentZIndex the z-index of the cluster
@@ -317,6 +323,9 @@ public fun <T : ClusterItem> Clustering(
  * window of a non-clustered item
  * @param clusterContent an optional Composable that is rendered for each [Cluster].
  * @param clusterItemContent an optional Composable that is rendered for each non-clustered item.
+ * It is drawn into a bitmap, so marker composables such as
+ * [com.google.maps.android.compose.Marker] are not supported here. To draw non-clustered items
+ * with marker composables, use the [Clustering] overload that takes `clusterItemMarker`.
  * @param clusterContentAnchor the anchor for the cluster image
  * @param clusterItemContentAnchor the anchor for the non-clustered item image
  * @param clusterContentZIndex the z-index of the cluster
@@ -417,10 +426,25 @@ public fun <T : ClusterItem> Clustering(
  * [com.google.maps.android.compose.MarkerInfoWindowContent]. These cannot be used in the
  * `clusterItemContent` of the other overloads, which only renders Compose UI into a bitmap. Each
  * marker keeps its own state and callbacks, so it can use every marker parameter, handle its own
- * clicks and drags, show its own info window and animate its position.
+ * clicks, show its own info window and animate its position.
  *
- * Clusters are still drawn by the cluster renderer, like in the other overloads. The renderer
- * keeps an invisible marker for each non-clustered item, which the map does not deliver clicks to.
+ * Clusters are still drawn by the cluster renderer, like in the other overloads. Note that:
+ * - The renderer keeps an invisible marker for each non-clustered item, which the map does not
+ * deliver clicks to. Each non-clustered item therefore has two markers on the map, the hidden
+ * renderer marker and the one that [clusterItemMarker] draws, so the marker count doubles when
+ * most items are not clustered, for example at high zoom levels.
+ * - The markers that [clusterItemMarker] draws appear and disappear at once when items join or
+ * leave a cluster. They do not get the split and merge animation that the renderer gives its own
+ * markers.
+ * - Dragging a marker that [clusterItemMarker] draws only moves its
+ * [com.google.maps.android.compose.MarkerState]. It does not move the item in the cluster
+ * manager. To keep a dragged item where the user dropped it, update the position of the item in
+ * [items] when the drag ends. Otherwise the item keeps clustering at its old position, and a
+ * marker state that follows the item, such as
+ * [com.google.maps.android.compose.rememberUpdatedMarkerState], moves the marker back.
+ *
+ * [clusterItemMarker] is the second parameter rather than a trailing lambda, because a trailing
+ * lambda call would be ambiguous with the other [Clustering] overloads.
  *
  * @param items all items to show
  * @param clusterItemMarker map content that draws a non-clustered item, usually one marker
@@ -545,16 +569,18 @@ private fun <T : ClusterItem> ClusteringWithDefaultRenderer(
     hidesClusterItemMarkers: Boolean,
 ) {
     val clusterManager = rememberClusterManager<T>()
-    val renderer = rememberClusterRenderer(
-        clusterContent,
-        clusterItemContent,
-        clusterContentAnchor,
-        clusterItemContentAnchor,
-        clusterContentZIndex,
-        clusterItemContentZIndex,
-        clusterContentRotation,
-        clusterItemContentRotation,
-        clusterManager,
+    val renderer = rememberComposeUiClusterRenderer(
+        clusterContent = clusterContent,
+        clusterItemContent = clusterItemContent,
+        clusterContentAnchor = clusterContentAnchor,
+        clusterItemContentAnchor = clusterItemContentAnchor,
+        clusterContentZIndex = clusterContentZIndex,
+        clusterItemContentZIndex = clusterItemContentZIndex,
+        clusterContentRotation = clusterContentRotation,
+        clusterItemContentRotation = clusterItemContentRotation,
+        clusterManager = clusterManager,
+        executor = null,
+        hidesClusterItemMarkers = hidesClusterItemMarkers,
     )
 
     SideEffect {
@@ -563,12 +589,6 @@ private fun <T : ClusterItem> ClusteringWithDefaultRenderer(
 
         if (clusterManager.renderer != renderer) {
             clusterManager.renderer = renderer
-        }
-        val hidingRenderer = renderer as? ClusterItemMarkerHiding
-        if (hidingRenderer != null && hidingRenderer.hidesClusterItemMarkers != hidesClusterItemMarkers) {
-            hidingRenderer.hidesClusterItemMarkers = hidesClusterItemMarkers
-            // Render again, so item markers already on the map are hidden or shown.
-            clusterManager.cluster()
         }
 
         clusterManager.setOnClusterClickListener(onClusterClick)
@@ -1119,6 +1139,9 @@ public fun <T : ClusterItem> rememberClusterRenderer(clusterManager: ClusterMana
  *
  * @param clusterContent an optional Composable that is rendered for each [Cluster].
  * @param clusterItemContent an optional Composable that is rendered for each non-clustered item.
+ * It is drawn into a bitmap, so marker composables such as
+ * [com.google.maps.android.compose.Marker] are not supported here. To draw non-clustered items
+ * with marker composables, use the [Clustering] overload that takes `clusterItemMarker`.
  * @param clusterContentAnchor the anchor for the cluster image
  * @param clusterItemContentAnchor the anchor for the non-clustered item image
  * @param clusterContentZIndex the z-index of the cluster
@@ -1145,6 +1168,41 @@ public fun <T : ClusterItem> rememberClusterRenderer(
     clusterItemContentRotation: Float = 0.0f,
     clusterManager: ClusterManager<T>?,
     executor: Executor? = null,
+): ClusterRenderer<T>? = rememberComposeUiClusterRenderer(
+    clusterContent = clusterContent,
+    clusterItemContent = clusterItemContent,
+    clusterContentAnchor = clusterContentAnchor,
+    clusterItemContentAnchor = clusterItemContentAnchor,
+    clusterContentZIndex = clusterContentZIndex,
+    clusterItemContentZIndex = clusterItemContentZIndex,
+    clusterContentRotation = clusterContentRotation,
+    clusterItemContentRotation = clusterItemContentRotation,
+    clusterManager = clusterManager,
+    executor = executor,
+    hidesClusterItemMarkers = false,
+)
+
+/**
+ * Remembers a [ComposeUiClusterRenderer]. [hidesClusterItemMarkers] is fixed for the lifetime of
+ * the renderer: if it is true, the renderer hides its markers for non-clustered items, so that
+ * map content composed by [Clustering] can draw those items instead. A change of the value creates
+ * a new renderer.
+ */
+@Composable
+@GoogleMapComposable
+@MapsComposeExperimentalApi
+private fun <T : ClusterItem> rememberComposeUiClusterRenderer(
+    clusterContent: @Composable ((Cluster<T>) -> Unit)?,
+    clusterItemContent: @Composable ((T) -> Unit)?,
+    clusterContentAnchor: Offset,
+    clusterItemContentAnchor: Offset,
+    clusterContentZIndex: Float,
+    clusterItemContentZIndex: Float,
+    clusterContentRotation: Float,
+    clusterItemContentRotation: Float,
+    clusterManager: ClusterManager<T>?,
+    executor: Executor?,
+    hidesClusterItemMarkers: Boolean,
 ): ClusterRenderer<T>? {
     val clusterContentState = rememberUpdatedState(clusterContent)
     val clusterItemContentState = rememberUpdatedState(clusterItemContent)
@@ -1159,7 +1217,7 @@ public fun <T : ClusterItem> rememberClusterRenderer(
     val clusterRendererState: MutableState<ClusterRenderer<T>?> = remember { mutableStateOf(null) }
 
     clusterManager ?: return null
-    MapEffect(context, clusterManager, executor) { map ->
+    MapEffect(context, clusterManager, executor, hidesClusterItemMarkers) { map ->
         val renderer = if (executor != null) {
             ComposeUiClusterRenderer(
                 context = context,
@@ -1176,6 +1234,7 @@ public fun <T : ClusterItem> rememberClusterRenderer(
                 clusterContentRotationState = clusterContentRotationState,
                 clusterItemContentRotationState = clusterItemContentRotationState,
                 executor = executor,
+                hidesClusterItemMarkers = hidesClusterItemMarkers,
             )
         } else {
             ComposeUiClusterRenderer(
@@ -1192,6 +1251,7 @@ public fun <T : ClusterItem> rememberClusterRenderer(
                 clusterItemContentZIndexState = clusterItemContentZIndexState,
                 clusterContentRotationState = clusterContentRotationState,
                 clusterItemContentRotationState = clusterItemContentRotationState,
+                hidesClusterItemMarkers = hidesClusterItemMarkers,
             )
         }
         clusterRendererState.value = renderer

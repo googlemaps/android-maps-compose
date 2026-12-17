@@ -687,6 +687,7 @@ public class ClusterRendererTest {
         map: GoogleMap,
         clusterManager: ClusterManager<TestItem>,
         scope: CoroutineScope,
+        hidesClusterItemMarkers: Boolean = false,
     ): ComposeUiClusterRenderer<TestItem> = ComposeUiClusterRenderer(
         context = context,
         scope = scope,
@@ -702,6 +703,7 @@ public class ClusterRendererTest {
         clusterContentRotationState = mutableStateOf(0.0f),
         clusterItemContentRotationState = mutableStateOf(0.0f),
         executor = Executor { runnable -> runnable.run() },
+        hidesClusterItemMarkers = hidesClusterItemMarkers,
     )
 
     @Test
@@ -711,8 +713,13 @@ public class ClusterRendererTest {
             mockkStatic(BitmapDescriptorFactory::class)
             try {
                 every { BitmapDescriptorFactory.fromBitmap(any()) } returns mockk()
-                val renderer = createItemContentRenderer(context, map, clusterManager, scope)
-                renderer.hidesClusterItemMarkers = true
+                val renderer = createItemContentRenderer(
+                    context,
+                    map,
+                    clusterManager,
+                    scope,
+                    hidesClusterItemMarkers = true,
+                )
 
                 val item = TestItem(position = LatLng(37.4220, -122.0841))
                 val markerOptions = MarkerOptions()
@@ -728,8 +735,48 @@ public class ClusterRendererTest {
         }
     }
 
+    private fun visibilityTrackingMarker(item: TestItem, initiallyVisible: Boolean): Pair<Marker, () -> Boolean> {
+        var visible = initiallyVisible
+        val marker = mockk<Marker>(relaxed = true)
+        every { marker.position } returns item.position
+        every { marker.title } returns item.title
+        every { marker.snippet } returns item.snippet
+        every { marker.isVisible } answers { visible }
+        every { marker.isVisible = any() } answers { visible = firstArg() }
+        return marker to { visible }
+    }
+
     @Test
-    public fun testClusterItemMarkerVisibilityFollowsHidingFlagOnUpdate() {
+    public fun testHidingRendererKeepsItemMarkerHiddenOnUpdate() {
+        withRendererDependencies { context, map, clusterManager ->
+            val scope = CoroutineScope(SupervisorJob() + UnconfinedTestDispatcher())
+            mockkStatic(BitmapDescriptorFactory::class)
+            try {
+                every { BitmapDescriptorFactory.fromBitmap(any()) } returns mockk()
+                val renderer = createItemContentRenderer(
+                    context,
+                    map,
+                    clusterManager,
+                    scope,
+                    hidesClusterItemMarkers = true,
+                )
+                val item = TestItem(position = LatLng(37.4220, -122.0841))
+                val (marker, isVisible) = visibilityTrackingMarker(item, initiallyVisible = true)
+
+                renderer.onClusterItemUpdated(item, marker)
+
+                assertEquals(false, isVisible())
+                verify(exactly = 0) { marker.setIcon(any()) }
+                assertEquals(0, renderer.trackedViewCount)
+            } finally {
+                unmockkStatic(BitmapDescriptorFactory::class)
+                scope.cancel()
+            }
+        }
+    }
+
+    @Test
+    public fun testRendererThatDoesNotHideKeepsManuallyHiddenItemMarkerHiddenOnUpdate() {
         withRendererDependencies { context, map, clusterManager ->
             val scope = CoroutineScope(SupervisorJob() + UnconfinedTestDispatcher())
             mockkStatic(BitmapDescriptorFactory::class)
@@ -738,26 +785,14 @@ public class ClusterRendererTest {
                 every { BitmapDescriptorFactory.fromBitmap(any()) } returns icon
                 val renderer = createItemContentRenderer(context, map, clusterManager, scope)
                 val item = TestItem(position = LatLng(37.4220, -122.0841))
+                // The app hid this marker itself, for example with markerCollection.hideAll().
+                val (marker, isVisible) = visibilityTrackingMarker(item, initiallyVisible = false)
 
-                var visible = true
-                val marker = mockk<Marker>(relaxed = true)
-                every { marker.position } returns item.position
-                every { marker.title } returns item.title
-                every { marker.snippet } returns item.snippet
-                every { marker.isVisible } answers { visible }
-                every { marker.isVisible = any() } answers { visible = firstArg() }
-
-                // Hiding an existing marker makes it invisible and renders no item content.
-                renderer.hidesClusterItemMarkers = true
                 renderer.onClusterItemUpdated(item, marker)
-                assertEquals(false, visible)
-                verify(exactly = 0) { marker.setIcon(any()) }
-                assertEquals(0, renderer.trackedViewCount)
 
-                // Showing it again makes it visible and renders the item content as its icon.
-                renderer.hidesClusterItemMarkers = false
-                renderer.onClusterItemUpdated(item, marker)
-                assertEquals(true, visible)
+                // The renderer still updates the item content, but leaves the visibility alone.
+                assertEquals(false, isVisible())
+                verify(exactly = 0) { marker.isVisible = any() }
                 verify(exactly = 1) { marker.setIcon(icon) }
                 assertEquals(1, renderer.trackedViewCount)
             } finally {

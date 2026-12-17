@@ -267,6 +267,49 @@ internal class ClusteringTest {
     }
 
     @Test
+    internal fun testClustering_existingOverload_keepsManuallyHiddenItemMarkerHidden() {
+        val nycItem = SampleClusterItem(LatLng(40.7128, -74.0060), "NYC")
+        val laItem = SampleClusterItem(LatLng(34.0522, -118.2437), "LA")
+        val chicagoItem = SampleClusterItem(LatLng(41.8781, -87.6298), "Chicago")
+        var itemsState by mutableStateOf(listOf(nycItem, laItem))
+        var underlyingMap: GoogleMap? = null
+
+        composeTestRule.setContent {
+            val cameraState = rememberCameraPositionState {
+                position = CameraPosition.fromLatLngZoom(LatLng(39.0, -98.0), 4f)
+            }
+            GoogleMap(cameraPositionState = cameraState) {
+                MapEffect(Unit) { map ->
+                    underlyingMap = map
+                }
+                Clustering(items = itemsState)
+            }
+        }
+
+        composeTestRule.waitForIdle()
+        composeTestRule.waitUntil(timeoutMillis = 5000) {
+            shadowOf(Looper.getMainLooper()).idle()
+            underlyingMap?.markers?.size == 2
+        }
+        val map = checkNotNull(underlyingMap)
+        // The app hides an item marker itself, for example to filter it out.
+        val nycMarker = checkNotNull(map.markerWithTitle("NYC"))
+        nycMarker.isVisible = false
+
+        // Render again. The renderer reuses the NYC marker and updates it.
+        itemsState = listOf(nycItem, laItem, chicagoItem)
+        composeTestRule.waitForIdle()
+        composeTestRule.waitUntil(timeoutMillis = 5000) {
+            shadowOf(Looper.getMainLooper()).idle()
+            map.markers.size == 3
+        }
+        composeTestRule.waitForIdle()
+
+        assertThat(checkNotNull(map.markerWithTitle("NYC")).isVisible).isFalse()
+        assertThat(checkNotNull(map.markerWithTitle("Chicago")).isVisible).isTrue()
+    }
+
+    @Test
     internal fun testClustering_clusterItemDecoration_keepsStateWithItsItem() {
         val nycItem = SampleClusterItem(LatLng(40.7128, -74.0060), "NYC")
         val laItem = SampleClusterItem(LatLng(34.0522, -118.2437), "LA")
