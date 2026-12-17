@@ -26,7 +26,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCompositionContext
 import androidx.compose.runtime.saveable.Saver
-import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.StateFactoryMarker
@@ -188,19 +187,40 @@ public class MarkerState private constructor(position: LatLng) {
         /**
          * The default saver implementation for [MarkerState].
          *
-         * Preserves both [position] and marker info window visibility across configuration
-         * changes.
+         * Preserves [position] across configuration changes. To preserve both [position] and
+         * marker info window visibility, use [SaverWithInfoWindow].
          */
-        public val Saver: Saver<MarkerState, Any> = listSaver(
+        public val Saver: Saver<MarkerState, LatLng> = Saver(
+            save = { it.position },
+            restore = { MarkerState(it) },
+        )
+
+        /**
+         * A saver implementation for [MarkerState] that preserves both [position] and marker
+         * info window visibility across configuration changes.
+         *
+         * Also restores legacy [LatLng]-only saved states produced by [Saver].
+         */
+        public val SaverWithInfoWindow: Saver<MarkerState, Any> = Saver(
             save = {
-                listOf(
+                arrayListOf<Any>(
                     it.position,
                     it.marker?.isInfoWindowShown ?: it.pendingShowInfoWindow,
                 )
             },
             restore = { saved ->
-                MarkerState(saved[0] as LatLng).apply {
-                    pendingShowInfoWindow = saved[1] as Boolean
+                when (saved) {
+                    is LatLng -> MarkerState(saved)
+
+                    is List<*> -> {
+                        val position = saved.getOrNull(0) as? LatLng ?: return@Saver null
+                        val infoWindowShown = saved.getOrNull(1) as? Boolean ?: false
+                        MarkerState(position).apply {
+                            pendingShowInfoWindow = infoWindowShown
+                        }
+                    }
+
+                    else -> null
                 }
             },
         )
@@ -228,7 +248,7 @@ public class MarkerState private constructor(position: LatLng) {
 // for apps that still call it.
 @Suppress("DEPRECATION")
 public fun rememberMarkerState(key: String? = null, position: LatLng = LatLng(0.0, 0.0)): MarkerState =
-    rememberSaveable(key = key, saver = MarkerState.Saver) {
+    rememberSaveable(key = key, saver = MarkerState.SaverWithInfoWindow) {
         MarkerState(position)
     }
 
@@ -237,7 +257,8 @@ public fun rememberMarkerState(key: String? = null, position: LatLng = LatLng(0.
  * like 'rememberUpdatedState'.
  *
  * This cannot be used to preserve state across configuration changes. To preserve position and
- * info window visibility across configuration changes, use `rememberSaveable(saver = MarkerState.Saver)`.
+ * info window visibility across configuration changes, use
+ * `rememberSaveable(saver = MarkerState.SaverWithInfoWindow)`.
  */
 @Composable
 public fun rememberUpdatedMarkerState(position: LatLng = LatLng(0.0, 0.0)): MarkerState = remember {

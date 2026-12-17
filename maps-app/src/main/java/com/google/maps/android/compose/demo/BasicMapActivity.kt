@@ -1,4 +1,4 @@
-// Copyright 2024 Google LLC
+// Copyright 2023 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -22,8 +22,8 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -31,33 +31,18 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.displayCutoutPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentSize
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ElevatedCard
-import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -74,13 +59,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.google.android.gms.maps.CameraUpdateFactory
-import com.google.android.gms.maps.MapsInitializer
 import com.google.android.gms.maps.model.BitmapDescriptorFactory
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
@@ -104,7 +85,6 @@ import com.google.maps.android.compose.Polyline
 import com.google.maps.android.compose.demo.theme.MapsComposeSampleTheme
 import com.google.maps.android.compose.rememberCameraPositionState
 import kotlinx.coroutines.launch
-import java.util.Locale
 
 private const val TAG = "BasicMapActivity"
 
@@ -132,37 +112,37 @@ class BasicMapActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        MapsInitializer.initialize(applicationContext, MapsInitializer.Renderer.LATEST, null)
         enableEdgeToEdge()
         setContent {
-            MapsComposeSampleTheme {
-                var isMapLoaded by remember { mutableStateOf(false) }
-                // Observing and controlling the camera's state can be done with a CameraPositionState
-                val cameraPositionState = rememberCameraPositionState {
-                    position = defaultCameraPosition
-                }
+            var isMapLoaded by remember { mutableStateOf(false) }
+            // Observing and controlling the camera's state can be done with a CameraPositionState
+            val cameraPositionState = rememberCameraPositionState {
+                position = defaultCameraPosition
+            }
 
-                Box(modifier = Modifier.fillMaxSize()) {
-                    GoogleMapView(
-                        modifier = Modifier.fillMaxSize(),
-                        cameraPositionState = cameraPositionState,
-                        onMapLoaded = {
-                            isMapLoaded = true
-                        },
-                    )
-                    if (!isMapLoaded) {
-                        AnimatedVisibility(
-                            modifier = Modifier.matchParentSize(),
-                            visible = !isMapLoaded,
-                            enter = EnterTransition.None,
-                            exit = fadeOut(),
-                        ) {
-                            CircularProgressIndicator(
-                                modifier = Modifier
-                                    .background(MaterialTheme.colorScheme.background)
-                                    .wrapContentSize(),
-                            )
-                        }
+            Box(
+                modifier = Modifier.fillMaxSize()
+                    .systemBarsPadding(),
+            ) {
+                GoogleMapView(
+                    cameraPositionState = cameraPositionState,
+                    onMapLoaded = {
+                        isMapLoaded = true
+                    },
+                )
+                if (!isMapLoaded) {
+                    AnimatedVisibility(
+                        modifier = Modifier
+                            .matchParentSize(),
+                        visible = !isMapLoaded,
+                        enter = EnterTransition.None,
+                        exit = fadeOut(),
+                    ) {
+                        CircularProgressIndicator(
+                            modifier = Modifier
+                                .background(MaterialTheme.colorScheme.background)
+                                .wrapContentSize(),
+                        )
                     }
                 }
             }
@@ -178,19 +158,19 @@ fun GoogleMapView(
     mapColorScheme: ComposeMapColorScheme = ComposeMapColorScheme.FOLLOW_SYSTEM,
     content: @Composable () -> Unit = {},
 ) {
-    val singaporeState = rememberSaveable(saver = MarkerState.Saver) {
+    val singaporeState = rememberSaveable(saver = MarkerState.SaverWithInfoWindow) {
         MarkerState(position = singapore)
     }
-    val singapore2State = rememberSaveable(saver = MarkerState.Saver) {
+    val singapore2State = rememberSaveable(saver = MarkerState.SaverWithInfoWindow) {
         MarkerState(position = singapore2)
     }
-    val singapore3State = rememberSaveable(saver = MarkerState.Saver) {
+    val singapore3State = rememberSaveable(saver = MarkerState.SaverWithInfoWindow) {
         MarkerState(position = singapore3)
     }
-    val singapore4State = rememberSaveable(saver = MarkerState.Saver) {
+    val singapore4State = rememberSaveable(saver = MarkerState.SaverWithInfoWindow) {
         MarkerState(position = singapore4)
     }
-    val singapore5State = rememberSaveable(saver = MarkerState.Saver) {
+    val singapore5State = rememberSaveable(saver = MarkerState.SaverWithInfoWindow) {
         MarkerState(position = singapore5)
     }
 
@@ -212,505 +192,182 @@ fun GoogleMapView(
         mutableStateOf(MapProperties(mapType = MapType.NORMAL))
     }
     var mapVisible by remember { mutableStateOf(true) }
-    var settingsExpanded by remember { mutableStateOf(false) }
 
     var darkMode by remember { mutableStateOf(mapColorScheme) }
-    var statusExpanded by remember { mutableStateOf(false) }
     val systemInDarkTheme = isSystemInDarkTheme()
-    val coroutineScope = rememberCoroutineScope()
 
-    Box(modifier = modifier.fillMaxSize()) {
-        if (mapVisible) {
-            GoogleMap(
-                modifier = Modifier.fillMaxSize(),
-                cameraPositionState = cameraPositionState,
-                properties = mapProperties,
-                uiSettings = uiSettings,
-                onMapLoaded = onMapLoaded,
-                onPOIClick = {
-                    Log.d(TAG, "POI clicked: ${it.name}")
-                },
-                mapColorScheme = darkMode,
+    if (mapVisible) {
+        GoogleMap(
+            modifier = modifier,
+            cameraPositionState = cameraPositionState,
+            properties = mapProperties,
+            uiSettings = uiSettings,
+            onMapLoaded = onMapLoaded,
+            onPOIClick = {
+                Log.d(TAG, "POI clicked: ${it.name}")
+            },
+            mapColorScheme = darkMode,
+        ) {
+            // Drawing on the map is accomplished with a child-based API
+            val markerClick: (Marker) -> Boolean = {
+                Log.d(TAG, "${it.title} was clicked")
+                cameraPositionState.projection?.let { projection ->
+                    Log.d(TAG, "The current projection is: $projection")
+                }
+                false
+            }
+            MarkerInfoWindowContent(
+                state = singaporeState,
+                title = "Zoom in has been tapped $ticker times.",
+                onClick = markerClick,
+                draggable = true,
             ) {
-                // Drawing on the map is accomplished with a child-based API
-                val markerClick: (Marker) -> Boolean = {
-                    Log.d(TAG, "${it.title} was clicked")
-                    cameraPositionState.projection?.let { projection ->
-                        Log.d(TAG, "The current projection is: $projection")
-                    }
-                    false
-                }
-                MarkerInfoWindowContent(
-                    state = singaporeState,
-                    title = "Zoom in has been tapped $ticker times.",
-                    onClick = markerClick,
-                    draggable = true,
+                Text(it.title ?: "Title", color = Color.Red)
+            }
+            MarkerInfoWindowContent(
+                state = singapore2State,
+                title = "Marker with custom info window.\nZoom in has been tapped $ticker times.",
+                icon = BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_BLUE),
+                onClick = markerClick,
+            ) {
+                Text(it.title ?: "Title", color = Color.Blue)
+            }
+            Marker(
+                state = singapore3State,
+                title = "Marker in Singapore",
+                onClick = markerClick,
+            )
+            MarkerComposable(
+                title = "Marker Composable",
+                keys = arrayOf("singapore4"),
+                state = singapore4State,
+                onClick = markerClick,
+            ) {
+                Box(
+                    modifier = Modifier
+                        .width(88.dp)
+                        .height(36.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(Color.Red),
+                    contentAlignment = Alignment.Center,
                 ) {
-                    Text(it.title ?: "Title", color = Color.Red)
+                    Text(
+                        text = "Compose Marker",
+                        textAlign = TextAlign.Center,
+                    )
                 }
-                MarkerInfoWindowContent(
-                    state = singapore2State,
-                    title = "Marker with custom info window.\nZoom in has been tapped $ticker times.",
-                    icon = BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_BLUE),
-                    onClick = markerClick,
-                ) {
+            }
+            MarkerInfoWindowComposable(
+                keys = arrayOf("singapore5"),
+                state = singapore5State,
+                onClick = markerClick,
+                title = "Marker with custom Composable info window",
+                infoContent = {
                     Text(it.title ?: "Title", color = Color.Blue)
-                }
-                Marker(
-                    state = singapore3State,
-                    title = "Marker in Singapore",
-                    onClick = markerClick,
-                )
-                MarkerComposable(
-                    title = "Marker Composable",
-                    keys = arrayOf("singapore4"),
-                    state = singapore4State,
-                    onClick = markerClick,
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(Color(0xFFD32F2F))
-                            .padding(horizontal = 10.dp, vertical = 6.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            text = "Compose Marker",
-                            color = Color.White,
-                            style = MaterialTheme.typography.labelMedium,
-                            maxLines = 1,
-                            textAlign = TextAlign.Center,
-                        )
-                    }
-                }
-                MarkerInfoWindowComposable(
-                    keys = arrayOf("singapore5"),
-                    state = singapore5State,
-                    onClick = markerClick,
-                    title = "Marker with custom Composable info window",
-                    infoContent = {
-                        Surface(
-                            shape = RoundedCornerShape(10.dp),
-                            color = MaterialTheme.colorScheme.surface,
-                            shadowElevation = 4.dp,
-                        ) {
-                            Text(
-                                text = it.title ?: "Title",
-                                color = MaterialTheme.colorScheme.primary,
-                                style = MaterialTheme.typography.bodyMedium,
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                            )
-                        }
-                    },
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(Color(0xFFD32F2F))
-                            .padding(horizontal = 10.dp, vertical = 6.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            text = "Compose InfoWindow",
-                            color = Color.White,
-                            style = MaterialTheme.typography.labelMedium,
-                            maxLines = 1,
-                            textAlign = TextAlign.Center,
-                        )
-                    }
-                }
-
-                Circle(
-                    center = circleCenter,
-                    fillColor = MaterialTheme.colorScheme.secondary,
-                    strokeColor = MaterialTheme.colorScheme.secondary,
-                    radius = 1000.0,
-                )
-
-                Polyline(
-                    points = polylinePoints,
-                    tag = "Polyline A",
-                )
-
-                Polyline(
-                    points = polylineSpanPoints,
-                    spans = styleSpanList,
-                    tag = "Polyline B",
-                )
-
-                Polygon(
-                    points = polygonPoints,
-                    fillColor = Color.Black.copy(alpha = 0.5f),
-                )
-
-                content()
-            }
-        }
-
-        Column(
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .statusBarsPadding()
-                .displayCutoutPadding()
-                .padding(top = 12.dp, end = 16.dp),
-            horizontalAlignment = Alignment.End,
-        ) {
-            FilledTonalIconButton(
-                onClick = { settingsExpanded = !settingsExpanded },
-                modifier = Modifier
-                    .size(52.dp)
-                    .testTag("mapSettingsButton"),
+                },
             ) {
-                Icon(
-                    imageVector = if (settingsExpanded) Icons.Filled.Close else Icons.Filled.Settings,
-                    contentDescription = if (settingsExpanded) "Close map settings" else "Open map settings",
-                    modifier = Modifier.size(26.dp),
-                )
+                Box(
+                    modifier = Modifier
+                        .width(88.dp)
+                        .height(36.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(Color.Red),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = "Compose MarkerInfoWindow",
+                        textAlign = TextAlign.Center,
+                    )
+                }
             }
 
-            AnimatedVisibility(visible = settingsExpanded) {
-                MapSettingsPanel(
-                    selectedMapType = mapProperties.mapType,
-                    selectedColorScheme = darkMode,
-                    mapVisible = mapVisible,
-                    shouldAnimateZoom = shouldAnimateZoom,
-                    zoomControlsEnabled = uiSettings.zoomControlsEnabled,
-                    onMapTypeClick = {
-                        Log.d("GoogleMap", "Selected map type $it")
-                        mapProperties = mapProperties.copy(mapType = it)
-                    },
-                    onColorSchemeClick = { darkMode = it },
-                    onResetMap = {
-                        mapProperties = mapProperties.copy(mapType = MapType.NORMAL)
-                        cameraPositionState.position = defaultCameraPosition
-                        singaporeState.position = singapore
-                        singaporeState.hideInfoWindow()
-                    },
-                    onToggleMap = { mapVisible = !mapVisible },
-                    onZoomOut = {
-                        if (shouldAnimateZoom) {
-                            coroutineScope.launch {
-                                cameraPositionState.animate(CameraUpdateFactory.zoomOut())
-                            }
-                        } else {
-                            cameraPositionState.move(CameraUpdateFactory.zoomOut())
-                        }
-                    },
-                    onZoomIn = {
-                        if (shouldAnimateZoom) {
-                            coroutineScope.launch {
-                                cameraPositionState.animate(CameraUpdateFactory.zoomIn())
-                            }
-                        } else {
-                            cameraPositionState.move(CameraUpdateFactory.zoomIn())
-                        }
-                        ticker++
-                    },
-                    onCameraAnimationCheckedChange = { shouldAnimateZoom = it },
-                    onZoomControlsCheckedChange = {
-                        uiSettings = uiSettings.copy(zoomControlsEnabled = it)
-                    },
-                )
-            }
-        }
-
-        Surface(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .fillMaxWidth()
-                .clickable { statusExpanded = !statusExpanded },
-            shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
-            tonalElevation = 3.dp,
-            shadowElevation = 6.dp,
-        ) {
-            MapStatusSheetContent(
-                cameraPositionState = cameraPositionState,
-                markerState = singaporeState,
-                expanded = statusExpanded,
-                modifier = Modifier.navigationBarsPadding(),
+            Circle(
+                center = circleCenter,
+                fillColor = MaterialTheme.colorScheme.secondary,
+                strokeColor = MaterialTheme.colorScheme.secondary,
+                radius = 1000.0,
             )
+
+            Polyline(
+                points = polylinePoints,
+                tag = "Polyline A",
+            )
+
+            Polyline(
+                points = polylineSpanPoints,
+                spans = styleSpanList,
+                tag = "Polyline B",
+            )
+
+            Polygon(
+                points = polygonPoints,
+                fillColor = Color.Black.copy(alpha = 0.5f),
+            )
+
+            content()
         }
     }
-}
-
-@Composable
-private fun MapSettingsPanel(
-    selectedMapType: MapType,
-    selectedColorScheme: ComposeMapColorScheme,
-    mapVisible: Boolean,
-    shouldAnimateZoom: Boolean,
-    zoomControlsEnabled: Boolean,
-    onMapTypeClick: (MapType) -> Unit,
-    onColorSchemeClick: (ComposeMapColorScheme) -> Unit,
-    onResetMap: () -> Unit,
-    onToggleMap: () -> Unit,
-    onZoomOut: () -> Unit,
-    onZoomIn: () -> Unit,
-    onCameraAnimationCheckedChange: (Boolean) -> Unit,
-    onZoomControlsCheckedChange: (Boolean) -> Unit,
-) {
-    ElevatedCard(
-        modifier = Modifier
-            .padding(top = 8.dp)
-            .widthIn(max = 300.dp),
-    ) {
-        Column(
-            modifier = Modifier.padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Text(
-                text = "Map Type",
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                MapType.entries.forEach { type ->
-                    FilterChip(
-                        selected = type == selectedMapType,
-                        onClick = { onMapTypeClick(type) },
-                        label = { Text(type.name.lowercase().replaceFirstChar(Char::titlecase)) },
-                    )
-                }
-            }
-
-            Text(
-                text = "Color Scheme",
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                val schemes = listOf(
-                    ComposeMapColorScheme.FOLLOW_SYSTEM to "Follow",
-                    ComposeMapColorScheme.LIGHT to "Light",
-                    ComposeMapColorScheme.DARK to "Dark",
-                )
-                schemes.forEach { (scheme, label) ->
-                    FilterChip(
-                        selected = scheme == selectedColorScheme,
-                        onClick = { onColorSchemeClick(scheme) },
-                        label = { Text(label) },
-                        modifier = if (scheme == ComposeMapColorScheme.DARK) {
-                            Modifier.testTag("toggleDarkMode")
-                        } else {
-                            Modifier
-                        },
-                    )
-                }
-            }
-
-            HorizontalDivider()
-
-            SettingsSwitchRow(
-                label = "Show Map",
-                checked = mapVisible,
-                onCheckedChange = { onToggleMap() },
-                switchTestTag = "toggleMapVisibility",
-            )
-            SettingsSwitchRow(
-                label = "Camera Animations",
-                checked = shouldAnimateZoom,
-                onCheckedChange = onCameraAnimationCheckedChange,
-                switchTestTag = "cameraAnimations",
-            )
-            SettingsSwitchRow(
-                label = "Zoom Controls",
-                checked = zoomControlsEnabled,
-                onCheckedChange = onZoomControlsCheckedChange,
-            )
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = "Zoom",
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.weight(1f),
-                )
-                CompactActionButton("-", onZoomOut)
-                CompactActionButton("+", onZoomIn)
-            }
-
-            CompactActionButton(
+    Column {
+        MapTypeControls(onMapTypeClick = {
+            Log.d("GoogleMap", "Selected map type $it")
+            mapProperties = mapProperties.copy(mapType = it)
+        })
+        Row {
+            MapButton(
                 text = "Reset Map",
-                onClick = onResetMap,
-                modifier = Modifier.fillMaxWidth(),
+                onClick = {
+                    mapProperties = mapProperties.copy(mapType = MapType.NORMAL)
+                    cameraPositionState.position = defaultCameraPosition
+                    singaporeState.position = singapore
+                    singaporeState.hideInfoWindow()
+                },
             )
-        }
-    }
-}
-
-@Composable
-private fun SettingsSwitchRow(
-    label: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-    switchTestTag: String? = null,
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(text = label, style = MaterialTheme.typography.bodyMedium)
-        Switch(
-            checked = checked,
-            onCheckedChange = onCheckedChange,
-            modifier = if (switchTestTag != null) Modifier.testTag(switchTestTag) else Modifier,
-        )
-    }
-}
-
-@Composable
-private fun CompactActionButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Button(
-        modifier = modifier,
-        colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-        ),
-        onClick = onClick,
-    ) {
-        Text(text = text, style = MaterialTheme.typography.labelMedium, maxLines = 1)
-    }
-}
-
-@Composable
-private fun MapStatusSheetContent(
-    cameraPositionState: CameraPositionState,
-    markerState: MarkerState,
-    expanded: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    val camPos = cameraPositionState.position
-    val markerPos = markerState.position
-
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Box(
-            modifier = Modifier
-                .size(width = 32.dp, height = 4.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)),
-        )
-
-        // Collapsed peek row: compact visual status for camera and marker.
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            StatusPill(
-                label = "Camera",
-                active = cameraPositionState.isMoving,
-                activeText = "Moving",
-                idleText = "Stationary",
-            )
-            StatusPill(
-                label = "Marker",
-                active = markerState.isDragging,
-                activeText = "Dragging",
-                idleText = "Stationary",
-            )
-        }
-
-        AnimatedVisibility(visible = expanded) {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                HorizontalDivider()
-
-                // Expanded telemetry: compact coordinates with practical precision.
-                TelemetryRow(
-                    label = "Camera",
-                    value = String.format(
-                        Locale.US,
-                        "%.4f, %.4f · z%.1f · %.0f°t · %.0f°b",
-                        camPos.target.latitude,
-                        camPos.target.longitude,
-                        camPos.zoom,
-                        camPos.tilt,
-                        camPos.bearing,
-                    ),
-                )
-                TelemetryRow(
-                    label = "Marker",
-                    value = String.format(
-                        Locale.US,
-                        "%.4f, %.4f",
-                        markerPos.latitude,
-                        markerPos.longitude,
-                    ),
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-            }
-        }
-    }
-}
-
-@Composable
-private fun StatusPill(label: String, active: Boolean, activeText: String, idleText: String) {
-    val dotColor = if (active) Color(0xFF2E7D32) else MaterialTheme.colorScheme.outline
-    Surface(
-        shape = RoundedCornerShape(50),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f),
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            Box(
+            MapButton(
+                text = "Toggle Map",
+                onClick = { mapVisible = !mapVisible },
                 modifier = Modifier
-                    .size(8.dp)
-                    .clip(CircleShape)
-                    .background(dotColor),
+                    .testTag("toggleMapVisibility"),
             )
-            Text(
-                text = "$label: ${if (active) activeText else idleText}",
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
+            MapButton(
+                text = "Toggle Dark Mode",
+                onClick = {
+                    darkMode = toggledMapColorScheme(darkMode, systemInDarkTheme)
+                },
+                modifier = Modifier
+                    .testTag("toggleDarkMode"),
             )
         }
-    }
-}
-
-@Composable
-private fun TelemetryRow(label: String, value: String) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.width(56.dp),
+        val coroutineScope = rememberCoroutineScope()
+        ZoomControls(
+            shouldAnimateZoom,
+            uiSettings.zoomControlsEnabled,
+            onZoomOut = {
+                if (shouldAnimateZoom) {
+                    coroutineScope.launch {
+                        cameraPositionState.animate(CameraUpdateFactory.zoomOut())
+                    }
+                } else {
+                    cameraPositionState.move(CameraUpdateFactory.zoomOut())
+                }
+            },
+            onZoomIn = {
+                if (shouldAnimateZoom) {
+                    coroutineScope.launch {
+                        cameraPositionState.animate(CameraUpdateFactory.zoomIn())
+                    }
+                } else {
+                    cameraPositionState.move(CameraUpdateFactory.zoomIn())
+                }
+                ticker++
+            },
+            onCameraAnimationCheckedChange = {
+                shouldAnimateZoom = it
+            },
+            onZoomControlsCheckedChange = {
+                uiSettings = uiSettings.copy(zoomControlsEnabled = it)
+            },
         )
-        Text(
-            text = value,
-            style = MaterialTheme.typography.labelMedium,
-            fontFamily = FontFamily.Monospace,
-            maxLines = 1,
-            textAlign = TextAlign.End,
-            modifier = Modifier.weight(1f),
-        )
+        DebugView(cameraPositionState, singaporeState)
     }
 }
 
@@ -727,7 +384,84 @@ internal fun toggledMapColorScheme(current: ComposeMapColorScheme, systemInDarkT
         }
     }
 
-@Preview
+@Composable
+private fun MapTypeControls(onMapTypeClick: (MapType) -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .horizontalScroll(state = ScrollState(0)),
+        horizontalArrangement = Arrangement.Center,
+    ) {
+        MapType.entries.forEach {
+            MapTypeButton(type = it) { onMapTypeClick(it) }
+        }
+    }
+}
+
+@Composable
+private fun MapTypeButton(type: MapType, onClick: () -> Unit) = MapButton(text = type.toString(), onClick = onClick)
+
+@Composable
+private fun ZoomControls(
+    isCameraAnimationChecked: Boolean,
+    isZoomControlsEnabledChecked: Boolean,
+    onZoomOut: () -> Unit,
+    onZoomIn: () -> Unit,
+    onCameraAnimationCheckedChange: (Boolean) -> Unit,
+    onZoomControlsCheckedChange: (Boolean) -> Unit,
+) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+        MapButton("-", onClick = { onZoomOut() })
+        MapButton("+", onClick = { onZoomIn() })
+        Column(verticalArrangement = Arrangement.Center) {
+            Text(text = "Camera Animations On?")
+            Switch(
+                isCameraAnimationChecked,
+                onCheckedChange = onCameraAnimationCheckedChange,
+                modifier = Modifier.testTag("cameraAnimations"),
+            )
+            Text(text = "Zoom Controls On?")
+            Switch(
+                isZoomControlsEnabledChecked,
+                onCheckedChange = onZoomControlsCheckedChange,
+            )
+        }
+    }
+}
+
+@Composable
+private fun MapButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Button(
+        modifier = modifier.padding(4.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = MaterialTheme.colorScheme.onPrimary,
+            contentColor = MaterialTheme.colorScheme.primary,
+        ),
+        onClick = onClick,
+    ) {
+        Text(text = text, style = MaterialTheme.typography.bodyLarge)
+    }
+}
+
+@Composable
+private fun DebugView(cameraPositionState: CameraPositionState, markerState: MarkerState) {
+    Column(
+        Modifier
+            .fillMaxWidth(),
+        verticalArrangement = Arrangement.Center,
+    ) {
+        val moving =
+            if (cameraPositionState.isMoving) "moving" else "not moving"
+        Text(text = "Camera is $moving")
+        Text(text = "Camera position is ${cameraPositionState.position}")
+        Spacer(modifier = Modifier.height(4.dp))
+        val dragging =
+            if (markerState.isDragging) "dragging" else "not dragging"
+        Text(text = "Marker is $dragging")
+        Text(text = "Marker position is ${markerState.position}")
+    }
+}
+
 @Composable
 fun GoogleMapViewPreview() {
     MapsComposeSampleTheme {

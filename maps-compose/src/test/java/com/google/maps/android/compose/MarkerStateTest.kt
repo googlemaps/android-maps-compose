@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.CompositionContext
 import androidx.compose.runtime.Recomposer
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.SaverScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
@@ -100,9 +101,38 @@ internal class MarkerStateTest {
     }
 
     private fun saveAndRestore(state: MarkerState): MarkerState {
-        val saved = with(MarkerState.Saver) { allowAllSaverScope.save(state) }
+        val saved = with(MarkerState.SaverWithInfoWindow) { allowAllSaverScope.save(state) }
         assertThat(saved).isNotNull()
-        return checkNotNull(MarkerState.Saver.restore(checkNotNull(saved)))
+        return checkNotNull(MarkerState.SaverWithInfoWindow.restore(checkNotNull(saved)))
+    }
+
+    @Test
+    internal fun saver_preservesLatLngTypedContract() {
+        val saver: Saver<MarkerState, LatLng> = MarkerState.Saver
+        val originalState = MarkerState(sydney)
+
+        val saved: LatLng? = with(saver) { allowAllSaverScope.save(originalState) }
+        assertThat(saved).isEqualTo(sydney)
+
+        val restored = checkNotNull(saver.restore(checkNotNull(saved)))
+        assertThat(restored.position).isEqualTo(sydney)
+    }
+
+    @Test
+    internal fun saverWithInfoWindow_restoresLegacyLatLngSavedState() {
+        val restored = checkNotNull(MarkerState.SaverWithInfoWindow.restore(sydney))
+        assertThat(restored.position).isEqualTo(sydney)
+
+        val node = createMarkerNode(markerState = restored)
+        applier.insertBottomUp(0, node)
+        assertThat(node.marker.isInfoWindowShown).isFalse()
+    }
+
+    @Test
+    internal fun saverWithInfoWindow_returnsNullForInvalidSavedState() {
+        assertThat(MarkerState.SaverWithInfoWindow.restore("unexpected")).isNull()
+        assertThat(MarkerState.SaverWithInfoWindow.restore(emptyList<Any>())).isNull()
+        assertThat(MarkerState.SaverWithInfoWindow.restore(listOf("not-a-latlng", true))).isNull()
     }
 
     @Test
@@ -248,7 +278,7 @@ internal class MarkerStateTest {
         var currentMap: GoogleMap? = null
 
         restorationTester.setContent {
-            val markerState = rememberSaveable(saver = MarkerState.Saver) {
+            val markerState = rememberSaveable(saver = MarkerState.SaverWithInfoWindow) {
                 MarkerState(sydney)
             }
             GoogleMap(modifier = Modifier.fillMaxSize()) {
@@ -281,7 +311,7 @@ internal class MarkerStateTest {
         var currentMap: GoogleMap? = null
 
         restorationTester.setContent {
-            val markerState = rememberSaveable(saver = MarkerState.Saver) {
+            val markerState = rememberSaveable(saver = MarkerState.SaverWithInfoWindow) {
                 MarkerState(sydney)
             }
             GoogleMap(modifier = Modifier.fillMaxSize()) {
@@ -320,7 +350,7 @@ internal class MarkerStateTest {
                 MapEffect(Unit) { map ->
                     currentMap = map
                 }
-                val markerState = rememberSaveable(saver = MarkerState.Saver) {
+                val markerState = rememberSaveable(saver = MarkerState.SaverWithInfoWindow) {
                     MarkerState(sydney)
                 }
                 Marker(
@@ -333,6 +363,38 @@ internal class MarkerStateTest {
 
         val mapBefore = checkNotNull(currentMap)
         mapBefore.clickMarker("Sydney Inside")
+        assertThat(mapBefore.markers.single().isInfoWindowShown).isTrue()
+
+        restorationTester.emulateSavedInstanceStateRestore()
+        composeTestRule.waitForIdle()
+
+        val mapAfter = checkNotNull(currentMap)
+        assertThat(mapAfter).isNotSameInstanceAs(mapBefore)
+        assertThat(mapAfter.markers.single().isInfoWindowShown).isTrue()
+    }
+
+    @Test
+    @Suppress("DEPRECATION")
+    internal fun stateRestoration_rememberMarkerState_preservesInfoWindowAcrossConfigChange() {
+        val restorationTester = StateRestorationTester(composeTestRule)
+        var currentMap: GoogleMap? = null
+
+        restorationTester.setContent {
+            val markerState = rememberMarkerState(key = "sydney", position = sydney)
+            GoogleMap(modifier = Modifier.fillMaxSize()) {
+                MapEffect(Unit) { map ->
+                    currentMap = map
+                }
+                Marker(
+                    state = markerState,
+                    title = "Sydney Legacy",
+                )
+            }
+        }
+        composeTestRule.waitForIdle()
+
+        val mapBefore = checkNotNull(currentMap)
+        mapBefore.clickMarker("Sydney Legacy")
         assertThat(mapBefore.markers.single().isInfoWindowShown).isTrue()
 
         restorationTester.emulateSavedInstanceStateRestore()
