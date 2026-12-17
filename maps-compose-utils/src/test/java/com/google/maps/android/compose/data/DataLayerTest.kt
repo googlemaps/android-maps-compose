@@ -38,10 +38,12 @@ import io.mockk.runs
 import io.mockk.verify
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -285,6 +287,25 @@ public class DataLayerTest {
     }
 
     @Test
+    public fun testLoadLayerWithErrorCallbackReportsTimeoutCancellationToOnError() {
+        runTest {
+            var capturedError: Throwable? = null
+
+            val result = loadLayerWithErrorCallback(
+                defaultErrorMessage = "Default message",
+                onError = { capturedError = it },
+            ) {
+                withTimeout(1L) {
+                    awaitCancellation()
+                }
+            }
+
+            assertNull(result)
+            assertTrue(capturedError is TimeoutCancellationException)
+        }
+    }
+
+    @Test
     public fun testDispatchFeatureClickInvokesCallbackOnlyForMatchingRendererFeature() {
         val renderer = mockk<MapViewRenderer>()
         val feature = Feature(
@@ -298,11 +319,32 @@ public class DataLayerTest {
 
         val clickedFeatures = mutableListOf<Feature>()
 
-        assertTrue(dispatchFeatureClick(renderer, ownedMarker) { clickedFeatures += it })
-        assertFalse(dispatchFeatureClick(renderer, foreignMarker) { clickedFeatures += it })
-        assertFalse(dispatchFeatureClick(null, ownedMarker) { clickedFeatures += it })
+        assertTrue(
+            dispatchFeatureClick(renderer, ownedMarker) {
+                clickedFeatures += it
+                true
+            },
+        )
+        assertFalse(
+            dispatchFeatureClick(renderer, ownedMarker) {
+                clickedFeatures += it
+                false
+            },
+        )
+        assertFalse(
+            dispatchFeatureClick(renderer, foreignMarker) {
+                clickedFeatures += it
+                true
+            },
+        )
+        assertFalse(
+            dispatchFeatureClick(null, ownedMarker) {
+                clickedFeatures += it
+                true
+            },
+        )
 
-        assertEquals(listOf(feature), clickedFeatures)
+        assertEquals(listOf(feature, feature), clickedFeatures)
     }
 
     private data class Quad<A, B, C, D>(val first: A, val second: B, val third: C, val fourth: D)

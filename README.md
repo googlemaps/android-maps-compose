@@ -544,13 +544,13 @@ GoogleMap(
 
 Use `rememberDataLayer` together with `DataLayerOverlay` (single layer) or `DataSceneOverlay` (multiple layers) to asynchronously parse and render GeoJSON, KML, KMZ, and GPX datasets onto a `GoogleMap`.
 
-`rememberDataLayer` supports loading from:
+`rememberDataLayer` / `rememberDataLayerFromStream` support loading from:
 - **App assets**: `rememberDataLayer(assetName = "sample_bay_area.geojson")`
 - **Raw resources**: `rememberDataLayer(rawResourceId = R.raw.sample_bay_area_kml, fileName = "sample_bay_area_kml.kml")`
 - **Content/file URIs**: `rememberDataLayer(uri = selectedUri)`
-- **Arbitrary streams** (remote URLs, `File`, or in-memory strings): `rememberDataLayer(key = url, fileName = "trail.gpx") { openInputStream(url) }`
+- **Arbitrary streams** (remote URLs, `File`, or in-memory strings): `rememberDataLayerFromStream(key = url, fileName = "trail.gpx") { openInputStream(url) }`
 
-While a new source is loading, the previously loaded layer remains visible to avoid flickering; if loading or parsing fails, the layer resets to `null` and `onError` is invoked. Pass `onFeatureClick` to handle taps on rendered markers, polylines, polygons, and ground overlays.
+While a new source is loading, the previously loaded layer remains visible to avoid flickering; if loading or parsing fails, the layer resets to `null` and `onError` is invoked. Pass `onFeatureClick` to handle taps on rendered markers, polylines, and polygons (return `true` on point clicks to suppress the default info window and camera move, or `false` to keep default behavior).
 
 The [DataLayerOverlayActivity](maps-app/src/main/java/com/google/maps/android/compose/demo/DataLayerOverlayActivity.kt) demonstrates switching between GeoJSON, KML, and GPX sources, toggling Advanced Markers, and inspecting clicked features.
 
@@ -571,6 +571,7 @@ GoogleMap(
             onFeatureClick = { feature ->
                 val title = feature.properties["title"] ?: feature.properties["name"]
                 Log.d("DataLayer", "Clicked feature: $title")
+                false // Return true to suppress default marker info window & camera move
             },
         )
     }

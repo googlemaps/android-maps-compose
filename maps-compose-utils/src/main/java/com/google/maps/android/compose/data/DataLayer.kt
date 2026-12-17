@@ -49,6 +49,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.io.FileNotFoundException
 import java.io.InputStream
@@ -66,9 +68,10 @@ import java.io.InputStream
  * @param polygonManager an optional [PolygonManager] to manage rendered polygons.
  * @param polylineManager an optional [PolylineManager] to manage rendered polylines.
  * @param groundOverlayManager an optional [GroundOverlayManager] to manage rendered ground overlays.
- * @param onFeatureClick an optional callback invoked when a rendered point, polyline, polygon, or
- * ground overlay feature belonging to [scene] is clicked. Point clicks still allow the default
- * marker info window to open.
+ * @param onFeatureClick an optional callback invoked when a rendered point, polyline, or polygon
+ * feature belonging to [scene] is clicked. For point features, return `true` to consume the event
+ * and suppress the default marker info window and camera move, or `false` to preserve default
+ * behavior. The return value is ignored for polyline and polygon clicks.
  */
 @Composable
 @GoogleMapComposable
@@ -81,7 +84,7 @@ public fun DataSceneOverlay(
     polygonManager: PolygonManager? = null,
     polylineManager: PolylineManager? = null,
     groundOverlayManager: GroundOverlayManager? = null,
-    onFeatureClick: ((Feature) -> Unit)? = null,
+    onFeatureClick: ((Feature) -> Boolean)? = null,
 ) {
     val reattach = rememberReattachClickListenersHandle()
     val rendererHolder = remember { RendererHolder() }
@@ -91,16 +94,12 @@ public fun DataSceneOverlay(
         InputHandler(
             onMarkerClick = { marker ->
                 dispatchFeatureClick(rendererHolder.renderer, marker, currentOnFeatureClick)
-                false
             },
             onPolygonClick = { polygon ->
                 dispatchFeatureClick(rendererHolder.renderer, polygon, currentOnFeatureClick)
             },
             onPolylineClick = { polyline ->
                 dispatchFeatureClick(rendererHolder.renderer, polyline, currentOnFeatureClick)
-            },
-            onGroundOverlayClick = { groundOverlay ->
-                dispatchFeatureClick(rendererHolder.renderer, groundOverlay, currentOnFeatureClick)
             },
         )
     }
@@ -146,9 +145,10 @@ public fun DataSceneOverlay(
  * @param polygonManager an optional [PolygonManager] to manage rendered polygons.
  * @param polylineManager an optional [PolylineManager] to manage rendered polylines.
  * @param groundOverlayManager an optional [GroundOverlayManager] to manage rendered ground overlays.
- * @param onFeatureClick an optional callback invoked when a rendered point, polyline, polygon, or
- * ground overlay feature belonging to [layer] is clicked. Point clicks still allow the default
- * marker info window to open.
+ * @param onFeatureClick an optional callback invoked when a rendered point, polyline, or polygon
+ * feature belonging to [layer] is clicked. For point features, return `true` to consume the event
+ * and suppress the default marker info window and camera move, or `false` to preserve default
+ * behavior. The return value is ignored for polyline and polygon clicks.
  */
 @Composable
 @GoogleMapComposable
@@ -161,7 +161,7 @@ public fun DataLayerOverlay(
     polygonManager: PolygonManager? = null,
     polylineManager: PolylineManager? = null,
     groundOverlayManager: GroundOverlayManager? = null,
-    onFeatureClick: ((Feature) -> Unit)? = null,
+    onFeatureClick: ((Feature) -> Boolean)? = null,
 ) {
     val scene = remember(layer) { DataScene(listOf(layer)) }
     DataSceneOverlay(
@@ -330,7 +330,7 @@ public fun rememberDataLayer(
  */
 @Composable
 @MapsComposeExperimentalApi
-public fun rememberDataLayer(
+public fun rememberDataLayerFromStream(
     key: Any?,
     fileName: String? = null,
     ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
@@ -362,11 +362,10 @@ private class RendererHolder {
 internal fun dispatchFeatureClick(
     renderer: MapViewRenderer?,
     mapObject: Any,
-    onFeatureClick: (Feature) -> Unit,
+    onFeatureClick: (Feature) -> Boolean,
 ): Boolean {
     val feature = renderer?.getFeatureForMapObject(mapObject) ?: return false
-    onFeatureClick(feature)
-    return true
+    return onFeatureClick(feature)
 }
 
 @Composable
@@ -396,7 +395,11 @@ internal suspend fun loadLayerWithErrorCallback(
     loaderBlock: suspend () -> DataLayer?,
 ): DataLayer? {
     val result = runCatching { loaderBlock() }
-    result.exceptionOrNull()?.let { if (it is CancellationException) throw it }
+    result.exceptionOrNull()?.let { throwable ->
+        if (throwable is CancellationException) {
+            currentCoroutineContext().ensureActive()
+        }
+    }
     val layer = result.getOrNull()
     return if (layer != null) {
         layer

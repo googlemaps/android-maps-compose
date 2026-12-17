@@ -160,7 +160,7 @@ internal class RememberDataLayerTest {
         val capturedErrors = mutableListOf<Throwable>()
 
         composeTestRule.setContent {
-            observedLayer = rememberDataLayer(
+            observedLayer = rememberDataLayerFromStream(
                 key = sourceKey,
                 fileName = "places.geojson",
                 ioDispatcher = Dispatchers.Unconfined,
