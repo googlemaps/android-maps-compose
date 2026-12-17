@@ -25,7 +25,7 @@ require combining the raw execution data rather than the XML reports.
 
 JVM tests run by `./gradlew koverXmlReportDebug`, covering the three published library modules.
 
-Measured at `f318523` (#1048), recorded 2026-12-16T21:31:31Z.
+Measured at `6b1ce87` (#1124), recorded 2026-12-17T03:10:41Z.
 
 | Module | Lines | Line % | | Branches | Branch % |
 | --- | ---: | ---: | --- | ---: | ---: |
@@ -54,6 +54,7 @@ Total line coverage per suite, newest first.
 
 | Date | Commit | PR | Unit % | Change | Instr. % | Change | Subject |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| 2026-12-17 | `6b1ce87` | #1124 | 54.65% | 0.00 | n/a | n/a | docs: document MapViewDelegate and Navigation SDK sample app |
 | 2026-12-16 | `f318523` | #1048 | 54.65% | -1.44 | 47.38% | -1.89 | feat(utils): add HeatmapTileOverlay, DataSceneOverlay, DataLayerOverlay, and rememberDataLayer |
 | 2026-12-15 | `737e3f6` | #1103 | 56.09% | 0.00 | 49.27% | 0.00 | ci: block unauthorized JDK and Gradle toolchain changes in agent-leftovers check |
 | 2026-12-14 | `fbc90a8` | #1102 | 56.09% | +0.03 | 49.27% | -0.07 | test(widgets): add adversarial and map-bound Robolectric tests for ScaleBar |
@@ -83,4 +84,3 @@ Total line coverage per suite, newest first.
 | 2026-11-24 | `536cec6` | #1061 | 38.93% | +21.55 | 49.34% | +0.31 | feat: support custom MapView delegates and add Navigation SDK sample app |
 | 2026-11-24 | `0293633` | #1093 | 17.38% | 0.00 | 49.03% | n/a | ci: harden Gradle caches, handle no-op auto-fix edits, and test create_pr.py |
 | 2026-11-24 | `f88706f` | #1092 | 17.38% | 0.00 | n/a | n/a | chore: add maintainer as code owner of .github |
-| 2026-11-23 | `5076c5a` | #1089 | 17.38% | 0.00 | 48.91% | -0.10 | ci: update the Baseline Profiles pull request without needing read:org |

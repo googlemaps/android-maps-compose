@@ -724,3 +724,7 @@ timestamp,commit,pr,subject,suite,module,lines_covered,lines_total,line_pct,bran
 2026-12-16T21:31:36Z,f318523,1048,"feat(utils): add HeatmapTileOverlay, DataSceneOverlay, DataLayerOverlay, and rememberDataLayer",instrumentation,maps-compose-utils,510,1283,39.75,240,894,26.85,3774,9766,38.64
 2026-12-16T21:31:36Z,f318523,1048,"feat(utils): add HeatmapTileOverlay, DataSceneOverlay, DataLayerOverlay, and rememberDataLayer",instrumentation,maps-compose-widgets,156,198,78.79,48,97,49.48,984,1229,80.07
 2026-12-16T21:31:36Z,f318523,1048,"feat(utils): add HeatmapTileOverlay, DataSceneOverlay, DataLayerOverlay, and rememberDataLayer",instrumentation,TOTAL,2987,6304,47.38,1012,3046,33.22,22093,50448,43.79
+2026-12-17T03:10:41Z,6b1ce87,1124,docs: document MapViewDelegate and Navigation SDK sample app,unit,maps-compose,1014,2123,47.76,337,1964,17.16,10104,26779,37.73
+2026-12-17T03:10:41Z,6b1ce87,1124,docs: document MapViewDelegate and Navigation SDK sample app,unit,maps-compose-utils,700,1065,65.73,313,850,36.82,6668,12023,55.46
+2026-12-17T03:10:41Z,6b1ce87,1124,docs: document MapViewDelegate and Navigation SDK sample app,unit,maps-compose-widgets,113,155,72.9,48,84,57.14,1368,1651,82.86
+2026-12-17T03:10:41Z,6b1ce87,1124,docs: document MapViewDelegate and Navigation SDK sample app,unit,TOTAL,1827,3343,54.65,698,2898,24.09,18140,40453,44.84
