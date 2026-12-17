@@ -139,7 +139,12 @@ class AccessibilityTraversalTests {
         var mapChangesApplied = 0
         val infoWindowMarkerState = MarkerState(position = LatLng(sydney.latitude, sydney.longitude - 0.002))
         val clusterItems = List(6) { index ->
-            MyItem(LatLng(sydney.latitude + index * 0.001, sydney.longitude), "Item $index", "Snippet", 0f)
+            MyItem(
+                LatLng(sydney.latitude + index * 0.001, sydney.longitude),
+                "$CLUSTER_ITEM_TITLE $index",
+                "Snippet",
+                0f,
+            )
         }
 
         val scrollState = ScrollState(initial = 0)
@@ -167,7 +172,7 @@ class AccessibilityTraversalTests {
                         onMapLoaded = { mapLoaded = true },
                     ) {
                         val markerState = rememberUpdatedMarkerState(position = sydney)
-                        Marker(state = markerState, title = "$PLAIN_MARKER_TITLE $generation", draggable = true)
+                        Marker(state = markerState, title = "Plain marker $generation", draggable = true)
                         MarkerComposable(
                             generation,
                             state = rememberUpdatedMarkerState(
@@ -198,12 +203,14 @@ class AccessibilityTraversalTests {
         root = forcedRoot
         composeTestRule.runOnUiThread { forcedRoot.forceAccessibilityForTesting(true) }
 
-        // Waits until the map has loaded and the accessibility tree shows its current markers.
+        // Waits until the map has loaded and the accessibility tree shows its markers. Maps SDK
+        // versions describe markers differently, but all of them use the cluster item titles,
+        // and the cluster items are the last markers to be rendered.
         fun waitForMap() {
             val timeoutMillis = TimeUnit.SECONDS.toMillis(MAP_LOAD_TIMEOUT_SECONDS)
             composeTestRule.waitUntil("map loaded", timeoutMillis) { mapLoaded }
             composeTestRule.waitUntil("markers in the accessibility tree", timeoutMillis) {
-                traverse().descriptions.any { it.startsWith("$PLAIN_MARKER_TITLE $generation") }
+                traverse().descriptions.any { it.startsWith(CLUSTER_ITEM_TITLE) }
             }
             assertTraversal(mapShown = true)
         }
@@ -238,18 +245,20 @@ class AccessibilityTraversalTests {
             .that(awaitHoverEnterEvents())
             .isGreaterThan(0)
 
+        // Keeps the map on screen, so it stays in the accessibility tree, on small screens too.
+        val scrollDelta = with(composeTestRule.density) { SCROLL_DISTANCE.toPx() }
         repeat(CYCLES) {
             generation++
             composeTestRule.runOnUiThread { infoWindowMarkerState.showInfoWindow() }
             composeTestRule.waitForIdle()
             assertTraversal(mapShown = true)
 
-            composeTestRule.runOnUiThread { scrollState.dispatchRawDelta(SCROLL_DELTA) }
+            composeTestRule.runOnUiThread { scrollState.dispatchRawDelta(scrollDelta) }
             composeTestRule.waitForIdle()
             hoverOnUiThread()
             assertTraversal(mapShown = true)
 
-            composeTestRule.runOnUiThread { scrollState.dispatchRawDelta(-SCROLL_DELTA) }
+            composeTestRule.runOnUiThread { scrollState.dispatchRawDelta(-scrollDelta) }
             composeTestRule.waitForIdle()
             hoverOnUiThread()
             assertTraversal(mapShown = true)
@@ -332,12 +341,12 @@ class AccessibilityTraversalTests {
 
     private companion object {
         const val CYCLES = 4
-        const val SCROLL_DELTA = 600f
+        val SCROLL_DISTANCE = 150.dp
         const val MAP_DESCRIPTION = "Map of Sydney"
         const val ABOVE_MAP_TEXT = "Above the map"
         const val BELOW_MAP_TEXT = "Below the map"
         val COMPOSE_TEXTS = setOf(ABOVE_MAP_TEXT, BELOW_MAP_TEXT)
-        const val PLAIN_MARKER_TITLE = "Plain marker"
+        const val CLUSTER_ITEM_TITLE = "Cluster item"
         const val MAX_FRAMES_PER_CHANGE = 10
         const val MIN_VISITED_NODES = 5
         const val HOVER_COLUMNS = 3
