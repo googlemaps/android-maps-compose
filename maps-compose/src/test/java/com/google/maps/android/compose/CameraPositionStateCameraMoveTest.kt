@@ -16,10 +16,12 @@
 
 package com.google.maps.android.compose
 
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.snapshots.ObserverHandle
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -234,7 +236,220 @@ internal class CameraPositionStateCameraMoveTest {
         assertThat(state.position).isEqualTo(frame(FRAMES - 1))
     }
 
+    // The tests below deliver several camera frames between recompositions, as happens when the
+    // map reports frames faster than composition runs, so readers do not resubscribe after every
+    // frame.
+
+    @Test
+    internal fun reader_handedIntermediateFrame_isInvalidatedWhenCameraReturnsToEarlierFrame() {
+        val state = CameraPositionState(start)
+        var lastSeen: CameraPosition? = null
+        composeTestRule.setContent {
+            val position = state.position
+            SideEffect { lastSeen = position }
+        }
+        composeTestRule.runOnIdle { state.setMap(googleMap) }
+        composeTestRule.waitForIdle()
+
+        // frame(1) is written; frame(2) arrives before the reader recomposes, so it is not.
+        composeTestRule.runOnIdle {
+            state.onCameraMove(frame(1))
+            state.onCameraMove(frame(2))
+        }
+        composeTestRule.waitForIdle()
+        assertThat(lastSeen).isEqualTo(frame(2))
+
+        // The camera comes back to frame(1), for example when panning into a bounds edge, and
+        // settles there.
+        composeTestRule.runOnIdle { state.onCameraMove(frame(1)) }
+        composeTestRule.waitForIdle()
+        assertThat(lastSeen).isEqualTo(frame(1))
+
+        composeTestRule.runOnIdle { state.onCameraIdle(frame(1)) }
+        composeTestRule.waitForIdle()
+        assertThat(lastSeen).isEqualTo(frame(1))
+        assertThat(state.position).isEqualTo(frame(1))
+    }
+
+    @Test
+    internal fun reader_handedIntermediateFrame_isInvalidatedWhenCameraSettlesOnWrittenFrame() {
+        val state = CameraPositionState(start)
+        var lastSeen: CameraPosition? = null
+        composeTestRule.setContent {
+            val position = state.position
+            SideEffect { lastSeen = position }
+        }
+        composeTestRule.runOnIdle { state.setMap(googleMap) }
+        composeTestRule.waitForIdle()
+
+        composeTestRule.runOnIdle {
+            state.onCameraMove(frame(1))
+            state.onCameraMove(frame(2))
+        }
+        composeTestRule.waitForIdle()
+        assertThat(lastSeen).isEqualTo(frame(2))
+
+        // Settles directly on the value that was last written to snapshot state.
+        composeTestRule.runOnIdle { state.onCameraIdle(frame(1)) }
+        composeTestRule.waitForIdle()
+
+        assertThat(lastSeen).isEqualTo(frame(1))
+    }
+
+    @Test
+    internal fun reader_handedIntermediateFrame_isInvalidatedWhenUnboundOnWrittenFrame() {
+        val state = CameraPositionState(start)
+        var lastSeen: CameraPosition? = null
+        composeTestRule.setContent {
+            val position = state.position
+            SideEffect { lastSeen = position }
+        }
+        composeTestRule.runOnIdle { state.setMap(googleMap) }
+        composeTestRule.waitForIdle()
+
+        composeTestRule.runOnIdle {
+            state.onCameraMove(frame(1))
+            state.onCameraMove(frame(2))
+        }
+        composeTestRule.waitForIdle()
+        composeTestRule.runOnIdle {
+            state.onCameraMove(frame(1))
+            state.setMap(null)
+        }
+        composeTestRule.waitForIdle()
+
+        assertThat(lastSeen).isEqualTo(frame(1))
+        assertThat(state.position).isEqualTo(frame(1))
+    }
+
+    @Test
+    internal fun compositionReadingPosition_seesLatestFrameWhenFramesAreCoalesced() {
+        val state = CameraPositionState(start)
+        var lastSeen: CameraPosition? = null
+        composeTestRule.setContent {
+            val position = state.position
+            SideEffect { lastSeen = position }
+        }
+        composeTestRule.runOnIdle { state.setMap(googleMap) }
+        composeTestRule.waitForIdle()
+
+        for (batch in 0 until BATCHES) {
+            composeTestRule.runOnIdle {
+                repeat(FRAMES_PER_BATCH) { i -> state.onCameraMove(frame(batch * FRAMES_PER_BATCH + i)) }
+            }
+            composeTestRule.waitForIdle()
+            assertThat(lastSeen).isEqualTo(frame((batch + 1) * FRAMES_PER_BATCH - 1))
+        }
+
+        // Go back over earlier frames, ending on one that was written mid-batch, then settle.
+        composeTestRule.runOnIdle {
+            state.onCameraMove(frame(FRAMES_PER_BATCH))
+            state.onCameraMove(frame(0))
+        }
+        composeTestRule.waitForIdle()
+        assertThat(lastSeen).isEqualTo(frame(0))
+        composeTestRule.runOnIdle { state.onCameraIdle(frame(0)) }
+        composeTestRule.waitForIdle()
+        assertThat(lastSeen).isEqualTo(frame(0))
+    }
+
+    @Test
+    internal fun derivedStateReadingPosition_seesLatestFrameWhenFramesAreCoalesced() {
+        val state = CameraPositionState(start)
+        var lastLatitude = 0.0
+        composeTestRule.setContent {
+            val latitude by remember { derivedStateOf { state.position.target.latitude } }
+            val current = latitude
+            SideEffect { lastLatitude = current }
+        }
+        composeTestRule.runOnIdle { state.setMap(googleMap) }
+        composeTestRule.waitForIdle()
+
+        composeTestRule.runOnIdle {
+            state.onCameraMove(frame(1))
+            state.onCameraMove(frame(2))
+        }
+        composeTestRule.waitForIdle()
+        assertThat(lastLatitude).isEqualTo(frame(2).target.latitude)
+
+        composeTestRule.runOnIdle { state.onCameraMove(frame(1)) }
+        composeTestRule.waitForIdle()
+        assertThat(lastLatitude).isEqualTo(frame(1).target.latitude)
+
+        composeTestRule.runOnIdle {
+            state.onCameraMove(frame(3))
+            state.onCameraMove(frame(4))
+            state.onCameraMove(frame(1))
+            state.onCameraIdle(frame(1))
+        }
+        composeTestRule.waitForIdle()
+        assertThat(lastLatitude).isEqualTo(frame(1).target.latitude)
+    }
+
+    @Test
+    internal fun snapshotFlowCollectingPosition_seesLatestFrameWhenFramesAreCoalesced() {
+        val state = CameraPositionState(start)
+        var lastCollected: CameraPosition? = null
+        composeTestRule.setContent {
+            LaunchedEffect(state) {
+                snapshotFlow { state.position }.collect { lastCollected = it }
+            }
+        }
+        composeTestRule.runOnIdle { state.setMap(googleMap) }
+        composeTestRule.waitForIdle()
+        assertThat(lastCollected).isEqualTo(start)
+
+        composeTestRule.runOnIdle {
+            state.onCameraMove(frame(1))
+            state.onCameraMove(frame(2))
+        }
+        composeTestRule.waitForIdle()
+        assertThat(lastCollected).isEqualTo(frame(2))
+
+        composeTestRule.runOnIdle { state.onCameraMove(frame(1)) }
+        composeTestRule.waitForIdle()
+        assertThat(lastCollected).isEqualTo(frame(1))
+
+        composeTestRule.runOnIdle {
+            state.onCameraMove(frame(3))
+            state.onCameraMove(frame(4))
+        }
+        composeTestRule.waitForIdle()
+        assertThat(lastCollected).isEqualTo(frame(4))
+
+        composeTestRule.runOnIdle { state.onCameraIdle(frame(3)) }
+        composeTestRule.waitForIdle()
+        assertThat(lastCollected).isEqualTo(frame(3))
+    }
+
+    @Test
+    internal fun readerUpToDate_repeatedEqualFramesDoNotWriteSnapshotState() {
+        val state = CameraPositionState(start)
+        var recompositions = 0
+        composeTestRule.setContent {
+            val position = state.position
+            SideEffect { recompositions++ }
+            check(position.zoom > 0f)
+        }
+        composeTestRule.runOnIdle { state.setMap(googleMap) }
+        composeTestRule.runOnIdle { state.onCameraMove(frame(1)) }
+        composeTestRule.waitForIdle()
+        val recompositionsBefore = recompositions
+        composeTestRule.runOnIdle { startCountingSnapshotChanges() }
+
+        // Pinching at the maximum zoom reports the same position on every frame.
+        repeat(FRAMES) {
+            composeTestRule.runOnIdle { state.onCameraMove(frame(1)) }
+            composeTestRule.waitForIdle()
+        }
+
+        assertThat(framesWithStateChanges).isEqualTo(0)
+        assertThat(recompositions).isEqualTo(recompositionsBefore)
+    }
+
     private companion object {
         const val FRAMES = 120
+        const val BATCHES = 10
+        const val FRAMES_PER_BATCH = 5
     }
 }
