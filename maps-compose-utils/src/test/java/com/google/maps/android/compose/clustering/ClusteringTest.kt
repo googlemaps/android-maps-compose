@@ -21,6 +21,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
@@ -37,8 +38,12 @@ import com.google.maps.android.clustering.view.ClusterRenderer
 import com.google.maps.android.compose.GoogleMap
 import com.google.maps.android.compose.MapEffect
 import com.google.maps.android.compose.MapsComposeExperimentalApi
+import com.google.maps.android.compose.Marker
 import com.google.maps.android.compose.rememberCameraPositionState
+import com.google.maps.android.compose.rememberUpdatedMarkerState
 import com.google.maps.android.robolectric.MapsRobolectricTestRunner
+import com.google.maps.android.robolectric.clickMarker
+import com.google.maps.android.robolectric.markerWithTitle
 import com.google.maps.android.robolectric.markers
 import com.google.maps.android.robolectric.truth.GoogleMapSubject.Companion.assertThat
 import org.junit.Rule
@@ -198,6 +203,120 @@ internal class ClusteringTest {
         assertThat(decoratedItems).contains(nycItem)
         assertThat(map).hasMarkerCount(2)
         assertThat(map.markers.map { it.rotation }).containsExactly(10f, 20f)
+    }
+
+    @Test
+    internal fun testClustering_clusterItemMarker_drawsItemsWithMarkerComposable() {
+        var underlyingMap: GoogleMap? = null
+        val clickedMarkerItems = mutableListOf<SampleClusterItem>()
+        val sfClusterItems = listOf(
+            SampleClusterItem(LatLng(37.7749, -122.4194), "SF 1"),
+            SampleClusterItem(LatLng(37.7750, -122.4195), "SF 2"),
+            SampleClusterItem(LatLng(37.7751, -122.4196), "SF 3"),
+            SampleClusterItem(LatLng(37.7752, -122.4197), "SF 4"),
+        )
+        val nycItem = SampleClusterItem(LatLng(40.7128, -74.0060), "NYC")
+        val items = sfClusterItems + nycItem
+
+        composeTestRule.setContent {
+            val cameraState = rememberCameraPositionState {
+                position = CameraPosition.fromLatLngZoom(LatLng(39.0, -98.0), 4f)
+            }
+            GoogleMap(
+                cameraPositionState = cameraState,
+            ) {
+                MapEffect(Unit) { map ->
+                    underlyingMap = map
+                }
+                Clustering(
+                    items = items,
+                    clusterItemMarker = { item ->
+                        Marker(
+                            state = rememberUpdatedMarkerState(item.position),
+                            title = "Marker ${item.title}",
+                            onClick = {
+                                clickedMarkerItems.add(item)
+                                true
+                            },
+                        )
+                    },
+                )
+            }
+        }
+
+        composeTestRule.waitForIdle()
+        // 1 cluster marker, 1 hidden renderer marker for NYC and 1 Marker composable for NYC.
+        composeTestRule.waitUntil(timeoutMillis = 5000) {
+            shadowOf(Looper.getMainLooper()).idle()
+            (underlyingMap?.markers?.size ?: 0) >= 3
+        }
+
+        val map = checkNotNull(underlyingMap)
+        assertThat(map).hasMarkerCount(3)
+        val composedMarker = checkNotNull(map.markerWithTitle("Marker NYC"))
+        assertThat(composedMarker.isVisible).isTrue()
+        assertThat(composedMarker.position).isEqualTo(nycItem.position)
+        // The renderer still adds a marker for the item, but hides it.
+        assertThat(checkNotNull(map.markerWithTitle("NYC")).isVisible).isFalse()
+        // The cluster is still drawn by the renderer.
+        assertThat(map.markers.filter { it.isVisible }).hasSize(2)
+
+        map.clickMarker(composedMarker)
+        composeTestRule.waitForIdle()
+        assertThat(clickedMarkerItems).containsExactly(nycItem)
+    }
+
+    @Test
+    internal fun testClustering_clusterItemDecoration_keepsStateWithItsItem() {
+        val nycItem = SampleClusterItem(LatLng(40.7128, -74.0060), "NYC")
+        val laItem = SampleClusterItem(LatLng(34.0522, -118.2437), "LA")
+        var itemsState by mutableStateOf(listOf(nycItem, laItem))
+        var clusterManager: ClusterManager<SampleClusterItem>? = null
+        var underlyingMap: GoogleMap? = null
+        val firstComposedOrder = mutableListOf<SampleClusterItem>()
+        val mismatches = mutableListOf<Pair<SampleClusterItem, SampleClusterItem>>()
+        val decoratedItems = mutableSetOf<SampleClusterItem>()
+
+        composeTestRule.setContent {
+            val cameraState = rememberCameraPositionState {
+                position = CameraPosition.fromLatLngZoom(LatLng(39.0, -98.0), 4f)
+            }
+            GoogleMap(cameraPositionState = cameraState) {
+                MapEffect(Unit) { map ->
+                    underlyingMap = map
+                }
+                Clustering(
+                    items = itemsState,
+                    onClusterManager = { clusterManager = it },
+                    clusterItemDecoration = { item ->
+                        val rememberedItem = remember { item }
+                        if (rememberedItem != item) mismatches.add(rememberedItem to item)
+                        if (item !in firstComposedOrder) firstComposedOrder.add(item)
+                        decoratedItems.add(item)
+                    },
+                )
+            }
+        }
+
+        composeTestRule.waitForIdle()
+        composeTestRule.waitUntil(timeoutMillis = 5000) {
+            shadowOf(Looper.getMainLooper()).idle()
+            decoratedItems.size == 2
+        }
+        assertThat(clusterManager).isNotNull()
+
+        // Remove the item composed first, so the other item moves to its position in the loop.
+        val removedItem = firstComposedOrder.first()
+        val keptItem = if (removedItem == nycItem) laItem else nycItem
+        itemsState = listOf(keptItem)
+        composeTestRule.waitForIdle()
+        composeTestRule.waitUntil(timeoutMillis = 5000) {
+            shadowOf(Looper.getMainLooper()).idle()
+            checkNotNull(clusterManager).algorithm.items.size == 1 && underlyingMap?.markers?.size == 1
+        }
+        composeTestRule.waitForIdle()
+
+        assertThat(mismatches).isEmpty()
     }
 
     @Test

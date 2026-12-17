@@ -69,6 +69,19 @@ internal interface DisposableClusterRenderer {
 }
 
 /**
+ * A renderer that can hide the markers it draws for non-clustered items, so that map content
+ * composed by [Clustering] can draw those items instead.
+ */
+internal interface ClusterItemMarkerHiding {
+    /**
+     * Whether the renderer hides the markers of non-clustered items. A hidden marker stays on the
+     * map, so the renderer keeps its position and cache, but it is invisible and the map does not
+     * deliver clicks to it. The renderer also skips rendering clusterItemContent for it.
+     */
+    var hidesClusterItemMarkers: Boolean
+}
+
+/**
  * Implementation of [ClusterRenderer] that renders marker bitmaps from Compose UI content.
  * [clusterContentState] renders clusters, and [clusterItemContentState] renders non-clustered
  * items.
@@ -76,7 +89,8 @@ internal interface DisposableClusterRenderer {
 internal class ComposeUiClusterRenderer<T : ClusterItem> :
     DefaultClusterRenderer<T>,
     ClusterRendererItemState<T>,
-    DisposableClusterRenderer {
+    DisposableClusterRenderer,
+    ClusterItemMarkerHiding {
 
     private val context: Context
     private val scope: CoroutineScope
@@ -150,6 +164,9 @@ internal class ComposeUiClusterRenderer<T : ClusterItem> :
     }
 
     override val unclusteredItems = mutableStateOf(emptySet<T>())
+
+    @Volatile
+    override var hidesClusterItemMarkers: Boolean = false
 
     private val isDisposed = AtomicBoolean(false)
     private val isRendererActive: Boolean
@@ -283,7 +300,7 @@ internal class ComposeUiClusterRenderer<T : ClusterItem> :
             emptySet()
         }
     } else {
-        if (clusterItemContentState.value != null) {
+        if (clusterItemContentState.value != null && !hidesClusterItemMarkers) {
             items.mapTo(mutableSetOf()) { ViewKey.Item(it) }
         } else {
             emptySet()
@@ -428,6 +445,10 @@ internal class ComposeUiClusterRenderer<T : ClusterItem> :
     public override fun onBeforeClusterItemRendered(item: T, markerOptions: MarkerOptions) {
         if (!isRendererActive) return
         super.onBeforeClusterItemRendered(item, markerOptions)
+        if (hidesClusterItemMarkers) {
+            markerOptions.visible(false)
+            return
+        }
 
         val contentDesc = if (clusterItemContentState.value != null) {
             val viewInfo = keysToViews[ViewKey.Item(item)] ?: createAndAddView(ViewKey.Item(item))
@@ -466,6 +487,11 @@ internal class ComposeUiClusterRenderer<T : ClusterItem> :
     public override fun onClusterItemUpdated(item: T, marker: Marker) {
         if (!isRendererActive) return
         super.onClusterItemUpdated(item, marker)
+        if (hidesClusterItemMarkers) {
+            if (marker.isVisible) marker.isVisible = false
+            return
+        }
+        if (!marker.isVisible) marker.isVisible = true
         if (clusterItemContentState.value != null) {
             val existingViewInfo = keysToViews[ViewKey.Item(item)]
             val viewInfo = existingViewInfo ?: createAndAddView(ViewKey.Item(item))

@@ -39,10 +39,12 @@ import com.google.maps.android.clustering.ClusterManager
 import com.google.maps.android.collections.MarkerManager
 import com.google.maps.android.compose.CameraPositionState
 import com.google.maps.android.compose.MapsComposeExperimentalApi
+import com.google.maps.android.compose.MarkerComposable
 import com.google.maps.android.compose.clustering.Clustering
 import com.google.maps.android.compose.clustering.ClusteringMarkerProperties
 import com.google.maps.android.compose.demo.markerexamples.MyItem
 import com.google.maps.android.compose.rememberComposeBitmapDescriptor
+import com.google.maps.android.compose.rememberUpdatedMarkerState
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -343,6 +345,45 @@ class GoogleMapViewClusteringTests {
 
         composeTestRule.runOnUiThread {
             assertThat(marker.isVisible).isTrue()
+        }
+    }
+
+    @OptIn(MapsComposeExperimentalApi::class)
+    @Test
+    fun testClusterItemMarkerDrawsItemsWithMarkerComposable() {
+        val clusterManagerHolder = arrayOfNulls<ClusterManager<MyItem>>(1)
+        val items = listOf(MyItem(startingPosition, "Item", "Snippet", 0f))
+        val composedItems = mutableListOf<MyItem>()
+
+        // Marker and MarkerComposable used to throw "Invalid applier" in clusterItemContent
+        // (#310, #409). clusterItemMarker composes them as map content instead.
+        val rendererMarker = initMapAndGetMarker(clusterManagerHolder) {
+            Clustering(
+                items = items,
+                clusterItemMarker = { item ->
+                    composedItems.add(item)
+                    MarkerComposable(
+                        state = rememberUpdatedMarkerState(item.position),
+                        title = item.title,
+                    ) {
+                        Surface(modifier = Modifier.size(20.dp)) {
+                            Text("X")
+                        }
+                    }
+                },
+                onClusterManager = { cm ->
+                    clusterManagerHolder[0] = cm
+                },
+            )
+        }
+
+        composeTestRule.waitUntil(timeoutMillis = 5_000) {
+            composeTestRule.runOnUiThread { composedItems.isNotEmpty() }
+        }
+        composeTestRule.runOnUiThread {
+            // The renderer keeps a hidden marker for the item, which the MarkerComposable replaces.
+            assertThat(rendererMarker.isVisible).isFalse()
+            assertThat(composedItems).contains(items.single())
         }
     }
 

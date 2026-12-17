@@ -70,6 +70,7 @@ import com.google.maps.android.compose.GoogleMap
 import com.google.maps.android.compose.GoogleMapComposable
 import com.google.maps.android.compose.MapsComposeExperimentalApi
 import com.google.maps.android.compose.MarkerInfoWindow
+import com.google.maps.android.compose.MarkerInfoWindowContent
 import com.google.maps.android.compose.clustering.Clustering
 import com.google.maps.android.compose.clustering.ClusteringMarkerProperties
 import com.google.maps.android.compose.clustering.rememberClusterManager
@@ -130,6 +131,7 @@ fun GoogleMapClustering(items: List<MyItem>) {
                     ClusteringType.CustomRenderer -> CustomRendererClustering(items)
                     ClusteringType.Decorations -> DecorationsClustering(items)
                     ClusteringType.InfoWindows -> InfoWindowsClustering(items)
+                    ClusteringType.MarkerItems -> MarkerItemsClustering(items)
                     ClusteringType.KeyedDiff -> Unit
                 }
             }
@@ -421,6 +423,40 @@ private fun InfoWindowsClustering(items: List<MyItem>) {
     )
 }
 
+@OptIn(MapsComposeExperimentalApi::class)
+@Composable
+private fun MarkerItemsClustering(items: List<MyItem>) {
+    Clustering(
+        items = items,
+        clusterContent = { cluster ->
+            CircleContent(
+                modifier = Modifier.size(40.dp),
+                text = "%,d".format(Locale.current.platformLocale, cluster.size),
+                color = Color.Blue,
+            )
+        },
+        // Draws each non-clustered item with a real marker composable, so it can use any
+        // Marker parameter, its own click callbacks and its own info window.
+        clusterItemMarker = { item ->
+            MarkerInfoWindowContent(
+                state = rememberUpdatedMarkerState(item.position),
+                title = item.title,
+                snippet = item.snippet,
+                zIndex = item.zIndex,
+                onClick = {
+                    Log.d(TAG, "Marker item clicked! $item")
+                    false
+                },
+            ) {
+                Column {
+                    Text(item.title, fontWeight = FontWeight.Bold)
+                    Text(item.snippet)
+                }
+            }
+        },
+    )
+}
+
 @Composable
 private fun CircleContent(color: Color, text: String, modifier: Modifier = Modifier) {
     Surface(
@@ -457,6 +493,7 @@ private fun ClusteringTypeControls(onClusteringTypeClick: (ClusteringType) -> Un
                     ClusteringType.CustomRenderer -> "Custom Renderer"
                     ClusteringType.Decorations -> "Decorations"
                     ClusteringType.InfoWindows -> "Info windows"
+                    ClusteringType.MarkerItems -> "Marker items"
                     ClusteringType.KeyedDiff -> "Keyed diff (5k)"
                 },
                 onClick = { onClusteringTypeClick(it) },
@@ -485,6 +522,7 @@ private enum class ClusteringType {
     CustomRenderer,
     Decorations,
     InfoWindows,
+    MarkerItems,
     KeyedDiff,
 }
 

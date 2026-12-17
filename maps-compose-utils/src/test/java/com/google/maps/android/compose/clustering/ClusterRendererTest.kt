@@ -681,4 +681,89 @@ public class ClusterRendererTest {
             verify(exactly = 0) { marker.title = any() }
         }
     }
+
+    private fun createItemContentRenderer(
+        context: Context,
+        map: GoogleMap,
+        clusterManager: ClusterManager<TestItem>,
+        scope: CoroutineScope,
+    ): ComposeUiClusterRenderer<TestItem> = ComposeUiClusterRenderer(
+        context = context,
+        scope = scope,
+        map = map,
+        clusterManager = clusterManager,
+        viewRendererState = mutableStateOf(mockk<ComposeUiViewRenderer>(relaxed = true)),
+        clusterContentState = mutableStateOf(null),
+        clusterItemContentState = mutableStateOf({}),
+        clusterContentAnchorState = mutableStateOf(Offset(0.5f, 1.0f)),
+        clusterItemContentAnchorState = mutableStateOf(Offset(0.5f, 1.0f)),
+        clusterContentZIndexState = mutableStateOf(0.0f),
+        clusterItemContentZIndexState = mutableStateOf(0.0f),
+        clusterContentRotationState = mutableStateOf(0.0f),
+        clusterItemContentRotationState = mutableStateOf(0.0f),
+        executor = Executor { runnable -> runnable.run() },
+    )
+
+    @Test
+    public fun testHiddenClusterItemMarkerIsInvisibleAndSkipsItemContent() {
+        withRendererDependencies { context, map, clusterManager ->
+            val scope = CoroutineScope(SupervisorJob() + UnconfinedTestDispatcher())
+            mockkStatic(BitmapDescriptorFactory::class)
+            try {
+                every { BitmapDescriptorFactory.fromBitmap(any()) } returns mockk()
+                val renderer = createItemContentRenderer(context, map, clusterManager, scope)
+                renderer.hidesClusterItemMarkers = true
+
+                val item = TestItem(position = LatLng(37.4220, -122.0841))
+                val markerOptions = MarkerOptions()
+                renderer.onBeforeClusterItemRendered(item, markerOptions)
+
+                assertEquals(false, markerOptions.isVisible)
+                assertEquals(0, renderer.trackedViewCount)
+                verify(exactly = 0) { BitmapDescriptorFactory.fromBitmap(any()) }
+            } finally {
+                unmockkStatic(BitmapDescriptorFactory::class)
+                scope.cancel()
+            }
+        }
+    }
+
+    @Test
+    public fun testClusterItemMarkerVisibilityFollowsHidingFlagOnUpdate() {
+        withRendererDependencies { context, map, clusterManager ->
+            val scope = CoroutineScope(SupervisorJob() + UnconfinedTestDispatcher())
+            mockkStatic(BitmapDescriptorFactory::class)
+            try {
+                val icon = mockk<BitmapDescriptor>()
+                every { BitmapDescriptorFactory.fromBitmap(any()) } returns icon
+                val renderer = createItemContentRenderer(context, map, clusterManager, scope)
+                val item = TestItem(position = LatLng(37.4220, -122.0841))
+
+                var visible = true
+                val marker = mockk<Marker>(relaxed = true)
+                every { marker.position } returns item.position
+                every { marker.title } returns item.title
+                every { marker.snippet } returns item.snippet
+                every { marker.isVisible } answers { visible }
+                every { marker.isVisible = any() } answers { visible = firstArg() }
+
+                // Hiding an existing marker makes it invisible and renders no item content.
+                renderer.hidesClusterItemMarkers = true
+                renderer.onClusterItemUpdated(item, marker)
+                assertEquals(false, visible)
+                verify(exactly = 0) { marker.setIcon(any()) }
+                assertEquals(0, renderer.trackedViewCount)
+
+                // Showing it again makes it visible and renders the item content as its icon.
+                renderer.hidesClusterItemMarkers = false
+                renderer.onClusterItemUpdated(item, marker)
+                assertEquals(true, visible)
+                verify(exactly = 1) { marker.setIcon(icon) }
+                assertEquals(1, renderer.trackedViewCount)
+            } finally {
+                unmockkStatic(BitmapDescriptorFactory::class)
+                scope.cancel()
+            }
+        }
+    }
 }
