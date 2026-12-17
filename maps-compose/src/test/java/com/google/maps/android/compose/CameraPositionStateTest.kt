@@ -77,11 +77,11 @@ internal class CameraPositionStateTest {
             state.isMoving = true
         }
         googleMap.setOnCameraMoveListener {
-            state.rawPosition = googleMap.cameraPosition
+            state.onCameraMove(googleMap.cameraPosition)
         }
         googleMap.setOnCameraIdleListener {
             state.isMoving = false
-            state.rawPosition = googleMap.cameraPosition
+            state.onCameraIdle(googleMap.cameraPosition)
         }
     }
 

@@ -36,6 +36,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.suspendCancellableCoroutine
 import java.lang.Integer.MAX_VALUE
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
@@ -136,14 +137,47 @@ public class CameraPositionState private constructor(
      * While [map] is non-null this reflects the current position of [map] as it changes.
      * While [map] is null it reflects the last known map position, or the last value set by
      * explicitly setting [position].
+     *
+     * While the camera moves, this state is only written when [position] has been read since the
+     * previous write (see [onCameraMove]), so that a moving camera does not invalidate the
+     * snapshot system on every frame when nothing observes [position]. [movingPosition] holds the
+     * latest position in the meantime.
      */
     internal var rawPosition by mutableStateOf(position)
 
+    // The latest position reported by the bound map while the camera is moving, or null once the
+    // camera has settled and [rawPosition] is up to date. Written on the main thread, read from
+    // any thread through [position].
+    @Volatile
+    private var movingPosition: CameraPosition? = null
+
+    // Whether [position] has been read since [rawPosition] was last written during a camera move.
+    private val positionReadSinceLastWrite = AtomicBoolean(false)
+
     /**
      * Current position of the camera on the map.
+     *
+     * Reading [position] always returns the latest known camera position, including while the
+     * camera is moving. Snapshot observers that read it (composition, layout, draw,
+     * `derivedStateOf`, `snapshotFlow`) are notified on every camera frame while a gesture or
+     * animation is in progress, as before.
+     *
+     * To keep panning smooth, the underlying snapshot state is only written on camera frames
+     * when [position] has been read since the previous write. While nothing reads [position],
+     * a moving camera does not write snapshot state on every frame; the state is updated once
+     * the camera settles. One consequence: a read inside an explicitly taken snapshot (for
+     * example [androidx.compose.runtime.snapshots.Snapshot.takeSnapshot]) during a camera move
+     * returns the live camera position rather than the value captured when that snapshot was
+     * taken.
+     *
+     * Setting [position] moves the bound map's camera immediately (see [move]); if no map is
+     * bound yet, the value is applied when one is.
      */
     public var position: CameraPosition
-        get() = rawPosition
+        get() {
+            positionReadSinceLastWrite.set(true)
+            return latestPosition
+        }
         set(value) {
             synchronized(lock) {
                 val map = map
@@ -152,12 +186,51 @@ public class CameraPositionState private constructor(
                     // An explicit position overrides any pending move or animation.
                     onMapChanged?.onCancelLocked()
                     onMapChanged = null
+                    movingPosition = null
                     rawPosition = value
                 } else {
                     map.moveCamera(CameraUpdateFactory.newCameraPosition(value))
                 }
             }
         }
+
+    /**
+     * The latest known camera position. Unlike [position], reading this does not ask
+     * [onCameraMove] to keep writing snapshot state, so internal one-off reads use it.
+     */
+    internal val latestPosition: CameraPosition
+        get() {
+            // Read movingPosition before rawPosition: onCameraIdle writes rawPosition before it
+            // clears movingPosition, so a concurrent reader never sees a stale settled value.
+            val moving = movingPosition
+            val settled = rawPosition
+            return moving ?: settled
+        }
+
+    /**
+     * Called by the bound map on every camera frame while the camera moves.
+     *
+     * Writes [rawPosition] only if [position] was read since the previous write, so snapshot
+     * observers of [position] are still notified on every frame, while a map nobody observes does
+     * not invalidate the snapshot system on every frame (#1097).
+     */
+    internal fun onCameraMove(newPosition: CameraPosition) {
+        movingPosition = newPosition
+        // Only consume the read flag for a write that actually changes the state. A write of an
+        // equal value does not invalidate readers, so they would not read again and set the flag.
+        if (newPosition != rawPosition && positionReadSinceLastWrite.getAndSet(false)) {
+            rawPosition = newPosition
+        }
+    }
+
+    /**
+     * Called by the bound map when the camera has settled. Always publishes [newPosition] to
+     * snapshot state.
+     */
+    internal fun onCameraIdle(newPosition: CameraPosition) {
+        rawPosition = newPosition
+        movingPosition = null
+    }
 
     // Used to perform side effects thread-safely.
     // Guards all mutable properties that are not `by mutableStateOf`.
@@ -207,8 +280,11 @@ public class CameraPositionState private constructor(
             this.map = map
             if (map == null) {
                 isMoving = false
+                // Publish the last position seen during a move that the map did not settle.
+                movingPosition?.let { rawPosition = it }
+                movingPosition = null
             } else {
-                map.moveCamera(CameraUpdateFactory.newCameraPosition(position))
+                map.moveCamera(CameraUpdateFactory.newCameraPosition(latestPosition))
             }
             onMapChanged?.let {
                 // Clear this first since the callback itself might set it again for later
