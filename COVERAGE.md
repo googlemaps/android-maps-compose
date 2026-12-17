@@ -38,15 +38,15 @@ Measured at `a949fa4` (#1128), recorded 2026-12-17T15:40:18Z.
 
 Emulator tests run by `./gradlew createDebugCoverageReport`. `maps-app` is the demo app rather than a published library, but it is where most of the test suite lives. The library rows come from `:maps-app:createLibraryCoverageReports`, which reports each library module from the coverage data of every emulator test run, so they include the library code exercised through `maps-app`.
 
-Measured at `9348050` (#1129), recorded 2026-12-17T15:09:44Z.
+Measured at `a949fa4` (#1128), recorded 2026-12-17T15:40:22Z.
 
 | Module | Lines | Line % | | Branches | Branch % |
 | --- | ---: | ---: | --- | ---: | ---: |
-| `maps-app` | 214/2,516 | 8.51% | `██░░░░░░░░░░░░░░░░░░` | 21/555 | 3.78% |
-| `maps-compose` | 1,188/2,307 | 51.50% | `██████████░░░░░░░░░░` | 428/1,500 | 28.53% |
-| `maps-compose-utils` | 299/1,283 | 23.30% | `█████░░░░░░░░░░░░░░░` | 129/894 | 14.43% |
-| `maps-compose-widgets` | 123/198 | 62.12% | `████████████░░░░░░░░` | 21/97 | 21.65% |
-| **TOTAL** | 1,824/6,304 | 28.93% | `██████░░░░░░░░░░░░░░` | 599/3,046 | 19.67% |
+| `maps-app` | 640/2,516 | 25.44% | `█████░░░░░░░░░░░░░░░` | 103/555 | 18.56% |
+| `maps-compose` | 1,675/2,307 | 72.61% | `███████████████░░░░░` | 622/1,500 | 41.47% |
+| `maps-compose-utils` | 510/1,283 | 39.75% | `████████░░░░░░░░░░░░` | 240/894 | 26.85% |
+| `maps-compose-widgets` | 156/198 | 78.79% | `████████████████░░░░` | 48/97 | 49.48% |
+| **TOTAL** | 2,981/6,304 | 47.29% | `█████████░░░░░░░░░░░` | 1,013/3,046 | 33.26% |
 
 ## Trend (last 30 commits)
 
@@ -54,7 +54,7 @@ Total line coverage per suite, newest first.
 
 | Date | Commit | PR | Unit % | Change | Instr. % | Change | Subject |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
-| 2026-12-17 | `a949fa4` | #1128 | 54.65% | 0.00 | n/a | n/a | chore(deps): bump the github-actions-minor-and-patch group with 2 updates |
+| 2026-12-17 | `a949fa4` | #1128 | 54.65% | 0.00 | 47.29% | +18.36 | chore(deps): bump the github-actions-minor-and-patch group with 2 updates |
 | 2026-12-17 | `9348050` | #1129 | 54.65% | 0.00 | 28.93% | -18.45 | chore(deps): bump gradle-wrapper from 9.9.3 to 9.9.4 in the gradle-minor-and-patch group |
 | 2026-12-17 | `6b1ce87` | #1124 | 54.65% | 0.00 | 47.38% | 0.00 | docs: document MapViewDelegate and Navigation SDK sample app |
 | 2026-12-16 | `f318523` | #1048 | 54.65% | -1.44 | 47.38% | -1.89 | feat(utils): add HeatmapTileOverlay, DataSceneOverlay, DataLayerOverlay, and rememberDataLayer |
