@@ -151,6 +151,7 @@ fun NavigationScreen(
     )
 
     Box(modifier = modifier.fillMaxSize()) {
+        // [START maps_compose_navigation_google_map]
         GoogleMap(
             modifier = Modifier.fillMaxSize(),
             cameraPositionState = cameraPositionState,
@@ -191,6 +192,7 @@ fun NavigationScreen(
                 }
             }
         }
+        // [END maps_compose_navigation_google_map]
 
         if (isSearchExpanded || placesAlongRoute.isNotEmpty()) {
             FloatingPlaceSearchCard(

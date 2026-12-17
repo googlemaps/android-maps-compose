@@ -14,6 +14,7 @@ libraries live in three modules; the rest of the repo supports them.
 | `maps-compose-utils` | Utilities layer: clustering and other android-maps-utils integrations |
 | `maps-compose-widgets` | Widget composables built on top of the core library |
 | `maps-app` | Demo app exercising the libraries |
+| `navigation-app` | Sample app hosting the Navigation SDK (`NavigationView`) via `MapViewDelegate` |
 | `docs` | Dokka documentation aggregation |
 
 Shared Gradle conventions are in `build-logic/` (included build).
