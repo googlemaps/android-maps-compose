@@ -57,8 +57,12 @@ jobs:
         cd $GITHUB_WORKSPACE/docs/build/dokka/html && tar cvf ~/maps-compose-docs.tar .
 
         echo "Unpacking tar into gh-pages branch"
+        cd "$GITHUB_WORKSPACE"
         git fetch --no-tags --prune --depth=1 origin +refs/heads/*:refs/remotes/origin/*
-        cd $GITHUB_WORKSPACE && git checkout gh-pages && tar xvf ~/maps-compose-docs.tar
+        # Remove untracked Gradle/Dokka build/ outputs from main before staging gh-pages changes
+        git clean -fdx
+        git checkout -f gh-pages
+        tar xvf ~/maps-compose-docs.tar
 
     # Commit changes and create a PR
     - name: PR Changes
