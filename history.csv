@@ -733,3 +733,7 @@ timestamp,commit,pr,subject,suite,module,lines_covered,lines_total,line_pct,bran
 2026-12-17T03:10:45Z,6b1ce87,1124,docs: document MapViewDelegate and Navigation SDK sample app,instrumentation,maps-compose-utils,510,1283,39.75,240,894,26.85,3774,9766,38.64
 2026-12-17T03:10:45Z,6b1ce87,1124,docs: document MapViewDelegate and Navigation SDK sample app,instrumentation,maps-compose-widgets,156,198,78.79,48,97,49.48,984,1229,80.07
 2026-12-17T03:10:45Z,6b1ce87,1124,docs: document MapViewDelegate and Navigation SDK sample app,instrumentation,TOTAL,2987,6304,47.38,1014,3046,33.29,22104,50448,43.82
+2026-12-17T15:09:38Z,9348050,1129,chore(deps): bump gradle-wrapper from 9.9.3 to 9.9.4 in the gradle-minor-and-patch group,unit,maps-compose,1014,2123,47.76,337,1964,17.16,10104,26779,37.73
+2026-12-17T15:09:38Z,9348050,1129,chore(deps): bump gradle-wrapper from 9.9.3 to 9.9.4 in the gradle-minor-and-patch group,unit,maps-compose-utils,700,1065,65.73,313,850,36.82,6668,12023,55.46
+2026-12-17T15:09:38Z,9348050,1129,chore(deps): bump gradle-wrapper from 9.9.3 to 9.9.4 in the gradle-minor-and-patch group,unit,maps-compose-widgets,113,155,72.9,48,84,57.14,1368,1651,82.86
+2026-12-17T15:09:38Z,9348050,1129,chore(deps): bump gradle-wrapper from 9.9.3 to 9.9.4 in the gradle-minor-and-patch group,unit,TOTAL,1827,3343,54.65,698,2898,24.09,18140,40453,44.84

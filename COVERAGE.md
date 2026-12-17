@@ -25,7 +25,7 @@ require combining the raw execution data rather than the XML reports.
 
 JVM tests run by `./gradlew koverXmlReportDebug`, covering the three published library modules.
 
-Measured at `6b1ce87` (#1124), recorded 2026-12-17T03:10:41Z.
+Measured at `9348050` (#1129), recorded 2026-12-17T15:09:38Z.
 
 | Module | Lines | Line % | | Branches | Branch % |
 | --- | ---: | ---: | --- | ---: | ---: |
@@ -54,6 +54,7 @@ Total line coverage per suite, newest first.
 
 | Date | Commit | PR | Unit % | Change | Instr. % | Change | Subject |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| 2026-12-17 | `9348050` | #1129 | 54.65% | 0.00 | n/a | n/a | chore(deps): bump gradle-wrapper from 9.9.3 to 9.9.4 in the gradle-minor-and-patch group |
 | 2026-12-17 | `6b1ce87` | #1124 | 54.65% | 0.00 | 47.38% | 0.00 | docs: document MapViewDelegate and Navigation SDK sample app |
 | 2026-12-16 | `f318523` | #1048 | 54.65% | -1.44 | 47.38% | -1.89 | feat(utils): add HeatmapTileOverlay, DataSceneOverlay, DataLayerOverlay, and rememberDataLayer |
 | 2026-12-15 | `737e3f6` | #1103 | 56.09% | 0.00 | 49.27% | 0.00 | ci: block unauthorized JDK and Gradle toolchain changes in agent-leftovers check |
@@ -83,4 +84,3 @@ Total line coverage per suite, newest first.
 | 2026-11-24 | `b418c7b` | #1094 | 38.93% | 0.00 | 49.36% | +0.02 | chore(navigation-app): stop cancelling the pending route future when a new destination is picked |
 | 2026-11-24 | `536cec6` | #1061 | 38.93% | +21.55 | 49.34% | +0.31 | feat: support custom MapView delegates and add Navigation SDK sample app |
 | 2026-11-24 | `0293633` | #1093 | 17.38% | 0.00 | 49.03% | n/a | ci: harden Gradle caches, handle no-op auto-fix edits, and test create_pr.py |
-| 2026-11-24 | `f88706f` | #1092 | 17.38% | 0.00 | n/a | n/a | chore: add maintainer as code owner of .github |
