@@ -25,7 +25,7 @@ require combining the raw execution data rather than the XML reports.
 
 JVM tests run by `./gradlew koverXmlReportDebug`, covering the three published library modules.
 
-Measured at `b748350` (#1123), recorded 2026-12-18T00:36:03Z.
+Measured at `24b1534` (#1130), recorded 2026-12-18T17:48:14Z.
 
 | Module | Lines | Line % | | Branches | Branch % |
 | --- | ---: | ---: | --- | ---: | ---: |
@@ -54,6 +54,7 @@ Total line coverage per suite, newest first.
 
 | Date | Commit | PR | Unit % | Change | Instr. % | Change | Subject |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| 2026-12-18 | `24b1534` | #1130 | 54.88% | 0.00 | n/a | n/a | chore(deps): update android-maps-testing to 1.0.0 |
 | 2026-12-18 | `b748350` | #1123 | 54.88% | +0.23 | 44.81% | -2.48 | feat(utils): add DataLayer feature click handling, URI/stream loaders, demos, and docs |
 | 2026-12-17 | `a949fa4` | #1128 | 54.65% | 0.00 | 47.29% | +18.36 | chore(deps): bump the github-actions-minor-and-patch group with 2 updates |
 | 2026-12-17 | `9348050` | #1129 | 54.65% | 0.00 | 28.93% | -18.45 | chore(deps): bump gradle-wrapper from 9.9.3 to 9.9.4 in the gradle-minor-and-patch group |
@@ -83,4 +84,3 @@ Total line coverage per suite, newest first.
 | 2026-11-27 | `5a05472` | #1099 | 38.95% | 0.00 | 30.65% | 0.00 | chore(deps): bump the gradle-minor-and-patch group with 8 updates |
 | 2026-11-25 | `d657239` | #1027 | 38.95% | +0.02 | 30.65% | n/a | fix(maps-compose): apply initial camera during map creation |
 | 2026-11-24 | `14f18d0` | #991 | 38.93% | 0.00 | n/a | n/a | fix(ci): harden update-skill workflow and script against prompt injection |
-| 2026-11-24 | `b418c7b` | #1094 | 38.93% | 0.00 | 49.36% | +0.02 | chore(navigation-app): stop cancelling the pending route future when a new destination is picked |

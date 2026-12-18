@@ -760,3 +760,7 @@ timestamp,commit,pr,subject,suite,module,lines_covered,lines_total,line_pct,bran
 2026-12-18T00:36:07Z,b748350,1123,"feat(utils): add DataLayer feature click handling, URI/stream loaders, demos, and docs",instrumentation,maps-compose-utils,510,1348,37.83,240,936,25.64,3774,10486,35.99
 2026-12-18T00:36:07Z,b748350,1123,"feat(utils): add DataLayer feature click handling, URI/stream loaders, demos, and docs",instrumentation,maps-compose-widgets,156,198,78.79,48,97,49.48,984,1229,80.07
 2026-12-18T00:36:07Z,b748350,1123,"feat(utils): add DataLayer feature click handling, URI/stream loaders, demos, and docs",instrumentation,TOTAL,2989,6670,44.81,1016,3142,32.34,22111,53981,40.96
+2026-12-18T17:48:14Z,24b1534,1130,chore(deps): update android-maps-testing to 1.0.0,unit,maps-compose,1014,2123,47.76,337,1964,17.16,10104,26779,37.73
+2026-12-18T17:48:14Z,24b1534,1130,chore(deps): update android-maps-testing to 1.0.0,unit,maps-compose-utils,740,1124,65.84,320,870,36.78,7138,12763,55.93
+2026-12-18T17:48:14Z,24b1534,1130,chore(deps): update android-maps-testing to 1.0.0,unit,maps-compose-widgets,113,155,72.9,48,84,57.14,1368,1651,82.86
+2026-12-18T17:48:14Z,24b1534,1130,chore(deps): update android-maps-testing to 1.0.0,unit,TOTAL,1867,3402,54.88,705,2918,24.16,18610,41193,45.18
