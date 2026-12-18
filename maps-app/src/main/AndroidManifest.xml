@@ -123,6 +123,12 @@
             android:name=".WmsTileOverlayActivity"
             android:exported="true" />
         <activity
+            android:name=".HeatmapTileOverlayActivity"
+            android:exported="true" />
+        <activity
+            android:name=".DataLayerOverlayActivity"
+            android:exported="true" />
+        <activity
             android:name=".GroundOverlayActivity"
             android:exported="true" />
 

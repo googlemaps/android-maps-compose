@@ -28,6 +28,9 @@ import com.google.maps.android.data.renderer.IconProvider
 import com.google.maps.android.data.renderer.mapview.MapViewRenderer
 import com.google.maps.android.data.renderer.model.DataLayer
 import com.google.maps.android.data.renderer.model.DataScene
+import com.google.maps.android.data.renderer.model.Feature
+import com.google.maps.android.data.renderer.model.Point
+import com.google.maps.android.data.renderer.model.PointGeometry
 import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
@@ -35,10 +38,12 @@ import io.mockk.runs
 import io.mockk.verify
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -279,6 +284,67 @@ public class DataLayerTest {
             )
             assertNull(invalidLayer)
         }
+    }
+
+    @Test
+    public fun testLoadLayerWithErrorCallbackReportsTimeoutCancellationToOnError() {
+        runTest {
+            var capturedError: Throwable? = null
+
+            val result = loadLayerWithErrorCallback(
+                defaultErrorMessage = "Default message",
+                onError = { capturedError = it },
+            ) {
+                withTimeout(1L) {
+                    awaitCancellation()
+                }
+            }
+
+            assertNull(result)
+            assertTrue(capturedError is TimeoutCancellationException)
+        }
+    }
+
+    @Test
+    public fun testDispatchFeatureClickInvokesCallbackOnlyForMatchingRendererFeature() {
+        val renderer = mockk<MapViewRenderer>()
+        val feature = Feature(
+            geometry = PointGeometry(Point(37.422, -122.084)),
+            properties = mapOf("title" to "Googleplex"),
+        )
+        val ownedMarker = Any()
+        val foreignMarker = Any()
+        every { renderer.getFeatureForMapObject(ownedMarker) } returns feature
+        every { renderer.getFeatureForMapObject(foreignMarker) } returns null
+
+        val clickedFeatures = mutableListOf<Feature>()
+
+        assertTrue(
+            dispatchFeatureClick(renderer, ownedMarker) {
+                clickedFeatures += it
+                true
+            },
+        )
+        assertFalse(
+            dispatchFeatureClick(renderer, ownedMarker) {
+                clickedFeatures += it
+                false
+            },
+        )
+        assertFalse(
+            dispatchFeatureClick(renderer, foreignMarker) {
+                clickedFeatures += it
+                true
+            },
+        )
+        assertFalse(
+            dispatchFeatureClick(null, ownedMarker) {
+                clickedFeatures += it
+                true
+            },
+        )
+
+        assertEquals(listOf(feature, feature), clickedFeatures)
     }
 
     private data class Quad<A, B, C, D>(val first: A, val second: B, val third: C, val fourth: D)
