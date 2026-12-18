@@ -76,8 +76,9 @@ public enum class DragState {
 /**
  * A state object that can be hoisted to control and observe the marker state.
  *
- * When saved and restored via [MarkerState.Saver] (for example with [rememberSaveable]),
- * both [position] and info window visibility are preserved across configuration changes.
+ * When saved and restored via [MarkerState.SaverWithInfoWindow] (for example with
+ * [rememberSaveable]), both [position] and info window visibility are preserved across
+ * configuration changes.
  *
  * @param position the initial marker position
  */
