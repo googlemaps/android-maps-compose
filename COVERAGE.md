@@ -25,14 +25,14 @@ require combining the raw execution data rather than the XML reports.
 
 JVM tests run by `./gradlew koverXmlReportDebug`, covering the three published library modules.
 
-Measured at `a949fa4` (#1128), recorded 2026-12-17T15:40:18Z.
+Measured at `b748350` (#1123), recorded 2026-12-18T00:36:03Z.
 
 | Module | Lines | Line % | | Branches | Branch % |
 | --- | ---: | ---: | --- | ---: | ---: |
 | `maps-compose` | 1,014/2,123 | 47.76% | `██████████░░░░░░░░░░` | 337/1,964 | 17.16% |
-| `maps-compose-utils` | 700/1,065 | 65.73% | `█████████████░░░░░░░` | 313/850 | 36.82% |
+| `maps-compose-utils` | 740/1,124 | 65.84% | `█████████████░░░░░░░` | 320/870 | 36.78% |
 | `maps-compose-widgets` | 113/155 | 72.90% | `███████████████░░░░░` | 48/84 | 57.14% |
-| **TOTAL** | 1,827/3,343 | 54.65% | `███████████░░░░░░░░░` | 698/2,898 | 24.09% |
+| **TOTAL** | 1,867/3,402 | 54.88% | `███████████░░░░░░░░░` | 705/2,918 | 24.16% |
 
 ### Instrumentation tests
 
@@ -54,6 +54,7 @@ Total line coverage per suite, newest first.
 
 | Date | Commit | PR | Unit % | Change | Instr. % | Change | Subject |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| 2026-12-18 | `b748350` | #1123 | 54.88% | +0.23 | n/a | n/a | feat(utils): add DataLayer feature click handling, URI/stream loaders, demos, and docs |
 | 2026-12-17 | `a949fa4` | #1128 | 54.65% | 0.00 | 47.29% | +18.36 | chore(deps): bump the github-actions-minor-and-patch group with 2 updates |
 | 2026-12-17 | `9348050` | #1129 | 54.65% | 0.00 | 28.93% | -18.45 | chore(deps): bump gradle-wrapper from 9.9.3 to 9.9.4 in the gradle-minor-and-patch group |
 | 2026-12-17 | `6b1ce87` | #1124 | 54.65% | 0.00 | 47.38% | 0.00 | docs: document MapViewDelegate and Navigation SDK sample app |
@@ -83,4 +84,3 @@ Total line coverage per suite, newest first.
 | 2026-11-25 | `d657239` | #1027 | 38.95% | +0.02 | 30.65% | n/a | fix(maps-compose): apply initial camera during map creation |
 | 2026-11-24 | `14f18d0` | #991 | 38.93% | 0.00 | n/a | n/a | fix(ci): harden update-skill workflow and script against prompt injection |
 | 2026-11-24 | `b418c7b` | #1094 | 38.93% | 0.00 | 49.36% | +0.02 | chore(navigation-app): stop cancelling the pending route future when a new destination is picked |
-| 2026-11-24 | `536cec6` | #1061 | 38.93% | +21.55 | 49.34% | +0.31 | feat: support custom MapView delegates and add Navigation SDK sample app |

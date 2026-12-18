@@ -751,3 +751,7 @@ timestamp,commit,pr,subject,suite,module,lines_covered,lines_total,line_pct,bran
 2026-12-17T15:40:22Z,a949fa4,1128,chore(deps): bump the github-actions-minor-and-patch group with 2 updates,instrumentation,maps-compose-utils,510,1283,39.75,240,894,26.85,3774,9766,38.64
 2026-12-17T15:40:22Z,a949fa4,1128,chore(deps): bump the github-actions-minor-and-patch group with 2 updates,instrumentation,maps-compose-widgets,156,198,78.79,48,97,49.48,984,1229,80.07
 2026-12-17T15:40:22Z,a949fa4,1128,chore(deps): bump the github-actions-minor-and-patch group with 2 updates,instrumentation,TOTAL,2981,6304,47.29,1013,3046,33.26,22053,50448,43.71
+2026-12-18T00:36:03Z,b748350,1123,"feat(utils): add DataLayer feature click handling, URI/stream loaders, demos, and docs",unit,maps-compose,1014,2123,47.76,337,1964,17.16,10104,26779,37.73
+2026-12-18T00:36:03Z,b748350,1123,"feat(utils): add DataLayer feature click handling, URI/stream loaders, demos, and docs",unit,maps-compose-utils,740,1124,65.84,320,870,36.78,7138,12763,55.93
+2026-12-18T00:36:03Z,b748350,1123,"feat(utils): add DataLayer feature click handling, URI/stream loaders, demos, and docs",unit,maps-compose-widgets,113,155,72.9,48,84,57.14,1368,1651,82.86
+2026-12-18T00:36:03Z,b748350,1123,"feat(utils): add DataLayer feature click handling, URI/stream loaders, demos, and docs",unit,TOTAL,1867,3402,54.88,705,2918,24.16,18610,41193,45.18
