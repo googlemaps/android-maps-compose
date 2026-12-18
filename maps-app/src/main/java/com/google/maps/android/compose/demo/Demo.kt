@@ -121,6 +121,16 @@ sealed class ActivityGroup(@StringRes val title: Int, val activities: List<Activ
                 WmsTileOverlayActivity::class,
             ),
             Activity(
+                R.string.heatmap_tile_overlay_activity,
+                R.string.heatmap_tile_overlay_activity_description,
+                HeatmapTileOverlayActivity::class,
+            ),
+            Activity(
+                R.string.data_layer_overlay_activity,
+                R.string.data_layer_overlay_activity_description,
+                DataLayerOverlayActivity::class,
+            ),
+            Activity(
                 R.string.ground_overlay_activity,
                 R.string.ground_overlay_activity_description,
                 GroundOverlayActivity::class,

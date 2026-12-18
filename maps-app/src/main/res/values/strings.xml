@@ -81,6 +81,12 @@
   <string name="wms_tile_overlay_activity">WMS Tile Overlay</string>
   <string name="wms_tile_overlay_activity_description">Adding a WMS (EPSG:3857) tile overlay to the map.</string>
 
+  <string name="heatmap_tile_overlay_activity">Heatmap Tile Overlay</string>
+  <string name="heatmap_tile_overlay_activity_description">Visualizing unweighted and weighted point density as a heatmap overlay.</string>
+
+  <string name="data_layer_overlay_activity">Data Layer Overlay</string>
+  <string name="data_layer_overlay_activity_description">Loading and rendering GeoJSON, KML, and GPX layers with feature click handling.</string>
+
   <string name="ground_overlay_activity">Ground Overlay</string>
   <string name="ground_overlay_activity_description">Adding a ground overlay to the map.</string>
 
