@@ -272,7 +272,7 @@ public fun GoogleMap(
             val baseOptions = googleMapOptionsFactory()
             // Match the camera applied by CameraPositionState.setMap when the map attaches,
             // avoiding a startup jump from a different options camera.
-            baseOptions.camera(cameraPositionState.position)
+            baseOptions.camera(cameraPositionState.latestPosition)
             val isLiteMode = baseOptions.liteMode == true
             // If mapColorScheme is passed to GoogleMap() and has not been explicitly set
             // in googleMapOptionsFactory, apply it to GoogleMapOptions so MapView is created
