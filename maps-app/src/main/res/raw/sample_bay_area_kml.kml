@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>San Francisco KML Sample</name>
+    <Style id="bayRouteStyle">
+      <LineStyle>
+        <color>ff0088ff</color>
+        <width>6</width>
+      </LineStyle>
+    </Style>
+    <Style id="presidioStyle">
+      <LineStyle>
+        <color>ff2e7d32</color>
+        <width>3</width>
+      </LineStyle>
+      <PolyStyle>
+        <color>664caf50</color>
+      </PolyStyle>
+    </Style>
+    <Style id="landmarkPinStyle">
+      <IconStyle>
+        <color>ffe8731a</color>
+      </IconStyle>
+    </Style>
+    <Placemark>
+      <name>Presidio of San Francisco</name>
+      <description>Former military post transformed into a national park site.</description>
+      <styleUrl>#presidioStyle</styleUrl>
+      <Polygon>
+        <outerBoundaryIs>
+          <LinearRing>
+            <coordinates>
+              -122.4820,37.7890,0
+              -122.4520,37.7890,0
+              -122.4520,37.8060,0
+              -122.4820,37.8060,0
+              -122.4820,37.7890,0
+            </coordinates>
+          </LinearRing>
+        </outerBoundaryIs>
+      </Polygon>
+    </Placemark>
+    <Placemark>
+      <name>Crissy Field Promenade</name>
+      <description>Flat coastal path overlooking Alcatraz and the Golden Gate.</description>
+      <styleUrl>#bayRouteStyle</styleUrl>
+      <LineString>
+        <coordinates>
+          -122.4480,37.8050,0
+          -122.4590,37.8042,0
+          -122.4700,37.8068,0
+          -122.4770,37.8105,0
+        </coordinates>
+      </LineString>
+    </Placemark>
+    <Placemark>
+      <name>Palace of Fine Arts</name>
+      <description>Monumental rotunda built for the 1915 Panama-Pacific Exposition.</description>
+      <styleUrl>#landmarkPinStyle</styleUrl>
+      <Point>
+        <coordinates>-122.4484,37.8029,0</coordinates>
+      </Point>
+    </Placemark>
+    <Placemark>
+      <name>Alcatraz Island</name>
+      <description>Historic lighthouse and former federal penitentiary in San Francisco Bay.</description>
+      <styleUrl>#landmarkPinStyle</styleUrl>
+      <Point>
+        <coordinates>-122.4230,37.8270,0</coordinates>
+      </Point>
+    </Placemark>
+  </Document>
+</kml>
