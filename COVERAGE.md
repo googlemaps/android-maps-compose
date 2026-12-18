@@ -38,15 +38,15 @@ Measured at `24b1534` (#1130), recorded 2026-12-18T17:48:14Z.
 
 Emulator tests run by `./gradlew createDebugCoverageReport`. `maps-app` is the demo app rather than a published library, but it is where most of the test suite lives. The library rows come from `:maps-app:createLibraryCoverageReports`, which reports each library module from the coverage data of every emulator test run, so they include the library code exercised through `maps-app`.
 
-Measured at `b748350` (#1123), recorded 2026-12-18T00:36:07Z.
+Measured at `24b1534` (#1130), recorded 2026-12-18T17:48:19Z.
 
 | Module | Lines | Line % | | Branches | Branch % |
 | --- | ---: | ---: | --- | ---: | ---: |
-| `maps-app` | 647/2,817 | 22.97% | `█████░░░░░░░░░░░░░░░` | 105/609 | 17.24% |
-| `maps-compose` | 1,676/2,307 | 72.65% | `███████████████░░░░░` | 623/1,500 | 41.53% |
-| `maps-compose-utils` | 510/1,348 | 37.83% | `████████░░░░░░░░░░░░` | 240/936 | 25.64% |
+| `maps-app` | 648/2,817 | 23.00% | `█████░░░░░░░░░░░░░░░` | 105/609 | 17.24% |
+| `maps-compose` | 1,675/2,307 | 72.61% | `███████████████░░░░░` | 620/1,500 | 41.33% |
+| `maps-compose-utils` | 506/1,348 | 37.54% | `████████░░░░░░░░░░░░` | 238/936 | 25.43% |
 | `maps-compose-widgets` | 156/198 | 78.79% | `████████████████░░░░` | 48/97 | 49.48% |
-| **TOTAL** | 2,989/6,670 | 44.81% | `█████████░░░░░░░░░░░` | 1,016/3,142 | 32.34% |
+| **TOTAL** | 2,985/6,670 | 44.75% | `█████████░░░░░░░░░░░` | 1,011/3,142 | 32.18% |
 
 ## Trend (last 30 commits)
 
@@ -54,7 +54,7 @@ Total line coverage per suite, newest first.
 
 | Date | Commit | PR | Unit % | Change | Instr. % | Change | Subject |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
-| 2026-12-18 | `24b1534` | #1130 | 54.88% | 0.00 | n/a | n/a | chore(deps): update android-maps-testing to 1.0.0 |
+| 2026-12-18 | `24b1534` | #1130 | 54.88% | 0.00 | 44.75% | -0.06 | chore(deps): update android-maps-testing to 1.0.0 |
 | 2026-12-18 | `b748350` | #1123 | 54.88% | +0.23 | 44.81% | -2.48 | feat(utils): add DataLayer feature click handling, URI/stream loaders, demos, and docs |
 | 2026-12-17 | `a949fa4` | #1128 | 54.65% | 0.00 | 47.29% | +18.36 | chore(deps): bump the github-actions-minor-and-patch group with 2 updates |
 | 2026-12-17 | `9348050` | #1129 | 54.65% | 0.00 | 28.93% | -18.45 | chore(deps): bump gradle-wrapper from 9.9.3 to 9.9.4 in the gradle-minor-and-patch group |
