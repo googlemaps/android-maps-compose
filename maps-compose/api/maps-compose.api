@@ -290,6 +290,7 @@ public final class com/google/maps/android/compose/MarkerState {
 
 public final class com/google/maps/android/compose/MarkerState$Companion {
 	public final fun getSaver ()Landroidx/compose/runtime/saveable/Saver;
+	public final fun getSaverWithInfoWindow ()Landroidx/compose/runtime/saveable/Saver;
 	public final fun invoke (Lcom/google/android/gms/maps/model/LatLng;)Lcom/google/maps/android/compose/MarkerState;
 	public static synthetic fun invoke$default (Lcom/google/maps/android/compose/MarkerState$Companion;Lcom/google/android/gms/maps/model/LatLng;ILjava/lang/Object;)Lcom/google/maps/android/compose/MarkerState;
 }
