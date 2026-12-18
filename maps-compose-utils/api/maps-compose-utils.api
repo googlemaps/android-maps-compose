@@ -44,10 +44,12 @@ public final class com/google/maps/android/compose/clustering/ComposableSingleto
 }
 
 public final class com/google/maps/android/compose/data/DataLayerKt {
-	public static final fun DataLayerOverlay (Lcom/google/maps/android/data/renderer/model/DataLayer;Lcom/google/maps/android/data/renderer/IconProvider;ZLcom/google/maps/android/collections/MarkerManager;Lcom/google/maps/android/collections/PolygonManager;Lcom/google/maps/android/collections/PolylineManager;Lcom/google/maps/android/collections/GroundOverlayManager;Landroidx/compose/runtime/Composer;II)V
-	public static final fun DataSceneOverlay (Lcom/google/maps/android/data/renderer/model/DataScene;Lcom/google/maps/android/data/renderer/IconProvider;ZLcom/google/maps/android/collections/MarkerManager;Lcom/google/maps/android/collections/PolygonManager;Lcom/google/maps/android/collections/PolylineManager;Lcom/google/maps/android/collections/GroundOverlayManager;Landroidx/compose/runtime/Composer;II)V
+	public static final fun DataLayerOverlay (Lcom/google/maps/android/data/renderer/model/DataLayer;Lcom/google/maps/android/data/renderer/IconProvider;ZLcom/google/maps/android/collections/MarkerManager;Lcom/google/maps/android/collections/PolygonManager;Lcom/google/maps/android/collections/PolylineManager;Lcom/google/maps/android/collections/GroundOverlayManager;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
+	public static final fun DataSceneOverlay (Lcom/google/maps/android/data/renderer/model/DataScene;Lcom/google/maps/android/data/renderer/IconProvider;ZLcom/google/maps/android/collections/MarkerManager;Lcom/google/maps/android/collections/PolygonManager;Lcom/google/maps/android/collections/PolylineManager;Lcom/google/maps/android/collections/GroundOverlayManager;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
 	public static final fun rememberDataLayer (ILjava/lang/String;Lkotlinx/coroutines/CoroutineDispatcher;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)Lcom/google/maps/android/data/renderer/model/DataLayer;
+	public static final fun rememberDataLayer (Landroid/net/Uri;Ljava/lang/String;Lkotlinx/coroutines/CoroutineDispatcher;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)Lcom/google/maps/android/data/renderer/model/DataLayer;
 	public static final fun rememberDataLayer (Ljava/lang/String;Lkotlinx/coroutines/CoroutineDispatcher;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)Lcom/google/maps/android/data/renderer/model/DataLayer;
+	public static final fun rememberDataLayerFromStream (Ljava/lang/Object;Ljava/lang/String;Lkotlinx/coroutines/CoroutineDispatcher;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)Lcom/google/maps/android/data/renderer/model/DataLayer;
 }
 
 public final class com/google/maps/android/compose/heatmaps/HeatmapTileOverlayKt {

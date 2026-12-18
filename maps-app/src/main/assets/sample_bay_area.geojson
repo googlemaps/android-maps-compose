@@ -1,0 +1,84 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "title": "Golden Gate Park",
+        "description": "Iconic 1,017-acre urban park stretching from the Haight to Ocean Beach.",
+        "category": "Park",
+        "stroke": "#2E7D32",
+        "stroke-width": "4",
+        "fill": "#4CAF50",
+        "fill-opacity": "0.35"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-122.5108, 37.7644],
+            [-122.4534, 37.7662],
+            [-122.4547, 37.7745],
+            [-122.5112, 37.7720],
+            [-122.5108, 37.7644]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "title": "Embarcadero Waterfront Path",
+        "description": "Scenic bayfront corridor linking Oracle Park to Fisherman's Wharf.",
+        "category": "Route",
+        "stroke": "#1A73E8",
+        "stroke-width": "8"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-122.3893, 37.7786],
+          [-122.3933, 37.7955],
+          [-122.4005, 37.8015],
+          [-122.4104, 37.8087]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "title": "Ferry Building",
+        "description": "Historic waterfront terminal and artisan marketplace.",
+        "category": "Landmark"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-122.3933, 37.7955]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "title": "Coit Tower",
+        "description": "Art Deco landmark atop Telegraph Hill with panoramic bay views.",
+        "category": "Landmark"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-122.4058, 37.8024]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "title": "Golden Gate Bridge South Tower",
+        "description": "Suspension bridge spanning the Golden Gate strait.",
+        "category": "Landmark"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-122.4783, 37.8199]
+      }
+    }
+  ]
+}
