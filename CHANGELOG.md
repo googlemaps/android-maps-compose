@@ -1,5 +1,23 @@
 # Changelog
 
+## [10.1.0](https://github.com/googlemaps/android-maps-compose/compare/v10.0.0...v10.1.0) (2026-12-18)
+
+
+### Features
+
+* **clustering:** add click listeners for a cluster's info window ([ed318c4](https://github.com/googlemaps/android-maps-compose/commit/ed318c48f30326026ae8816bd9c5be0a0da6a84d))
+* **clustering:** add custom info windows for clusters and non-clustered items ([ed318c4](https://github.com/googlemaps/android-maps-compose/commit/ed318c48f30326026ae8816bd9c5be0a0da6a84d))
+* **utils:** add DataLayer feature click handling, URI/stream loaders, demos, and docs ([#1123](https://github.com/googlemaps/android-maps-compose/issues/1123)) ([b748350](https://github.com/googlemaps/android-maps-compose/commit/b7483508aaad176c02e4a11580ef28fccb61ac1b))
+* **utils:** add HeatmapTileOverlay, DataSceneOverlay, DataLayerOverlay, and rememberDataLayer ([#1048](https://github.com/googlemaps/android-maps-compose/issues/1048)) ([f318523](https://github.com/googlemaps/android-maps-compose/commit/f318523accf5fa5897dd02492c333be672cfed82))
+
+
+### Bug Fixes
+
+* avoid calling stopAnimation() when Maps SDK ends animate() ([#1116](https://github.com/googlemaps/android-maps-compose/issues/1116)) ([a8e4c0d](https://github.com/googlemaps/android-maps-compose/commit/a8e4c0d199af46520d047b84349990f4c2b9a0cd))
+* **clustering:** guard cluster renderer callbacks during map teardown ([#1120](https://github.com/googlemaps/android-maps-compose/issues/1120)) ([3c58eaa](https://github.com/googlemaps/android-maps-compose/commit/3c58eaafb997700877557fd513973b68385f21fc))
+* **clustering:** lazily create Compose cluster views instead of eagerly in onClustersChanged ([#1121](https://github.com/googlemaps/android-maps-compose/issues/1121)) ([09a4303](https://github.com/googlemaps/android-maps-compose/commit/09a430353790c8ff4e2a7e3de157a5e7c4187558))
+* **maps-compose:** resubscribe MapView lifecycle observer when LocalLifecycleOwner changes ([#1119](https://github.com/googlemaps/android-maps-compose/issues/1119)) ([43b81f1](https://github.com/googlemaps/android-maps-compose/commit/43b81f12852b384822bb4229097c78b150cff37b))
+
 ## [10.0.0](https://github.com/googlemaps/android-maps-compose/compare/v9.0.1...v10.0.0) (2026-12-10)
 
 
