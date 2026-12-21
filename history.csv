@@ -773,3 +773,8 @@ timestamp,commit,pr,subject,suite,module,lines_covered,lines_total,line_pct,bran
 2026-12-21T20:04:22Z,f312e6b,1118,chore: regenerate Baseline Profiles,unit,maps-compose-utils,740,1124,65.84,320,870,36.78,7138,12763,55.93
 2026-12-21T20:04:22Z,f312e6b,1118,chore: regenerate Baseline Profiles,unit,maps-compose-widgets,113,155,72.9,48,84,57.14,1368,1651,82.86
 2026-12-21T20:04:22Z,f312e6b,1118,chore: regenerate Baseline Profiles,unit,TOTAL,1867,3402,54.88,705,2918,24.16,18610,41193,45.18
+2026-12-21T20:04:26Z,f312e6b,1118,chore: regenerate Baseline Profiles,instrumentation,maps-app,646,2817,22.93,104,609,17.08,6049,24880,24.31
+2026-12-21T20:04:26Z,f312e6b,1118,chore: regenerate Baseline Profiles,instrumentation,maps-compose,1675,2307,72.61,623,1500,41.53,11298,17386,64.98
+2026-12-21T20:04:26Z,f312e6b,1118,chore: regenerate Baseline Profiles,instrumentation,maps-compose-utils,510,1348,37.83,240,936,25.64,3774,10486,35.99
+2026-12-21T20:04:26Z,f312e6b,1118,chore: regenerate Baseline Profiles,instrumentation,maps-compose-widgets,156,198,78.79,48,97,49.48,984,1229,80.07
+2026-12-21T20:04:26Z,f312e6b,1118,chore: regenerate Baseline Profiles,instrumentation,TOTAL,2987,6670,44.78,1015,3142,32.3,22105,53981,40.95
