@@ -25,7 +25,7 @@ require combining the raw execution data rather than the XML reports.
 
 JVM tests run by `./gradlew koverXmlReportDebug`, covering the three published library modules.
 
-Measured at `24b1534` (#1130), recorded 2026-12-18T17:48:14Z.
+Measured at `f312e6b` (#1118), recorded 2026-12-21T20:04:22Z.
 
 | Module | Lines | Line % | | Branches | Branch % |
 | --- | ---: | ---: | --- | ---: | ---: |
@@ -54,6 +54,7 @@ Total line coverage per suite, newest first.
 
 | Date | Commit | PR | Unit % | Change | Instr. % | Change | Subject |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| 2026-12-21 | `f312e6b` | #1118 | 54.88% | 0.00 | n/a | n/a | chore: regenerate Baseline Profiles |
 | 2026-12-18 | `24b1534` | #1130 | 54.88% | 0.00 | 44.75% | -0.06 | chore(deps): update android-maps-testing to 1.0.0 |
 | 2026-12-18 | `b748350` | #1123 | 54.88% | +0.23 | 44.81% | -2.48 | feat(utils): add DataLayer feature click handling, URI/stream loaders, demos, and docs |
 | 2026-12-17 | `a949fa4` | #1128 | 54.65% | 0.00 | 47.29% | +18.36 | chore(deps): bump the github-actions-minor-and-patch group with 2 updates |
@@ -83,4 +84,3 @@ Total line coverage per suite, newest first.
 | 2026-12-02 | `92ce5fe` | #1001 | 42.57% | +3.62 | 49.39% | +18.74 | test(widgets): add ScaleBar Robolectric tests and migrate GoogleMapTest to KTX helpers |
 | 2026-11-27 | `5a05472` | #1099 | 38.95% | 0.00 | 30.65% | 0.00 | chore(deps): bump the gradle-minor-and-patch group with 8 updates |
 | 2026-11-25 | `d657239` | #1027 | 38.95% | +0.02 | 30.65% | n/a | fix(maps-compose): apply initial camera during map creation |
-| 2026-11-24 | `14f18d0` | #991 | 38.93% | 0.00 | n/a | n/a | fix(ci): harden update-skill workflow and script against prompt injection |

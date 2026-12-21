@@ -769,3 +769,7 @@ timestamp,commit,pr,subject,suite,module,lines_covered,lines_total,line_pct,bran
 2026-12-18T17:48:19Z,24b1534,1130,chore(deps): update android-maps-testing to 1.0.0,instrumentation,maps-compose-utils,506,1348,37.54,238,936,25.43,3762,10486,35.88
 2026-12-18T17:48:19Z,24b1534,1130,chore(deps): update android-maps-testing to 1.0.0,instrumentation,maps-compose-widgets,156,198,78.79,48,97,49.48,984,1229,80.07
 2026-12-18T17:48:19Z,24b1534,1130,chore(deps): update android-maps-testing to 1.0.0,instrumentation,TOTAL,2985,6670,44.75,1011,3142,32.18,22075,53981,40.89
+2026-12-21T20:04:22Z,f312e6b,1118,chore: regenerate Baseline Profiles,unit,maps-compose,1014,2123,47.76,337,1964,17.16,10104,26779,37.73
+2026-12-21T20:04:22Z,f312e6b,1118,chore: regenerate Baseline Profiles,unit,maps-compose-utils,740,1124,65.84,320,870,36.78,7138,12763,55.93
+2026-12-21T20:04:22Z,f312e6b,1118,chore: regenerate Baseline Profiles,unit,maps-compose-widgets,113,155,72.9,48,84,57.14,1368,1651,82.86
+2026-12-21T20:04:22Z,f312e6b,1118,chore: regenerate Baseline Profiles,unit,TOTAL,1867,3402,54.88,705,2918,24.16,18610,41193,45.18
