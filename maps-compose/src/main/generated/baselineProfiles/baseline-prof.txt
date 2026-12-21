@@ -94,7 +94,10 @@ SPLcom/google/maps/android/compose/CircleNode;->onAttached()V
 PLcom/google/maps/android/compose/CircleNode;->onCleared()V
 Lcom/google/maps/android/compose/ComposeInfoWindowAdapter;
 SPLcom/google/maps/android/compose/ComposeInfoWindowAdapter;-><clinit>()V
-SPLcom/google/maps/android/compose/ComposeInfoWindowAdapter;-><init>(Landroid/view/ViewGroup;Lkotlin/jvm/functions/Function1;)V
+SPLcom/google/maps/android/compose/ComposeInfoWindowAdapter;-><init>(Landroid/view/ViewGroup;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function2;)V
+SPLcom/google/maps/android/compose/ComposeInfoWindowAdapter;-><init>(Landroid/view/ViewGroup;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function2;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+Lcom/google/maps/android/compose/ComposeInfoWindowAdapter$$ExternalSyntheticLambda2;
+SPLcom/google/maps/android/compose/ComposeInfoWindowAdapter$$ExternalSyntheticLambda2;-><init>(Landroid/view/ViewGroup;)V
 Lcom/google/maps/android/compose/ComposeMapColorScheme;
 SPLcom/google/maps/android/compose/ComposeMapColorScheme;->$values()[Lcom/google/maps/android/compose/ComposeMapColorScheme;
 SPLcom/google/maps/android/compose/ComposeMapColorScheme;-><clinit>()V
@@ -164,6 +167,8 @@ Lcom/google/maps/android/compose/GoogleMapKt$GoogleMap$7$1$1$1;
 SPLcom/google/maps/android/compose/GoogleMapKt$GoogleMap$7$1$1$1;-><init>(Ljava/lang/Object;)V
 PLcom/google/maps/android/compose/GoogleMapKt$GoogleMap$7$1$1$1;->invoke()Ljava/lang/Object;
 PLcom/google/maps/android/compose/GoogleMapKt$GoogleMap$7$1$1$1;->invoke()V
+Lcom/google/maps/android/compose/GoogleMapKt$GoogleMap$7$1$1$2;
+SPLcom/google/maps/android/compose/GoogleMapKt$GoogleMap$7$1$1$2;-><init>(Ljava/lang/Object;)V
 Lcom/google/maps/android/compose/GoogleMapKt$componentCallbacks2$1;
 SPLcom/google/maps/android/compose/GoogleMapKt$componentCallbacks2$1;-><init>(Lcom/google/maps/android/compose/MapViewDelegate;)V
 Lcom/google/maps/android/compose/GoogleMapKt$launchSubcomposition$1;
@@ -258,6 +263,8 @@ Lcom/google/maps/android/compose/MapApplier$$ExternalSyntheticLambda7;
 SPLcom/google/maps/android/compose/MapApplier$$ExternalSyntheticLambda7;-><init>(Lcom/google/maps/android/compose/MapApplier;)V
 Lcom/google/maps/android/compose/MapApplier$$ExternalSyntheticLambda8;
 SPLcom/google/maps/android/compose/MapApplier$$ExternalSyntheticLambda8;-><init>(Lcom/google/maps/android/compose/MapApplier;)V
+Lcom/google/maps/android/compose/MapApplier$$ExternalSyntheticLambda9;
+SPLcom/google/maps/android/compose/MapApplier$$ExternalSyntheticLambda9;-><init>(Lcom/google/maps/android/compose/MapApplier;)V
 Lcom/google/maps/android/compose/MapApplier$attachClickListeners$9;
 SPLcom/google/maps/android/compose/MapApplier$attachClickListeners$9;-><init>(Lcom/google/maps/android/compose/MapApplier;)V
 Lcom/google/maps/android/compose/MapAttachStateChangeListener;
@@ -266,6 +273,7 @@ SPLcom/google/maps/android/compose/MapAttachStateChangeListener;-><init>(Lcom/go
 PLcom/google/maps/android/compose/MapAttachStateChangeListener;->cleanup()V
 SPLcom/google/maps/android/compose/MapAttachStateChangeListener;->onViewAttachedToWindow(Landroid/view/View;)V
 PLcom/google/maps/android/compose/MapAttachStateChangeListener;->onViewDetachedFromWindow(Landroid/view/View;)V
+SPLcom/google/maps/android/compose/MapAttachStateChangeListener;->updateLifecycle(Landroidx/lifecycle/Lifecycle;)V
 Lcom/google/maps/android/compose/MapClickListenerNode;
 SPLcom/google/maps/android/compose/MapClickListenerNode;-><clinit>()V
 SPLcom/google/maps/android/compose/MapClickListenerNode;-><init>(Lcom/google/android/gms/maps/GoogleMap;Lkotlin/jvm/functions/Function2;Ljava/lang/Object;)V
@@ -433,7 +441,7 @@ SPLcom/google/maps/android/compose/MapPropertiesNode$$ExternalSyntheticLambda3;-
 PLcom/google/maps/android/compose/MapPropertiesNode$$ExternalSyntheticLambda3;->onCameraMove()V
 Lcom/google/maps/android/compose/MapTagData;
 SPLcom/google/maps/android/compose/MapTagData;-><clinit>()V
-SPLcom/google/maps/android/compose/MapTagData;-><init>(Landroid/content/ComponentCallbacks2;Lcom/google/maps/android/compose/MapLifecycleEventObserver;Lkotlin/jvm/functions/Function0;Landroid/view/View$OnAttachStateChangeListener;Z)V
+SPLcom/google/maps/android/compose/MapTagData;-><init>(Landroid/content/ComponentCallbacks2;Lcom/google/maps/android/compose/MapLifecycleEventObserver;Lkotlin/jvm/functions/Function0;Landroid/view/View$OnAttachStateChangeListener;ZLkotlin/jvm/functions/Function1;)V
 PLcom/google/maps/android/compose/MapTagData;->disposeSubcomposition()V
 PLcom/google/maps/android/compose/MapTagData;->getComponentCallbacks()Landroid/content/ComponentCallbacks2;
 PLcom/google/maps/android/compose/MapTagData;->getDetachLifecycleObserver()Lkotlin/jvm/functions/Function0;
