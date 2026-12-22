@@ -38,15 +38,15 @@ Measured at `93caa3c` (#1132), recorded 2026-12-22T18:34:19Z.
 
 Emulator tests run by `./gradlew createDebugCoverageReport`. `maps-app` is the demo app rather than a published library, but it is where most of the test suite lives. The library rows come from `:maps-app:createLibraryCoverageReports`, which reports each library module from the coverage data of every emulator test run, so they include the library code exercised through `maps-app`.
 
-Measured at `f312e6b` (#1118), recorded 2026-12-21T20:04:26Z.
+Measured at `93caa3c` (#1132), recorded 2026-12-22T18:34:23Z.
 
 | Module | Lines | Line % | | Branches | Branch % |
 | --- | ---: | ---: | --- | ---: | ---: |
-| `maps-app` | 646/2,817 | 22.93% | `█████░░░░░░░░░░░░░░░` | 104/609 | 17.08% |
-| `maps-compose` | 1,675/2,307 | 72.61% | `███████████████░░░░░` | 623/1,500 | 41.53% |
+| `maps-app` | 642/2,817 | 22.79% | `█████░░░░░░░░░░░░░░░` | 105/609 | 17.24% |
+| `maps-compose` | 1,677/2,308 | 72.66% | `███████████████░░░░░` | 629/1,506 | 41.77% |
 | `maps-compose-utils` | 510/1,348 | 37.83% | `████████░░░░░░░░░░░░` | 240/936 | 25.64% |
 | `maps-compose-widgets` | 156/198 | 78.79% | `████████████████░░░░` | 48/97 | 49.48% |
-| **TOTAL** | 2,987/6,670 | 44.78% | `█████████░░░░░░░░░░░` | 1,015/3,142 | 32.30% |
+| **TOTAL** | 2,985/6,671 | 44.75% | `█████████░░░░░░░░░░░` | 1,022/3,148 | 32.47% |
 
 ## Trend (last 30 commits)
 
@@ -54,7 +54,7 @@ Total line coverage per suite, newest first.
 
 | Date | Commit | PR | Unit % | Change | Instr. % | Change | Subject |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
-| 2026-12-22 | `93caa3c` | #1132 | 54.92% | +0.04 | n/a | n/a | fix(maps-compose): pin unset Lite-mode mapColorScheme to LIGHT |
+| 2026-12-22 | `93caa3c` | #1132 | 54.92% | +0.04 | 44.75% | -0.03 | fix(maps-compose): pin unset Lite-mode mapColorScheme to LIGHT |
 | 2026-12-21 | `f312e6b` | #1118 | 54.88% | 0.00 | 44.78% | +0.03 | chore: regenerate Baseline Profiles |
 | 2026-12-18 | `24b1534` | #1130 | 54.88% | 0.00 | 44.75% | -0.06 | chore(deps): update android-maps-testing to 1.0.0 |
 | 2026-12-18 | `b748350` | #1123 | 54.88% | +0.23 | 44.81% | -2.48 | feat(utils): add DataLayer feature click handling, URI/stream loaders, demos, and docs |
