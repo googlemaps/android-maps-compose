@@ -25,14 +25,14 @@ require combining the raw execution data rather than the XML reports.
 
 JVM tests run by `./gradlew koverXmlReportDebug`, covering the three published library modules.
 
-Measured at `f312e6b` (#1118), recorded 2026-12-21T20:04:22Z.
+Measured at `93caa3c` (#1132), recorded 2026-12-22T18:34:19Z.
 
 | Module | Lines | Line % | | Branches | Branch % |
 | --- | ---: | ---: | --- | ---: | ---: |
-| `maps-compose` | 1,014/2,123 | 47.76% | `██████████░░░░░░░░░░` | 337/1,964 | 17.16% |
+| `maps-compose` | 1,016/2,124 | 47.83% | `██████████░░░░░░░░░░` | 349/1,972 | 17.70% |
 | `maps-compose-utils` | 740/1,124 | 65.84% | `█████████████░░░░░░░` | 320/870 | 36.78% |
 | `maps-compose-widgets` | 113/155 | 72.90% | `███████████████░░░░░` | 48/84 | 57.14% |
-| **TOTAL** | 1,867/3,402 | 54.88% | `███████████░░░░░░░░░` | 705/2,918 | 24.16% |
+| **TOTAL** | 1,869/3,403 | 54.92% | `███████████░░░░░░░░░` | 717/2,926 | 24.50% |
 
 ### Instrumentation tests
 
@@ -54,6 +54,7 @@ Total line coverage per suite, newest first.
 
 | Date | Commit | PR | Unit % | Change | Instr. % | Change | Subject |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| 2026-12-22 | `93caa3c` | #1132 | 54.92% | +0.04 | n/a | n/a | fix(maps-compose): pin unset Lite-mode mapColorScheme to LIGHT |
 | 2026-12-21 | `f312e6b` | #1118 | 54.88% | 0.00 | 44.78% | +0.03 | chore: regenerate Baseline Profiles |
 | 2026-12-18 | `24b1534` | #1130 | 54.88% | 0.00 | 44.75% | -0.06 | chore(deps): update android-maps-testing to 1.0.0 |
 | 2026-12-18 | `b748350` | #1123 | 54.88% | +0.23 | 44.81% | -2.48 | feat(utils): add DataLayer feature click handling, URI/stream loaders, demos, and docs |
@@ -83,4 +84,3 @@ Total line coverage per suite, newest first.
 | 2026-12-03 | `bbfb6a5` | #1105 | 42.57% | 0.00 | 30.65% | -18.74 | chore(deps): bump the gradle-minor-and-patch group with 3 updates |
 | 2026-12-02 | `92ce5fe` | #1001 | 42.57% | +3.62 | 49.39% | +18.74 | test(widgets): add ScaleBar Robolectric tests and migrate GoogleMapTest to KTX helpers |
 | 2026-11-27 | `5a05472` | #1099 | 38.95% | 0.00 | 30.65% | 0.00 | chore(deps): bump the gradle-minor-and-patch group with 8 updates |
-| 2026-11-25 | `d657239` | #1027 | 38.95% | +0.02 | 30.65% | n/a | fix(maps-compose): apply initial camera during map creation |

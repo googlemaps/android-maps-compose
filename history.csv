@@ -778,3 +778,7 @@ timestamp,commit,pr,subject,suite,module,lines_covered,lines_total,line_pct,bran
 2026-12-21T20:04:26Z,f312e6b,1118,chore: regenerate Baseline Profiles,instrumentation,maps-compose-utils,510,1348,37.83,240,936,25.64,3774,10486,35.99
 2026-12-21T20:04:26Z,f312e6b,1118,chore: regenerate Baseline Profiles,instrumentation,maps-compose-widgets,156,198,78.79,48,97,49.48,984,1229,80.07
 2026-12-21T20:04:26Z,f312e6b,1118,chore: regenerate Baseline Profiles,instrumentation,TOTAL,2987,6670,44.78,1015,3142,32.3,22105,53981,40.95
+2026-12-22T18:34:19Z,93caa3c,1132,fix(maps-compose): pin unset Lite-mode mapColorScheme to LIGHT,unit,maps-compose,1016,2124,47.83,349,1972,17.7,10123,26793,37.78
+2026-12-22T18:34:19Z,93caa3c,1132,fix(maps-compose): pin unset Lite-mode mapColorScheme to LIGHT,unit,maps-compose-utils,740,1124,65.84,320,870,36.78,7138,12763,55.93
+2026-12-22T18:34:19Z,93caa3c,1132,fix(maps-compose): pin unset Lite-mode mapColorScheme to LIGHT,unit,maps-compose-widgets,113,155,72.9,48,84,57.14,1368,1651,82.86
+2026-12-22T18:34:19Z,93caa3c,1132,fix(maps-compose): pin unset Lite-mode mapColorScheme to LIGHT,unit,TOTAL,1869,3403,54.92,717,2926,24.5,18629,41207,45.21
