@@ -274,16 +274,15 @@ public fun GoogleMap(
             // avoiding a startup jump from a different options camera.
             baseOptions.camera(cameraPositionState.position)
             val isLiteMode = baseOptions.liteMode == true
-            // If mapColorScheme is passed to GoogleMap() and has not been explicitly set
-            // in googleMapOptionsFactory, apply it to GoogleMapOptions so MapView is created
-            // with it. "Not set" means the SDK default: 0 (MapColorScheme.LIGHT) up to
-            // play-services-maps 20.0.0, -1 from 20.1.0 on.
-            // Lite mode does not support color schemes, and older Play services throw
-            // UnsupportedOperationException for it, so it is never applied there (#1028).
-            val applyColorScheme = mapColorScheme != null &&
-                baseOptions.mapColorScheme == GoogleMapOptions().mapColorScheme &&
-                !isLiteMode
-            val options = if (applyColorScheme) {
+            val isColorSchemeUnset =
+                baseOptions.mapColorScheme == GoogleMapOptions().mapColorScheme
+            // Lite mode does not support color schemes; on play-services-maps 20.1.0+,
+            // GoogleMapOptions defaults mapColorScheme to UNKNOWN (-1), which causes
+            // pre-M26 Play services (< 254515602) to throw UnsupportedOperationException
+            // in MapView.onCreate() unless pinned to LIGHT (0) at init (#1028).
+            val options = if (isLiteMode && isColorSchemeUnset && baseOptions.mapColorScheme != MapColorScheme.LIGHT) {
+                baseOptions.mapColorScheme(MapColorScheme.LIGHT)
+            } else if (!isLiteMode && isColorSchemeUnset && mapColorScheme != null) {
                 baseOptions.mapColorScheme(mapColorScheme.value)
             } else {
                 baseOptions

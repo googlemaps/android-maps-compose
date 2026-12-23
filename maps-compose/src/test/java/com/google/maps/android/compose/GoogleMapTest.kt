@@ -42,6 +42,7 @@ import com.google.android.gms.maps.GoogleMapOptions
 import com.google.android.gms.maps.MapView
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
+import com.google.android.gms.maps.model.MapColorScheme
 import com.google.common.truth.Truth.assertThat
 import com.google.maps.android.robolectric.MapsRobolectricTestRunner
 import com.google.maps.android.robolectric.circles
@@ -403,6 +404,111 @@ internal class GoogleMapTest {
             "onResume",
         ).inOrder()
         assertThat(lifecycleEvents).doesNotContain("onDestroy")
+    }
+
+    @Test
+    internal fun testGoogleMap_liteModeDefaultsUnsetColorSchemeToLight() {
+        val fakeGoogleMap = createTestMap()
+        val capturedOptions = mutableListOf<GoogleMapOptions>()
+
+        composeTestRule.setContent {
+            GoogleMap(
+                modifier = Modifier.fillMaxSize(),
+                googleMapOptionsFactory = { GoogleMapOptions().liteMode(true) },
+                mapColorScheme = ComposeMapColorScheme.DARK,
+                mapViewDelegateFactory = { context, options ->
+                    capturedOptions.add(options)
+                    object : MapViewDelegate<FrameLayout> {
+                        override val mapView: FrameLayout = FrameLayout(context)
+                        override fun onCreate(savedInstanceState: Bundle?) {}
+                        override fun onStart() {}
+                        override fun onResume() {}
+                        override fun onPause() {}
+                        override fun onStop() {}
+                        override fun onLowMemory() {}
+                        override fun onDestroy() {}
+                        override suspend fun awaitMap(): GoogleMap = fakeGoogleMap
+                    }
+                },
+            )
+        }
+
+        composeTestRule.waitForIdle()
+
+        assertThat(capturedOptions).hasSize(1)
+        assertThat(capturedOptions.single().liteMode).isTrue()
+        assertThat(capturedOptions.single().mapColorScheme).isEqualTo(MapColorScheme.LIGHT)
+        assertThat(fakeGoogleMap.mapColorScheme).isNotEqualTo(MapColorScheme.DARK)
+    }
+
+    @Test
+    internal fun testGoogleMap_liteModeNullColorSchemeDefaultsToLight() {
+        val fakeGoogleMap = createTestMap()
+        var capturedOptions: GoogleMapOptions? = null
+
+        composeTestRule.setContent {
+            GoogleMap(
+                modifier = Modifier.fillMaxSize(),
+                googleMapOptionsFactory = { GoogleMapOptions().liteMode(true) },
+                mapColorScheme = null,
+                mapViewDelegateFactory = { context, options ->
+                    capturedOptions = options
+                    object : MapViewDelegate<FrameLayout> {
+                        override val mapView: FrameLayout = FrameLayout(context)
+                        override fun onCreate(savedInstanceState: Bundle?) {}
+                        override fun onStart() {}
+                        override fun onResume() {}
+                        override fun onPause() {}
+                        override fun onStop() {}
+                        override fun onLowMemory() {}
+                        override fun onDestroy() {}
+                        override suspend fun awaitMap(): GoogleMap = fakeGoogleMap
+                    }
+                },
+            )
+        }
+
+        composeTestRule.waitForIdle()
+
+        assertThat(capturedOptions?.liteMode).isTrue()
+        assertThat(capturedOptions?.mapColorScheme).isEqualTo(MapColorScheme.LIGHT)
+    }
+
+    @Test
+    internal fun testGoogleMap_liteModePreservesExplicitOptionsColorScheme() {
+        val fakeGoogleMap = createTestMap()
+        var capturedOptions: GoogleMapOptions? = null
+
+        composeTestRule.setContent {
+            GoogleMap(
+                modifier = Modifier.fillMaxSize(),
+                googleMapOptionsFactory = {
+                    GoogleMapOptions()
+                        .liteMode(true)
+                        .mapColorScheme(MapColorScheme.DARK)
+                },
+                mapColorScheme = ComposeMapColorScheme.FOLLOW_SYSTEM,
+                mapViewDelegateFactory = { context, options ->
+                    capturedOptions = options
+                    object : MapViewDelegate<FrameLayout> {
+                        override val mapView: FrameLayout = FrameLayout(context)
+                        override fun onCreate(savedInstanceState: Bundle?) {}
+                        override fun onStart() {}
+                        override fun onResume() {}
+                        override fun onPause() {}
+                        override fun onStop() {}
+                        override fun onLowMemory() {}
+                        override fun onDestroy() {}
+                        override suspend fun awaitMap(): GoogleMap = fakeGoogleMap
+                    }
+                },
+            )
+        }
+
+        composeTestRule.waitForIdle()
+
+        assertThat(capturedOptions?.liteMode).isTrue()
+        assertThat(capturedOptions?.mapColorScheme).isEqualTo(MapColorScheme.DARK)
     }
 }
 // [END maps_compose_google_map_composable_test]
