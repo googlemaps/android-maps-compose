@@ -25,7 +25,7 @@ require combining the raw execution data rather than the XML reports.
 
 JVM tests run by `./gradlew koverXmlReportDebug`, covering the three published library modules.
 
-Measured at `93caa3c` (#1132), recorded 2026-12-22T18:34:19Z.
+Measured at `47dab88` (#1138), recorded 2026-12-23T17:56:54Z.
 
 | Module | Lines | Line % | | Branches | Branch % |
 | --- | ---: | ---: | --- | ---: | ---: |
@@ -54,6 +54,7 @@ Total line coverage per suite, newest first.
 
 | Date | Commit | PR | Unit % | Change | Instr. % | Change | Subject |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| 2026-12-23 | `47dab88` | #1138 | 54.92% | 0.00 | n/a | n/a | build(deps): bump android-maps-utils to 8.1.0 |
 | 2026-12-22 | `93caa3c` | #1132 | 54.92% | +0.04 | 44.75% | -0.03 | fix(maps-compose): pin unset Lite-mode mapColorScheme to LIGHT |
 | 2026-12-21 | `f312e6b` | #1118 | 54.88% | 0.00 | 44.78% | +0.03 | chore: regenerate Baseline Profiles |
 | 2026-12-18 | `24b1534` | #1130 | 54.88% | 0.00 | 44.75% | -0.06 | chore(deps): update android-maps-testing to 1.0.0 |
@@ -83,4 +84,3 @@ Total line coverage per suite, newest first.
 | 2026-12-03 | `6b96db4` | #1104 | 42.57% | 0.00 | 49.46% | +18.81 | chore(deps): bump github/codeql-action/upload-sarif |
 | 2026-12-03 | `bbfb6a5` | #1105 | 42.57% | 0.00 | 30.65% | -18.74 | chore(deps): bump the gradle-minor-and-patch group with 3 updates |
 | 2026-12-02 | `92ce5fe` | #1001 | 42.57% | +3.62 | 49.39% | +18.74 | test(widgets): add ScaleBar Robolectric tests and migrate GoogleMapTest to KTX helpers |
-| 2026-11-27 | `5a05472` | #1099 | 38.95% | 0.00 | 30.65% | 0.00 | chore(deps): bump the gradle-minor-and-patch group with 8 updates |
