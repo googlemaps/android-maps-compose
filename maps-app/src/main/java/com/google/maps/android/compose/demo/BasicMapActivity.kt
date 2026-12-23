@@ -51,6 +51,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -83,7 +84,6 @@ import com.google.maps.android.compose.Polygon
 import com.google.maps.android.compose.Polyline
 import com.google.maps.android.compose.demo.theme.MapsComposeSampleTheme
 import com.google.maps.android.compose.rememberCameraPositionState
-import com.google.maps.android.compose.rememberUpdatedMarkerState
 import kotlinx.coroutines.launch
 
 private const val TAG = "BasicMapActivity"
@@ -158,11 +158,21 @@ fun GoogleMapView(
     mapColorScheme: ComposeMapColorScheme = ComposeMapColorScheme.FOLLOW_SYSTEM,
     content: @Composable () -> Unit = {},
 ) {
-    val singaporeState = rememberUpdatedMarkerState(position = singapore)
-    val singapore2State = rememberUpdatedMarkerState(position = singapore2)
-    val singapore3State = rememberUpdatedMarkerState(position = singapore3)
-    val singapore4State = rememberUpdatedMarkerState(position = singapore4)
-    val singapore5State = rememberUpdatedMarkerState(position = singapore5)
+    val singaporeState = rememberSaveable(saver = MarkerState.SaverWithInfoWindow) {
+        MarkerState(position = singapore)
+    }
+    val singapore2State = rememberSaveable(saver = MarkerState.SaverWithInfoWindow) {
+        MarkerState(position = singapore2)
+    }
+    val singapore3State = rememberSaveable(saver = MarkerState.SaverWithInfoWindow) {
+        MarkerState(position = singapore3)
+    }
+    val singapore4State = rememberSaveable(saver = MarkerState.SaverWithInfoWindow) {
+        MarkerState(position = singapore4)
+    }
+    val singapore5State = rememberSaveable(saver = MarkerState.SaverWithInfoWindow) {
+        MarkerState(position = singapore5)
+    }
 
     var circleCenter by remember { mutableStateOf(singapore) }
     if (!singaporeState.isDragging) {
