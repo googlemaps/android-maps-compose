@@ -592,6 +592,8 @@ class GoogleMapViewTests {
     @Test
     fun testCameraPositionStateMapClears() {
         initMap()
+        composeTestRule.onNodeWithTag("mapSettingsButton")
+            .performClick()
         composeTestRule.onNodeWithTag("toggleMapVisibility")
             .performClick()
             .performClick()
@@ -718,6 +720,8 @@ class GoogleMapViewTests {
     }
 
     private fun zoom(shouldAnimate: Boolean, zoomIn: Boolean, assertionBlock: () -> Unit) {
+        composeTestRule.onNodeWithTag("mapSettingsButton")
+            .performClick()
         if (!shouldAnimate) {
             composeTestRule.onNodeWithTag("cameraAnimations")
                 .assertIsDisplayed()
