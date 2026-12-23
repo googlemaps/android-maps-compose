@@ -33,12 +33,13 @@ internal class MapPropertiesNode(
     var density: Density,
     var layoutDirection: LayoutDirection,
     contentPadding: PaddingValues,
+    private val isLiteMode: Boolean = false,
 ) : MapNode {
 
     init {
         applyContentPadding(map, contentPadding)
         // set camera position after padding for correct centering
-        cameraPositionState.setMap(map)
+        cameraPositionState.setMap(map, isLiteMode = isLiteMode)
         if (contentDescription != null) {
             map.setContentDescription(contentDescription)
         }
@@ -55,7 +56,7 @@ internal class MapPropertiesNode(
             if (value == field) return
             field.setMap(null)
             field = value
-            value.setMap(map)
+            value.setMap(map, isLiteMode = isLiteMode)
         }
 
     override fun onAttached() {
@@ -125,6 +126,7 @@ internal inline fun MapUpdater(mapUpdaterState: MapUpdaterState) = with(mapUpdat
                 density = density,
                 layoutDirection = layoutDirection,
                 contentPadding = contentPadding,
+                isLiteMode = isLiteMode,
             )
         },
     ) {

@@ -198,7 +198,7 @@ public class CameraPositionState private constructor(
 
     // The current map is set and cleared by side effect.
     // There can be only one associated at a time.
-    internal fun setMap(map: GoogleMap?) {
+    internal fun setMap(map: GoogleMap?, isLiteMode: Boolean = this.isLiteMode) {
         synchronized(lock) {
             if (this.map == null && map == null) return
             if (this.map != null && map != null) {
@@ -207,7 +207,9 @@ public class CameraPositionState private constructor(
             this.map = map
             if (map == null) {
                 isMoving = false
+                this.isLiteMode = false
             } else {
+                this.isLiteMode = isLiteMode
                 map.moveCamera(CameraUpdateFactory.newCameraPosition(position))
             }
             onMapChanged?.let {
