@@ -24,7 +24,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReusableContent
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -509,6 +511,91 @@ internal class GoogleMapTest {
 
         assertThat(capturedOptions?.liteMode).isTrue()
         assertThat(capturedOptions?.mapColorScheme).isEqualTo(MapColorScheme.DARK)
+    }
+
+    @Test
+    internal fun testGoogleMap_liteModeSwappingCameraPositionState_syncsIsLiteMode() {
+        val fakeGoogleMap = createTestMap()
+        val state1 = CameraPositionState()
+        val state2 = CameraPositionState()
+        var currentState by mutableStateOf(state1)
+
+        composeTestRule.setContent {
+            GoogleMap(
+                modifier = Modifier.fillMaxSize(),
+                cameraPositionState = currentState,
+                googleMapOptionsFactory = { GoogleMapOptions().liteMode(true) },
+                mapViewDelegateFactory = { context, _ ->
+                    object : MapViewDelegate<FrameLayout> {
+                        override val mapView: FrameLayout = FrameLayout(context)
+                        override fun onCreate(savedInstanceState: Bundle?) {}
+                        override fun onStart() {}
+                        override fun onResume() {}
+                        override fun onPause() {}
+                        override fun onStop() {}
+                        override fun onLowMemory() {}
+                        override fun onDestroy() {}
+                        override suspend fun awaitMap(): GoogleMap = fakeGoogleMap
+                    }
+                },
+            )
+        }
+
+        composeTestRule.waitForIdle()
+        assertThat(state1.isLiteMode).isTrue()
+        assertThat(state2.isLiteMode).isFalse()
+
+        currentState = state2
+        composeTestRule.waitForIdle()
+
+        assertThat(state2.isLiteMode).isTrue()
+        assertThat(state1.isLiteMode).isFalse()
+    }
+
+    @Test
+    internal fun testGoogleMap_liteModeReusedAfterReset_syncsNewCameraPositionState() {
+        val fakeGoogleMap = createTestMap()
+        val state1 = CameraPositionState()
+        val state2 = CameraPositionState()
+        var factoryCalls = 0
+        var reuseKey by mutableIntStateOf(0)
+
+        composeTestRule.setContent {
+            ReusableContent(key = reuseKey) {
+                GoogleMap(
+                    modifier = Modifier.fillMaxSize(),
+                    cameraPositionState = if (reuseKey == 0) state1 else state2,
+                    googleMapOptionsFactory = { GoogleMapOptions().liteMode(true) },
+                    mapViewDelegateFactory = { context, _ ->
+                        factoryCalls++
+                        object : MapViewDelegate<FrameLayout> {
+                            override val mapView: FrameLayout = FrameLayout(context)
+                            override fun onCreate(savedInstanceState: Bundle?) {}
+                            override fun onStart() {}
+                            override fun onResume() {}
+                            override fun onPause() {}
+                            override fun onStop() {}
+                            override fun onLowMemory() {}
+                            override fun onDestroy() {}
+                            override suspend fun awaitMap(): GoogleMap = fakeGoogleMap
+                        }
+                    },
+                )
+            }
+        }
+
+        composeTestRule.waitForIdle()
+        assertThat(factoryCalls).isEqualTo(1)
+        assertThat(state1.isLiteMode).isTrue()
+
+        // Changing ReusableContent key triggers AndroidView.onReset + update with a new
+        // CameraPositionState without re-running factory (same reuse path as LazyColumn).
+        reuseKey = 1
+        composeTestRule.waitForIdle()
+
+        assertThat(factoryCalls).isEqualTo(1)
+        assertThat(state2.isLiteMode).isTrue()
+        assertThat(state1.isLiteMode).isFalse()
     }
 }
 // [END maps_compose_google_map_composable_test]

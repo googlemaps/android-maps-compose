@@ -287,7 +287,6 @@ public fun GoogleMap(
             } else {
                 baseOptions
             }
-            cameraPositionState.isLiteMode = isLiteMode
             val mapViewDelegate = mapViewDelegateFactory(context, options)
             mapViewDelegate.mapView.also { mapView ->
                 mapView.applyFocusability(focusable)

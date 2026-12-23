@@ -289,4 +289,23 @@ internal class CameraPositionStateAnimateCancellationTest {
         verify(exactly = 1) { map.moveCamera(defaultUpdate) }
         verify(exactly = 0) { map.stopAnimation() }
     }
+
+    @Test
+    internal fun animate_queuedBeforeAttachToLiteModeMap_usesMoveCameraAndResetsOnDetach() =
+        runTest(UnconfinedTestDispatcher()) {
+            val unboundState = CameraPositionState()
+            val animateJob = launch { unboundState.animate(defaultUpdate) }
+            assertThat(animateJob.isCompleted).isFalse()
+
+            unboundState.setMap(map, isLiteMode = true)
+
+            assertThat(animateJob.isCompleted).isTrue()
+            assertThat(unboundState.isLiteMode).isTrue()
+            verify(exactly = 1) { map.moveCamera(defaultUpdate) }
+            verify(exactly = 0) { map.animateCamera(any(), any(), any()) }
+            verify(exactly = 0) { map.animateCamera(any(), any()) }
+
+            unboundState.setMap(null)
+            assertThat(unboundState.isLiteMode).isFalse()
+        }
 }
