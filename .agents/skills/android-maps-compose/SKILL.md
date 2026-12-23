@@ -18,7 +18,7 @@ dependencies {
     // Google Maps Compose library
     implementation("com.google.maps.android:maps-compose:10.1.0") // x-release-please-version
 
-    // Optional: Maps Compose Utilities (for clustering, etc.)
+    // Optional: Maps Compose Utilities (for clustering, data layers, heatmaps, etc.)
     // implementation("com.google.maps.android:maps-compose-utils:10.1.0") // x-release-please-version
 
     // Optional: Maps Compose Widgets (for UI components)
@@ -114,7 +114,12 @@ fun MapScreen() {
 ## 4. Best Practices & Guidelines
 *   **Minimum SDK:** Ensure `minSdk >= 24`.
 *   **State Management:** Hoist state (like camera position and marker lists) to the ViewModel if the map is dynamic.
-*   **Performance & Clustering:** For large numbers of markers, use the `Clustering` composable from `maps-compose-utils`. When using `Clustering`, provide a stable `key` parameter (e.g., `key = { it.id }`) to efficiently handle additions, updates, and removals without unnecessary re-clustering.
+*   **Performance & Clustering:** For large numbers of markers, use the `Clustering` composable from `maps-compose-utils`. When using `Clustering`:
+    *   Provide a stable `key` parameter (e.g., `key = { it.id }`) to efficiently handle additions, updates, and removals without unnecessary re-clustering.
+    *   Customize cluster and item info windows via `clusterInfoWindow`, `clusterInfoWindowContent`, `clusterItemInfoWindow`, and `clusterItemInfoWindowContent`.
+    *   Handle info window interactions with `onClusterInfoWindowClick`, `onClusterInfoWindowLongClick`, `onClusterItemInfoWindowClick`, and `onClusterItemInfoWindowLongClick`.
+*   **Data Layers (GeoJSON, KML, GPX):** In `maps-compose-utils`, load spatial data layers asynchronously using `rememberDataLayer` (from assets, raw resources, or URIs) or `rememberDataLayerFromStream`, and render them inside `GoogleMap` using `DataLayerOverlay` (or `DataSceneOverlay`). These composables support Advanced Markers (`useAdvancedMarkers = true`) and interactive feature tap handling via `onFeatureClick = { feature -> ... }`.
+*   **Heatmaps:** Render point density heatmaps in `maps-compose-utils` using the `HeatmapTileOverlay` composable with unweighted points (`data = points`) or weighted points (`weightedData = weightedPoints`), supporting reactive parameters for `radius`, `gradient`, `opacity`, and `visible`.
 *   **Lifecycle:** `GoogleMap` handles its own lifecycle under the hood in Compose, so you generally don't need to manually manage `MapView` lifecycle events unless doing custom integrations.
 *   **Custom Map Views & Navigation SDK (Experimental):** To host a custom `ViewGroup` map container such as the Navigation SDK's `NavigationView` inside `GoogleMap`, opt in to `@MapsComposeExperimentalApi`, implement `MapViewDelegate<out T : ViewGroup>` (wrapping lifecycle, memory callbacks, and `awaitMap()`), and pass it via `GoogleMap(mapViewDelegateFactory = { context, options -> ... })`. When integrating the Navigation SDK:
     *   Exclude `com.google.android.gms:play-services-maps` because `com.google.android.libraries.navigation:navigation` already bundles the Maps SDK:
