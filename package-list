@@ -3,6 +3,8 @@ $dokka.linkExtension:html
 
 module:maps-compose-utils
 com.google.maps.android.compose.clustering
+com.google.maps.android.compose.data
+com.google.maps.android.compose.heatmaps
 com.google.maps.android.compose.wms
 module:maps-compose-widgets
 com.google.maps.android.compose.widgets
