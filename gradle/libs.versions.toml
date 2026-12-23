@@ -35,7 +35,7 @@ materialIconsExtendedAndroid = "1.7.8"
 
 # Google Maps Platform
 mapsecrets = "2.0.1"
-mapsutils = "8.0.0"
+mapsutils = "8.1.0"
 navigation = "8.1.0"
 places = "6.1.0"
 playServicesLocation = "21.4.0"
