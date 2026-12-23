@@ -72,6 +72,13 @@ internal interface DisposableClusterRenderer {
  * Implementation of [ClusterRenderer] that renders marker bitmaps from Compose UI content.
  * [clusterContentState] renders clusters, and [clusterItemContentState] renders non-clustered
  * items.
+ *
+ * If [hidesClusterItemMarkers] is true, the renderer hides the markers it draws for non-clustered
+ * items, so that map content composed by [Clustering] can draw those items instead. A hidden
+ * marker stays on the map, so the renderer keeps its position and cache, but it is invisible and
+ * the map does not deliver clicks to it. The renderer also skips rendering clusterItemContent for
+ * it. The value is fixed for the lifetime of the renderer, so a renderer that does not hide its
+ * item markers never changes their visibility.
  */
 internal class ComposeUiClusterRenderer<T : ClusterItem> :
     DefaultClusterRenderer<T>,
@@ -89,6 +96,7 @@ internal class ComposeUiClusterRenderer<T : ClusterItem> :
     private val clusterItemContentZIndexState: State<Float>
     private val clusterContentRotationState: State<Float>
     private val clusterItemContentRotationState: State<Float>
+    val hidesClusterItemMarkers: Boolean
 
     constructor(
         context: Context,
@@ -104,6 +112,7 @@ internal class ComposeUiClusterRenderer<T : ClusterItem> :
         clusterItemContentZIndexState: State<Float>,
         clusterContentRotationState: State<Float>,
         clusterItemContentRotationState: State<Float>,
+        hidesClusterItemMarkers: Boolean = false,
     ) : super(context, map, clusterManager) {
         this.context = context
         this.scope = scope
@@ -116,6 +125,7 @@ internal class ComposeUiClusterRenderer<T : ClusterItem> :
         this.clusterItemContentZIndexState = clusterItemContentZIndexState
         this.clusterContentRotationState = clusterContentRotationState
         this.clusterItemContentRotationState = clusterItemContentRotationState
+        this.hidesClusterItemMarkers = hidesClusterItemMarkers
         startObservingProperties()
     }
 
@@ -134,6 +144,7 @@ internal class ComposeUiClusterRenderer<T : ClusterItem> :
         clusterContentRotationState: State<Float>,
         clusterItemContentRotationState: State<Float>,
         executor: Executor,
+        hidesClusterItemMarkers: Boolean = false,
     ) : super(context, map, clusterManager, executor) {
         this.context = context
         this.scope = scope
@@ -146,6 +157,7 @@ internal class ComposeUiClusterRenderer<T : ClusterItem> :
         this.clusterItemContentZIndexState = clusterItemContentZIndexState
         this.clusterContentRotationState = clusterContentRotationState
         this.clusterItemContentRotationState = clusterItemContentRotationState
+        this.hidesClusterItemMarkers = hidesClusterItemMarkers
         startObservingProperties()
     }
 
@@ -283,7 +295,7 @@ internal class ComposeUiClusterRenderer<T : ClusterItem> :
             emptySet()
         }
     } else {
-        if (clusterItemContentState.value != null) {
+        if (clusterItemContentState.value != null && !hidesClusterItemMarkers) {
             items.mapTo(mutableSetOf()) { ViewKey.Item(it) }
         } else {
             emptySet()
@@ -428,6 +440,10 @@ internal class ComposeUiClusterRenderer<T : ClusterItem> :
     public override fun onBeforeClusterItemRendered(item: T, markerOptions: MarkerOptions) {
         if (!isRendererActive) return
         super.onBeforeClusterItemRendered(item, markerOptions)
+        if (hidesClusterItemMarkers) {
+            markerOptions.visible(false)
+            return
+        }
 
         val contentDesc = if (clusterItemContentState.value != null) {
             val viewInfo = keysToViews[ViewKey.Item(item)] ?: createAndAddView(ViewKey.Item(item))
@@ -466,6 +482,10 @@ internal class ComposeUiClusterRenderer<T : ClusterItem> :
     public override fun onClusterItemUpdated(item: T, marker: Marker) {
         if (!isRendererActive) return
         super.onClusterItemUpdated(item, marker)
+        if (hidesClusterItemMarkers) {
+            if (marker.isVisible) marker.isVisible = false
+            return
+        }
         if (clusterItemContentState.value != null) {
             val existingViewInfo = keysToViews[ViewKey.Item(item)]
             val viewInfo = existingViewInfo ?: createAndAddView(ViewKey.Item(item))

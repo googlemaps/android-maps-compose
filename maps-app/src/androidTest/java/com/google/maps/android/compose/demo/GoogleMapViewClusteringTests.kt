@@ -39,10 +39,13 @@ import com.google.maps.android.clustering.ClusterManager
 import com.google.maps.android.collections.MarkerManager
 import com.google.maps.android.compose.CameraPositionState
 import com.google.maps.android.compose.MapsComposeExperimentalApi
+import com.google.maps.android.compose.MarkerInfoWindowComposable
+import com.google.maps.android.compose.MarkerState
 import com.google.maps.android.compose.clustering.Clustering
 import com.google.maps.android.compose.clustering.ClusteringMarkerProperties
 import com.google.maps.android.compose.demo.markerexamples.MyItem
 import com.google.maps.android.compose.rememberComposeBitmapDescriptor
+import com.google.maps.android.compose.rememberUpdatedMarkerState
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -343,6 +346,75 @@ class GoogleMapViewClusteringTests {
 
         composeTestRule.runOnUiThread {
             assertThat(marker.isVisible).isTrue()
+        }
+    }
+
+    @OptIn(MapsComposeExperimentalApi::class)
+    @Test
+    fun testClusterItemMarkerDrawsItemsWithMarkerComposable() {
+        val clusterManagerHolder = arrayOfNulls<ClusterManager<MyItem>>(1)
+        val items = listOf(MyItem(startingPosition, "Item", "Snippet", 0f))
+        val composedItems = mutableListOf<MyItem>()
+        var markerState: MarkerState? = null
+        var composedMarker: Marker? = null
+
+        // Marker and MarkerComposable used to throw "Invalid applier" in clusterItemContent
+        // (#310, #409). clusterItemMarker composes them as map content instead.
+        // MarkerInfoWindowComposable draws its icon from composable content like
+        // MarkerComposable, and its info window content gets the marker it draws.
+        val rendererMarker = initMapAndGetMarker(clusterManagerHolder) {
+            Clustering(
+                items = items,
+                clusterItemMarker = { item ->
+                    composedItems.add(item)
+                    val state = rememberUpdatedMarkerState(item.position)
+                    markerState = state
+                    MarkerInfoWindowComposable(
+                        state = state,
+                        title = "Composed ${item.title}",
+                        infoContent = { marker ->
+                            composedMarker = marker
+                            Text(marker.title.orEmpty())
+                        },
+                    ) {
+                        Surface(modifier = Modifier.size(20.dp)) {
+                            Text("X")
+                        }
+                    }
+                },
+                onClusterManager = { cm ->
+                    clusterManagerHolder[0] = cm
+                },
+            )
+        }
+
+        composeTestRule.waitUntil(timeoutMillis = 5_000) {
+            composeTestRule.runOnUiThread { composedItems.isNotEmpty() && markerState != null }
+        }
+        composeTestRule.runOnUiThread {
+            // The renderer keeps a hidden marker for the item, which the composed marker replaces.
+            assertThat(rendererMarker.isVisible).isFalse()
+            assertThat(composedItems).contains(items.single())
+        }
+
+        // Showing the info window renders its content with the marker that the composable drew
+        // on the map, which proves that this marker exists.
+        val timeoutMillis = TimeUnit.SECONDS.toMillis(MAP_LOAD_TIMEOUT_SECONDS)
+        composeTestRule.waitUntil(timeoutMillis = timeoutMillis) {
+            composeTestRule.runOnUiThread {
+                checkNotNull(markerState).showInfoWindow()
+                composedMarker != null
+            }
+        }
+
+        composeTestRule.runOnUiThread {
+            val marker = checkNotNull(composedMarker)
+            assertThat(marker).isNotEqualTo(rendererMarker)
+            assertThat(marker.isVisible).isTrue()
+            assertThat(marker.isInfoWindowShown).isTrue()
+            assertThat(marker.title).isEqualTo("Composed Item")
+            assertThat(marker.position.latitude).isWithin(1e-6).of(startingPosition.latitude)
+            assertThat(marker.position.longitude).isWithin(1e-6).of(startingPosition.longitude)
         }
     }
 
