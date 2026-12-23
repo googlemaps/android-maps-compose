@@ -18,6 +18,7 @@ import androidx.annotation.UiThread
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -133,17 +134,68 @@ public class CameraPositionState private constructor(
 
     /**
      * Local source of truth for the current camera position.
-     * While [map] is non-null this reflects the current position of [map] as it changes.
      * While [map] is null it reflects the last known map position, or the last value set by
      * explicitly setting [position].
+     *
+     * While [map] is non-null it holds the position the camera last settled on. While the camera
+     * moves, [onCameraMove] only writes it when [position] has been read since the previous
+     * write, so it can lag behind the camera; [movingPosition] holds the live position in the
+     * meantime. [onCameraIdle] brings it up to date when the camera settles.
+     *
+     * Only written while holding [positionLock].
      */
     internal var rawPosition by mutableStateOf(position)
 
+    // Guards movingPosition, positionReadSinceLastWrite and movingPositionHandedOut, and makes
+    // reading them in the position getter atomic with respect to the camera callbacks, which
+    // run on the main thread while readers may run on any thread.
+    private val positionLock = Any()
+
+    // The latest position reported by the bound map while the camera is moving, or null once the
+    // camera has settled and rawPosition is up to date. Guarded by positionLock.
+    private var movingPosition: CameraPosition? = null
+
+    // Whether position has been read since rawPosition was last written or readers were last
+    // invalidated. Guarded by positionLock.
+    private var positionReadSinceLastWrite = false
+
+    // Whether a read of position since the last write returned movingPosition while it differed
+    // from the rawPosition that reader observed. Such a reader is subscribed to rawPosition but
+    // holds another value, so it must be invalidated even if the camera ends up on rawPosition.
+    // Guarded by positionLock.
+    private var movingPositionHandedOut = false
+
+    // Read by every read of position, and incremented to invalidate those readers when the value
+    // they were handed differs from the final position but rawPosition does not change.
+    private val positionReadersInvalidation = mutableIntStateOf(0)
+
     /**
      * Current position of the camera on the map.
+     *
+     * Reading [position] returns the latest known camera position, including while the camera is
+     * moving. Snapshot observers that read it (composition, layout, draw, `derivedStateOf`,
+     * `snapshotFlow`) are invalidated while the camera moves and see the latest position when
+     * they read it again. When several camera frames arrive between two reads, observers may only
+     * see the latest of them. Once the camera settles, observers see the settled position.
+     *
+     * A read inside an explicitly taken snapshot (for example
+     * [androidx.compose.runtime.snapshots.Snapshot.takeSnapshot]) while the camera moves may
+     * return the live camera position rather than the value captured when that snapshot was
+     * taken.
+     *
+     * Setting [position] moves the bound map's camera immediately (see [move]); if no map is
+     * bound yet, the value is applied when one is.
      */
     public var position: CameraPosition
-        get() = rawPosition
+        get() = synchronized(positionLock) {
+            positionReadSinceLastWrite = true
+            // Subscribe snapshot readers to invalidations that do not change rawPosition.
+            positionReadersInvalidation.intValue
+            val moving = movingPosition
+            val settled = rawPosition
+            if (moving != null && moving != settled) movingPositionHandedOut = true
+            moving ?: settled
+        }
         set(value) {
             synchronized(lock) {
                 val map = map
@@ -152,12 +204,69 @@ public class CameraPositionState private constructor(
                     // An explicit position overrides any pending move or animation.
                     onMapChanged?.onCancelLocked()
                     onMapChanged = null
-                    rawPosition = value
+                    synchronized(positionLock) { publishSettledPositionLocked(value) }
                 } else {
                     map.moveCamera(CameraUpdateFactory.newCameraPosition(value))
                 }
             }
         }
+
+    /**
+     * The latest known camera position. Unlike [position], reading this does not ask
+     * [onCameraMove] to write snapshot state on the next frame, so internal one-off reads use it.
+     */
+    internal val latestPosition: CameraPosition
+        get() = synchronized(positionLock) { movingPosition ?: rawPosition }
+
+    /**
+     * Called by the bound map on every camera frame while the camera moves.
+     *
+     * Writes [rawPosition] only if [position] was read since the previous write, so snapshot
+     * observers of [position] keep being invalidated while the camera moves, while a map nobody
+     * observes does not invalidate the snapshot system on every frame (#1097).
+     */
+    internal fun onCameraMove(newPosition: CameraPosition) {
+        synchronized(positionLock) {
+            movingPosition = newPosition
+            if (newPosition != rawPosition) {
+                if (positionReadSinceLastWrite) writeRawPositionLocked(newPosition)
+            } else if (movingPositionHandedOut) {
+                // The camera is back on rawPosition, but a reader was handed a later frame and
+                // would not be invalidated by writing an equal value.
+                invalidatePositionReadersLocked()
+            }
+        }
+    }
+
+    /**
+     * Called by the bound map when the camera has settled. Publishes [newPosition] to snapshot
+     * state and makes sure every reader of [position] that was handed another value is
+     * invalidated.
+     */
+    internal fun onCameraIdle(newPosition: CameraPosition) {
+        synchronized(positionLock) { publishSettledPositionLocked(newPosition) }
+    }
+
+    private fun publishSettledPositionLocked(newPosition: CameraPosition) {
+        movingPosition = null
+        if (newPosition != rawPosition) {
+            writeRawPositionLocked(newPosition)
+        } else if (movingPositionHandedOut) {
+            invalidatePositionReadersLocked()
+        }
+    }
+
+    private fun writeRawPositionLocked(newPosition: CameraPosition) {
+        positionReadSinceLastWrite = false
+        movingPositionHandedOut = false
+        rawPosition = newPosition
+    }
+
+    private fun invalidatePositionReadersLocked() {
+        positionReadSinceLastWrite = false
+        movingPositionHandedOut = false
+        positionReadersInvalidation.intValue++
+    }
 
     // Used to perform side effects thread-safely.
     // Guards all mutable properties that are not `by mutableStateOf`.
@@ -207,8 +316,12 @@ public class CameraPositionState private constructor(
             this.map = map
             if (map == null) {
                 isMoving = false
+                // Publish the last position seen during a move that the map did not settle.
+                synchronized(positionLock) {
+                    movingPosition?.let { publishSettledPositionLocked(it) }
+                }
             } else {
-                map.moveCamera(CameraUpdateFactory.newCameraPosition(position))
+                map.moveCamera(CameraUpdateFactory.newCameraPosition(latestPosition))
             }
             onMapChanged?.let {
                 // Clear this first since the callback itself might set it again for later
