@@ -38,15 +38,15 @@ Measured at `47dab88` (#1138), recorded 2026-12-23T17:56:54Z.
 
 Emulator tests run by `./gradlew createDebugCoverageReport`. `maps-app` is the demo app rather than a published library, but it is where most of the test suite lives. The library rows come from `:maps-app:createLibraryCoverageReports`, which reports each library module from the coverage data of every emulator test run, so they include the library code exercised through `maps-app`.
 
-Measured at `93caa3c` (#1132), recorded 2026-12-22T18:34:23Z.
+Measured at `47dab88` (#1138), recorded 2026-12-23T17:56:58Z.
 
 | Module | Lines | Line % | | Branches | Branch % |
 | --- | ---: | ---: | --- | ---: | ---: |
-| `maps-app` | 642/2,817 | 22.79% | `█████░░░░░░░░░░░░░░░` | 105/609 | 17.24% |
-| `maps-compose` | 1,677/2,308 | 72.66% | `███████████████░░░░░` | 629/1,506 | 41.77% |
+| `maps-app` | 648/2,817 | 23.00% | `█████░░░░░░░░░░░░░░░` | 106/609 | 17.41% |
+| `maps-compose` | 1,677/2,308 | 72.66% | `███████████████░░░░░` | 628/1,506 | 41.70% |
 | `maps-compose-utils` | 510/1,348 | 37.83% | `████████░░░░░░░░░░░░` | 240/936 | 25.64% |
 | `maps-compose-widgets` | 156/198 | 78.79% | `████████████████░░░░` | 48/97 | 49.48% |
-| **TOTAL** | 2,985/6,671 | 44.75% | `█████████░░░░░░░░░░░` | 1,022/3,148 | 32.47% |
+| **TOTAL** | 2,991/6,671 | 44.84% | `█████████░░░░░░░░░░░` | 1,022/3,148 | 32.47% |
 
 ## Trend (last 30 commits)
 
@@ -54,7 +54,7 @@ Total line coverage per suite, newest first.
 
 | Date | Commit | PR | Unit % | Change | Instr. % | Change | Subject |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
-| 2026-12-23 | `47dab88` | #1138 | 54.92% | 0.00 | n/a | n/a | build(deps): bump android-maps-utils to 8.1.0 |
+| 2026-12-23 | `47dab88` | #1138 | 54.92% | 0.00 | 44.84% | +0.09 | build(deps): bump android-maps-utils to 8.1.0 |
 | 2026-12-22 | `93caa3c` | #1132 | 54.92% | +0.04 | 44.75% | -0.03 | fix(maps-compose): pin unset Lite-mode mapColorScheme to LIGHT |
 | 2026-12-21 | `f312e6b` | #1118 | 54.88% | 0.00 | 44.78% | +0.03 | chore: regenerate Baseline Profiles |
 | 2026-12-18 | `24b1534` | #1130 | 54.88% | 0.00 | 44.75% | -0.06 | chore(deps): update android-maps-testing to 1.0.0 |
