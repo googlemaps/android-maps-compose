@@ -17,6 +17,7 @@
 package com.google.maps.android.compose
 
 import android.os.Bundle
+import android.view.View
 import android.widget.FrameLayout
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
@@ -29,8 +30,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
@@ -319,6 +323,33 @@ internal class GoogleMapTest {
 
         assertThat(fakeGoogleMap).hasMarkerCount(2)
         assertThat(fakeGoogleMap.markers.map { it.title }).containsExactly("Delegated Marker", "Composable Marker")
+    }
+
+    @Test
+    internal fun testComposeUiViewRenderer_firstViewGetsParentOfMapSize() {
+        var parentSize: IntSize? = null
+        var mapViewSize: IntSize? = null
+
+        composeTestRule.setContent {
+            GoogleMap(modifier = Modifier.fillMaxSize()) {
+                val context = LocalContext.current
+                val viewRenderer = rememberComposeUiViewRenderer()
+                MapEffect(viewRenderer) {
+                    val view = ComposeView(context).apply { setContent {} }
+                    viewRenderer.startRenderingView(view).use {
+                        val parent = view.parent as View
+                        val mapView = parent.parent as View
+                        parentSize = IntSize(parent.width, parent.height)
+                        mapViewSize = IntSize(mapView.width, mapView.height)
+                    }
+                }
+            }
+        }
+
+        composeTestRule.waitForIdle()
+
+        assertThat(mapViewSize).isNotEqualTo(IntSize.Zero)
+        assertThat(parentSize).isEqualTo(mapViewSize)
     }
 
     @Test

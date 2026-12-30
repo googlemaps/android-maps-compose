@@ -138,6 +138,8 @@ private fun ViewGroup.ensureContainerView(): NoDrawContainerView = findViewById(
     ?: NoDrawContainerView(context)
         .apply { id = R.id.maps_compose_nodraw_container_view }
         .also(::addView)
+        // A caller can measure its view against the container before the next layout pass.
+        .also { it.layout(0, 0, width, height) }
 
 @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
 @Composable

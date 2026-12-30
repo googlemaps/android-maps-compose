@@ -16,17 +16,24 @@
 
 package com.google.maps.android.compose.clustering
 
+import android.graphics.Bitmap
 import android.os.Looper
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.rules.ActivityScenarioRule
 import com.google.android.gms.maps.GoogleMap
+import com.google.android.gms.maps.model.BitmapDescriptorFactory
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
 import com.google.common.truth.Truth.assertThat
@@ -41,6 +48,9 @@ import com.google.maps.android.compose.rememberCameraPositionState
 import com.google.maps.android.robolectric.MapsRobolectricTestRunner
 import com.google.maps.android.robolectric.markers
 import com.google.maps.android.robolectric.truth.GoogleMapSubject.Companion.assertThat
+import io.mockk.every
+import io.mockk.mockkStatic
+import io.mockk.unmockkStatic
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -198,6 +208,38 @@ internal class ClusteringTest {
         assertThat(decoratedItems).contains(nycItem)
         assertThat(map).hasMarkerCount(2)
         assertThat(map.markers.map { it.rotation }).containsExactly(10f, 20f)
+    }
+
+    @Test
+    internal fun testClustering_drawsFirstClusterAtItsContentSize() {
+        val bitmaps = mutableListOf<Bitmap>()
+        val items = List(5) { index -> SampleClusterItem(LatLng(37.7749, -122.4194), "SF $index") }
+
+        mockkStatic(BitmapDescriptorFactory::class)
+        try {
+            every { BitmapDescriptorFactory.fromBitmap(capture(bitmaps)) } answers { callOriginal() }
+
+            composeTestRule.setContent {
+                GoogleMap(modifier = Modifier.fillMaxSize()) {
+                    Clustering(
+                        items = items,
+                        clusterContent = { Box(modifier = Modifier.size(48.dp)) },
+                    )
+                }
+            }
+
+            composeTestRule.waitForIdle()
+            composeTestRule.waitUntil(timeoutMillis = 5000) {
+                shadowOf(Looper.getMainLooper()).idle()
+                bitmaps.isNotEmpty()
+            }
+        } finally {
+            unmockkStatic(BitmapDescriptorFactory::class)
+        }
+
+        val contentSize = with(composeTestRule.density) { 48.dp.roundToPx() }
+        assertThat(bitmaps.first().width).isEqualTo(contentSize)
+        assertThat(bitmaps.first().height).isEqualTo(contentSize)
     }
 
     @Test
