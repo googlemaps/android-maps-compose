@@ -20,9 +20,11 @@ import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.test.ext.junit.rules.ActivityScenarioRule
@@ -34,6 +36,7 @@ import com.google.maps.android.clustering.Cluster
 import com.google.maps.android.clustering.ClusterItem
 import com.google.maps.android.clustering.ClusterManager
 import com.google.maps.android.clustering.view.ClusterRenderer
+import com.google.maps.android.clustering.view.DefaultClusterRenderer
 import com.google.maps.android.compose.GoogleMap
 import com.google.maps.android.compose.MapEffect
 import com.google.maps.android.compose.MapsComposeExperimentalApi
@@ -254,6 +257,67 @@ internal class ClusteringTest {
 
         assertThat(rememberedManager).isNotNull()
         assertThat(rememberedRenderer).isNotNull()
+    }
+
+    @Test
+    internal fun testClustering_customRendererSetInOnClusterManager_survivesRecomposition() {
+        var underlyingMap: GoogleMap? = null
+        var managerFromCallback: ClusterManager<SampleClusterItem>? = null
+        var customRenderer: DefaultClusterRenderer<SampleClusterItem>? = null
+        var customRendererRemoveCount = 0
+        var tick by mutableIntStateOf(0)
+        val items = listOf(SampleClusterItem(LatLng(40.7128, -74.0060), "NYC"))
+
+        composeTestRule.setContent {
+            @Suppress("UNUSED_VARIABLE")
+            val recompositionTrigger = tick
+            val context = LocalContext.current
+            GoogleMap {
+                MapEffect(Unit) { map ->
+                    underlyingMap = map
+                }
+                Clustering(
+                    items = items,
+                    onClusterManager = { manager ->
+                        managerFromCallback = manager
+                        val map = underlyingMap
+                        if (customRenderer == null && map != null) {
+                            customRenderer = object : DefaultClusterRenderer<SampleClusterItem>(
+                                context,
+                                map,
+                                manager,
+                            ) {
+                                override fun onRemove() {
+                                    customRendererRemoveCount++
+                                    super.onRemove()
+                                }
+                            }
+                            manager.renderer = customRenderer
+                        }
+                    },
+                )
+            }
+        }
+
+        composeTestRule.waitForIdle()
+        composeTestRule.waitUntil(timeoutMillis = 5000) {
+            shadowOf(Looper.getMainLooper()).idle()
+            customRenderer != null && (underlyingMap?.markers?.size ?: 0) == 1
+        }
+
+        val manager = checkNotNull(managerFromCallback)
+        val installedRenderer = checkNotNull(customRenderer)
+        assertThat(manager.renderer).isSameInstanceAs(installedRenderer)
+        assertThat(customRendererRemoveCount).isEqualTo(0)
+
+        // Trigger an unrelated recomposition and verify the custom renderer and its markers remain.
+        tick++
+        composeTestRule.waitForIdle()
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertThat(manager.renderer).isSameInstanceAs(installedRenderer)
+        assertThat(customRendererRemoveCount).isEqualTo(0)
+        assertThat(checkNotNull(underlyingMap)).hasMarkerCount(1)
     }
 }
 // [END maps_compose_utils_clustering_test]
