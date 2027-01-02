@@ -34,6 +34,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.UiComposable
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.node.Ref
 import androidx.compose.ui.platform.LocalContext
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.model.Marker
@@ -392,12 +393,17 @@ public fun <T : ClusterItem> Clustering(
         clusterManager,
     )
 
+    val lastAppliedRenderer = remember(clusterManager) { Ref<ClusterRenderer<T>>() }
+
     SideEffect {
         clusterManager ?: return@SideEffect
         renderer ?: return@SideEffect
 
-        if (clusterManager.renderer != renderer) {
-            clusterManager.renderer = renderer
+        if (lastAppliedRenderer.value != renderer) {
+            if (clusterManager.renderer != renderer) {
+                clusterManager.renderer = renderer
+            }
+            lastAppliedRenderer.value = renderer
         }
 
         clusterManager.setOnClusterClickListener(onClusterClick)
@@ -421,7 +427,7 @@ public fun <T : ClusterItem> Clustering(
             items = items,
             clusterManager = clusterManager,
             clusterItemDecoration = clusterItemDecoration,
-            renderer = renderer,
+            renderer = if (lastAppliedRenderer.value == renderer) clusterManager.renderer else renderer,
             key = key,
             clusterInfoWindow = clusterInfoWindow,
             clusterInfoWindowContent = clusterInfoWindowContent,
